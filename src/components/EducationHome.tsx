@@ -1,61 +1,60 @@
-"use client";
-import { education } from '../data/content';
-import Reveal from './Reveal';
-
+'use client';
+import { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { quote } from '../data/content';
+import { EASE } from '../lib/motion';
+const interests = ['Kho-Kho medalist', 'Music', 'Open source', 'Film'];
 export default function EducationHome() {
-  return (
-    <section id="education" className="theme-ink relative overflow-hidden py-20 sm:py-28 lg:py-36">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
-          <span className="eyebrow accent-label">06 — Education</span>
-          <span className="eyebrow text-muted">Where I studied</span>
+    const reduced = useReducedMotion();
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
+    const isReduced = mounted && !!reduced;
+    return (<section id="offclock" data-chapter className="relative flex min-h-[100svh] flex-col border-t border-ink/10 py-20 sm:py-24">
+      <div className="shell">
+        <div className="flex items-center justify-between border-b border-ink/10 pb-3">
+          <span className="micro text-ink/50">06 — Off the clock</span>
+          <span className="micro hidden text-ink/50 sm:block">
+            Education & everything else
+          </span>
         </div>
 
-        <Reveal y={36} scale={1} duration={0.9}>
-          <h2 className="t-display mt-8 lg:text-right">
-            Education, <span className="accent-italic">so far.</span>
-          </h2>
-        </Reveal>
-
-        <div className="mt-12 border-b border-line">
-          {education.map((item, i) => (
-            <Reveal
-              as="article"
-              key={item.degree}
-              y={28}
-              scale={1}
-              delay={i * 0.1}
-              duration={0.8}
-              className="grid gap-4 border-t border-line py-9 sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:py-10"
-            >
-              <div className="sm:col-span-3">
-                <span className="t-year text-[rgb(var(--t-accent-ink))]">{item.period}</span>
-                <span className="eyebrow mt-2 block text-muted">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
+        <div className="mt-9 grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <motion.div initial={isReduced ? false : { opacity: 0, y: 28 }} whileInView={isReduced ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, margin: '-15%' }} transition={{ duration: 1, ease: EASE }} className="lg:col-span-6">
+            <div className="group relative overflow-hidden rounded-[3px] bg-[var(--paper-deep)]">
+              <img src="/images/hero-bg.jpg" alt="Guitar, headphones and printed matter on the wall" loading="lazy" decoding="async" className="aspect-[9/10] w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"/>
+              <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent"/>
+              <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-center gap-2">
+                {interests.map((interest) => (<span key={interest} className="glass-strong rounded-full px-3 py-1.5 text-[11px] font-medium">
+                    {interest}
+                  </span>))}
               </div>
+            </div>
+          </motion.div>
 
-              <div className="sm:col-span-7">
-                <h3 className="t-title">{item.degree}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{item.institution}</p>
-                <p className="eyebrow mt-2 text-muted">{item.location}</p>
-              </div>
+          <div className="lg:col-span-6 lg:pl-4">
+            <h2 className="display-lg">
+              Away from the <span className="serif-italic">keyboard.</span>
+            </h2>
+            <p className="mt-5 max-w-[46ch] text-[14px] leading-[1.65] text-ink/60">
+              Most evenings end with an anime episode or a K-drama I told myself
+              I&apos;d only start tonight. I just finished Demon Slayer (I&apos;m
+              fine, really). The Alchemist is still stuck in my head, and somewhere in
+              between I play kho-kho, well enough to have a medal for it.
+            </p>
 
-              <div className="sm:col-span-2 sm:text-right">
-                <span className="eyebrow inline-flex items-center gap-2 border border-line px-2.5 py-1.5">
-                  {item.current ? (
-                    <>
-                      <span className="status-dot" /> Pursuing
-                    </>
-                  ) : (
-                    'Completed'
-                  )}
-                </span>
-              </div>
-            </Reveal>
-          ))}
+            <figure className="mt-8 border-t border-ink/10 pt-6">
+              <blockquote className="serif-italic max-w-[44ch] text-lg leading-[1.45] text-ink/70">
+                &ldquo;{quote.text}&rdquo;
+              </blockquote>
+              {quote.lang && (<p lang="sa" className="mt-3 max-w-[44ch] text-[12px] leading-relaxed text-ink/40">
+                  {quote.lang}
+                </p>)}
+              <figcaption className="micro-sm mt-3 text-ink/35">
+                — {quote.source}
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </div>
-    </section>
-  );
+    </section>);
 }

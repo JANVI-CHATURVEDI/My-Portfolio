@@ -9,6 +9,7 @@ node_modules/
 build/
 dist/
 .next/
+.next-*/
 out/
 
 # testing
@@ -25,6 +26,11 @@ coverage/
 .DS_Store
 *.log
 *.eslintcache
+
+# local tooling output
+shots/
+.taste-skill/
+.agents/
 
 # IDE
 .idea/

@@ -1,129 +1,72 @@
-"use client";
+'use client';
 import { ArrowUpRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import ScrollWords from './ScrollWords';
 import CountUp from './CountUp';
-import Reveal from './Reveal';
-
+import { PortraitStackCarousel } from './ui/portrait-stack-carousel';
+import { EASE } from '../lib/motion';
 const stats = [
-  { label: 'Merged PRs', value: 6, suffix: '+' },
-  { label: 'Shipped Apps', value: 5, suffix: '+' },
-  { label: 'Open Source Orgs', value: 4, suffix: '' },
+    { value: 6, suffix: '+', label: 'MERGED PRs' },
+    { value: 5, suffix: '+', label: 'WEB APPS BUILT & WORKED ON' },
+    { value: 4, suffix: '+', label: 'ACTIVITY CERTIFICATES' },
 ];
-
-const interests = [
-  { icon: '🏅', label: 'Kho-Kho Medalist' },
-  { icon: '🎧', label: 'Music Enthusiast' },
-  { icon: '🌍', label: 'Open Source Advocate' },
-];
-
 export default function AboutHome() {
-  return (
-    <section id="about" className="theme-ink relative overflow-hidden py-20 sm:py-28 lg:py-36">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
-          <span className="eyebrow accent-label">02 — About</span>
-          <span className="eyebrow text-muted">Curious mind. Builder at heart.</span>
+    const reduced = useReducedMotion();
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
+    const isReduced = mounted && !!reduced;
+    return (<section id="about" data-chapter className="relative flex min-h-[100svh] flex-col overflow-hidden py-20 sm:py-24">
+      <div className="shell">
+        <div className="flex items-center justify-between border-b border-ink/10 pb-3">
+          <span className="micro text-ink/50">02 — Profile</span>
+          <span className="micro hidden text-ink/50 sm:block">
+            Curious mind, builder at heart
+          </span>
         </div>
 
-        <Reveal y={36} scale={1} duration={0.9}>
-          <h2 className="t-display mt-8 max-w-4xl">
-            A little <span className="accent-italic">about me</span>
-          </h2>
-        </Reveal>
-
-        <div className="mt-14 grid gap-16 lg:grid-cols-12 lg:gap-12">
+        <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
-            <Reveal y={24} scale={1} duration={0.8}>
-              <div className="max-w-2xl space-y-5 text-[15px] leading-[1.75] text-[rgb(var(--t-fg)/0.82)] sm:text-lg">
-                <p>
-                  I build practical products end to end: the interface someone actually touches, and
-                  the backend quietly holding it together. Most of that work runs on Python, Django,
-                  React and PostgreSQL. I care about the unglamorous parts — clean architecture
-                  underneath, interfaces that never make anyone think twice.
-                </p>
-                <p>
-                  Right now most of my attention is on CivicConnect, working out how technology can
-                  make civic problem-solving easier to take part in. Alongside it I&apos;m going deeper
-                  into Java and data structures, and reading up on system design: the fundamentals
-                  that decide whether a product survives its own growth.
-                </p>
-                <p>
-                  I contribute to open source in Zulip, CircuitVerse and wger, where the problems are
-                  real and the feedback is immediate. Away from the keyboard I&apos;m usually testing
-                  some new technology, or following a half-formed idea to see if it earns a project.
-                </p>
-              </div>
-            </Reveal>
+            <ScrollWords text="Most of my work is invisible. The rest is the part you can feel." className="statement max-w-[17ch] text-balance"/>
 
-            <Reveal y={24} scale={1} delay={0.1} duration={0.8}>
-              <div className="mt-10 grid grid-cols-3 gap-4 border-t border-line pt-6">
-                {stats.map((stat) => (
-                  <div key={stat.label}>
-                    <div className="t-num">
-                      <CountUp to={stat.value} suffix={stat.suffix} />
+            <div className="mt-9 grid max-w-2xl gap-6 sm:grid-cols-2">
+              <p className="text-[14px] leading-[1.65] text-ink/65">
+                I&apos;m Janvi, a full-stack developer working mostly in Python, Django,
+                React and PostgreSQL. I care about the unglamorous parts — schemas that
+                hold up, access rules that make sense, interfaces that never ask twice.
+              </p>
+              <p className="text-[14px] leading-[1.65] text-ink/65">
+                Right now that means CivicConnect, an AI-assisted civic reporting
+                platform, and going deeper into Java, data structures and system design.
+                I also contribute to open source, and I&apos;m still learning from every review.
+              </p>
+            </div>
+
+            <div className="mt-10 flex flex-wrap items-end justify-between gap-6 border-t border-ink/10 pt-6">
+              <div className="grid grid-cols-3 gap-6 sm:gap-10">
+                {stats.map((stat) => (<div key={stat.label}>
+                    <div className="numeral text-[2.4rem] sm:text-[3rem]">
+                      <CountUp to={stat.value} suffix={stat.suffix}/>
                     </div>
-                    <div className="eyebrow mt-2 text-muted">{stat.label}</div>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-
-            <Reveal y={24} scale={1} delay={0.15} duration={0.8}>
-              <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-                {interests.map((interest) => (
-                  <span key={interest.label} className="eyebrow flex items-center gap-2">
-                    <span aria-hidden>{interest.icon}</span>
-                    {interest.label}
-                  </span>
-                ))}
+                    <p className="micro-sm mt-2 text-ink/45" style={{ textTransform: 'none' }}>
+                      {stat.label}
+                    </p>
+                  </div>))}
               </div>
 
-              <div className="mt-9">
-                <a
-                  href="https://drive.google.com/file/d/15Ib6Xr4-UN7ON3BZvNLy9jFr9yXYiLLq/view?usp=sharing"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-outline"
-                >
-                  Resume <ArrowUpRight size={14} />
-                </a>
-              </div>
-            </Reveal>
+              <a href="https://drive.google.com/file/d/15Ib6Xr4-UN7ON3BZvNLy9jFr9yXYiLLq/view?usp=sharing" target="_blank" rel="noopener noreferrer" className="link-line text-[13px]">
+                Read the résumé
+                <ArrowUpRight size={14}/>
+              </a>
+            </div>
           </div>
 
-          <div className="order-first lg:order-none lg:col-span-5">
-            <Reveal y={40} scale={1} delay={0.1} duration={0.9}>
-              <div className="relative mx-auto max-w-[340px] lg:mr-0 lg:ml-auto lg:max-w-[360px]">
-                <figure className="rotate-[3deg] border border-line-strong bg-surface p-2.5 shadow-[18px_20px_0_0_rgba(0,0,0,0.35)]">
-                  <div className="aspect-[735/823] overflow-hidden bg-surface-2">
-                    <img
-                      src="/images/hero-bg.jpg"
-                      alt="Janvi's wall — a guitar, headphones and a wall of posters"
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <figcaption className="px-1 pt-2.5">
-                    <p className="eyebrow">Off the clock</p>
-                    <p className="eyebrow mt-1 text-muted">Guitar, headphones, printed matter</p>
-                  </figcaption>
-                </figure>
-
-                <div className="absolute -left-4 bottom-20 w-[70%] max-w-[230px] -rotate-[4deg] border border-[rgb(var(--t-accent))] bg-[rgb(var(--t-bg))] p-4 sm:-left-8">
-                  <p className="eyebrow accent-label">Currently building</p>
-                  <p className="mt-2 font-serif text-xl italic leading-snug">
-                    CivicConnect — AI-assisted civic reporting.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            <p className="mt-12 text-center font-serif text-xl italic text-muted lg:mt-8 lg:text-right">
-              Always in the middle of something.
-            </p>
-          </div>
+          <motion.div initial={isReduced ? false : { opacity: 0, y: 30 }} whileInView={isReduced ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, margin: '-15%' }} transition={{ duration: 1, ease: EASE }} data-hv="about" className="relative lg:col-span-5 lg:pl-6">
+            <div className="mx-auto mt-8 max-w-[420px] sm:mt-12 lg:ml-auto lg:mr-0 lg:max-w-[380px]">
+              <PortraitStackCarousel />
+            </div>
+          </motion.div>
         </div>
       </div>
-    </section>
-  );
+    </section>);
 }
