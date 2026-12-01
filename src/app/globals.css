@@ -1958,8 +1958,7 @@ img {
   }
 
   #about {
-    padding-top: 32px !important;
-    padding-bottom: 32px !important;
+    padding: clamp(54px, 8vw, 92px) 0 112px !important;
   }
 
   #skills {
