@@ -580,7 +580,7 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
         const mouth = $('#mf');
         const blushes = [$('#b1'), $('#b2')];
         const face = $('#fc');
-        const frameBudget = 1000 / (matchMedia('(pointer: coarse)').matches ? 30 : 40);
+        const frameBudget = 1000 / (matchMedia('(pointer: coarse)').matches ? 45 : 60);
         let lastFrameAt = 0;
         let puffPositioned = false;
         let rectsAt = 0;
@@ -872,6 +872,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 vx: 0,
                 vy: 0,
                 tilt: 0,
+                x: P.x,
+                y: P.y,
             };
             try {
                 hitEl.setPointerCapture(e.pointerId);
@@ -907,8 +909,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             drag.lx = e.clientX;
             drag.ly = e.clientY;
             drag.lt = n;
-            P.x = e.clientX + drag.ox;
-            P.y = e.clientY + drag.oy;
+            drag.x = e.clientX + drag.ox;
+            drag.y = e.clientY + drag.oy;
             P.vx = cl(drag.vx, -16, 16);
             P.vy = cl(drag.vy, -16, 16);
             sq = Math.max(sq, Math.min(0.85, Math.hypot(drag.vx, drag.vy) / 30));
@@ -920,6 +922,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             if (e && e.pointerId !== drag.id)
                 return;
             const d = drag;
+            P.x = d.x ?? P.x;
+            P.y = d.y ?? P.y;
             drag = null;
             root.classList.remove('dragging');
             hitEl.setAttribute('data-cursor', 'drag');
@@ -1123,7 +1127,7 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
         function frame(now) {
             if (!alive)
                 return;
-            const budget = asleep ? 1000 / 12 : frameBudget;
+            const budget = drag ? 1000 / 60 : asleep ? 1000 / 12 : frameBudget;
             if (now - lastFrameAt < budget) {
                 raf = requestAnimationFrame(frame);
                 return;
@@ -1208,6 +1212,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             const psy = sc * (1 - sq * 0.08);
             const spd = asleep ? 0.4 : 1;
             if (drag) {
+                P.x = drag.x ?? P.x;
+                P.y = drag.y ?? P.y;
                 P.vx *= Math.pow(0.86, dt);
                 P.vy *= Math.pow(0.86, dt);
                 if (Math.abs(drag.vx) > 34 && now > cool && !Q.length) {
@@ -1285,8 +1291,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                     }
                 }
             }
-            P.x = cl(P.x, ZN.l - E.a * psx, ZN.r - E.b * psx);
-            P.y = cl(P.y, ZN.t - E.c * psy, ZN.b - E.d * psy);
+            P.x = cl(P.x, (drag ? 8 : ZN.l) - E.a * psx, (drag ? vw - 8 : ZN.r) - E.b * psx);
+            P.y = cl(P.y, (drag ? 8 : ZN.t) - E.c * psy, (drag ? vh - 8 : ZN.b) - E.d * psy);
             const bob = RM ? 0 : Math.sin(t * 1.6) * 5;
             const tiltV = drag ? drag.tilt : P.vx;
             const puffRot = cl(tiltV * 1.5, -10, 10) + cur.tilt;
