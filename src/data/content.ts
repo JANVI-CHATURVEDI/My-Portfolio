@@ -236,6 +236,38 @@ export const skillMeta: Record<string, {
     'Leaflet.js': { category: 'Additional Technologies' },
 };
 export const featuredProjectIds = [6, 7, 5, 1];
+
+export const stackLayers: {
+    title: string;
+    note: string;
+    color: string;
+    skills: string[];
+}[] = [
+    {
+        title: "Interface",
+        note: "the part you touch",
+        color: "#5b4be0",
+        skills: ["React.js", "Next.js", "Tailwind CSS", "Bootstrap", "HTML5", "CSS3", "JavaScript", "Responsive Web Design"],
+    },
+    {
+        title: "API",
+        note: "the part that decides",
+        color: "#0f7a52",
+        skills: ["Django", "Django REST Framework", "REST API Development", "API Integration", "Python", "Java"],
+    },
+    {
+        title: "Data",
+        note: "the part that remembers",
+        color: "#2461d6",
+        skills: ["PostgreSQL", "SQLite", "MongoDB", "Neon", "Firebase", "Appwrite"],
+    },
+    {
+        title: "Shipping",
+        note: "the part that gets it out",
+        color: "#b8336f",
+        skills: ["Git", "GitHub", "Docker", "Vercel", "Postman", "Figma", "VS Code", "PyCharm", "Flutter", "Leaflet.js"],
+    },
+];
 export const skillCategories = ['All', ...skillGroups] as const;
 export type SkillCategory = (typeof skillCategories)[number];
 export function skillsByCategory(cat: SkillCategory): string[] {

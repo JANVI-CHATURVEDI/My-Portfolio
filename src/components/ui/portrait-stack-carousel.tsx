@@ -15,7 +15,7 @@ type Slide = {
 const SLIDES: Slide[] = [
     {
         id: 'portrait',
-        src: '/images/about-portrait.png',
+        src: '/images/about-portrait.jpg',
         title: 'Just one more tab',
         subtitle: 'Said that three hours ago',
         tone: 'var(--paper-deep)',
@@ -26,7 +26,7 @@ const SLIDES: Slide[] = [
     },
     {
         id: 'atrium',
-        src: '/images/College Atrium Event with Music Overlay.png',
+        src: '/images/College Atrium Event with Music Overlay.jpg',
         title: 'Present, technically',
         subtitle: 'Mind left during the speech',
         tone: '#e8e3d9',
@@ -36,7 +36,7 @@ const SLIDES: Slide[] = [
     },
     {
         id: 'music-mirror',
-        src: '/images/Music Mirror Selfie in a Modern Store.png',
+        src: '/images/Music Mirror Selfie in a Modern Store.jpg',
         title: 'Fit check passed',
         subtitle: 'Soundtrack did half the work',
         tone: '#dedbd7',
@@ -46,7 +46,7 @@ const SLIDES: Slide[] = [
     },
     {
         id: 'restroom',
-        src: '/images/Luxury Restroom Mirror Selfie.png',
+        src: '/images/Luxury Restroom Mirror Selfie.jpg',
         title: 'Best lighting in the building',
         subtitle: 'Not sorry about it',
         tone: '#f2c966',

@@ -1,24 +1,36 @@
 import Hero from '../components/Hero';
-import AboutHome from '../components/AboutHome';
 import FeaturedProjects from '../components/FeaturedProjects';
 import SkillsBox from '../components/SkillsBox';
-import ExperienceSlider from '../components/ExperienceSlider';
-import EducationHome from '../components/EducationHome';
-import HomeConnect from '../components/HomeConnect';
 import ChapterRail from '../components/ChapterRail';
-import MinStay from '../components/MinStay';
+import PortfolioHomePage from '../components/portfolio/HomePage';
+import HomeActivitySection from '../components/portfolio/HomeActivitySection';
+
+const isNewDesign = process.env.NEXT_PUBLIC_NEW_DESIGN === 'true';
+
+const HOME_CHAPTERS = [
+  { id: 'home', label: 'Index', num: '01' },
+  { id: 'projects', label: 'Work', num: '02' },
+  { id: 'skills', label: 'Stack', num: '03' },
+];
+
 export default function HomePage() {
-    return (<>
-      <ChapterRail />
-      <MinStay ms={5000}/>
+  if (isNewDesign) {
+    return (
+      <>
+        <PortfolioHomePage />
+        <HomeActivitySection />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <ChapterRail items={HOME_CHAPTERS} />
       <main className="relative overflow-x-clip">
         <Hero />
-        <AboutHome />
         <FeaturedProjects />
         <SkillsBox />
-        <ExperienceSlider />
-        <EducationHome />
-        <HomeConnect />
       </main>
-    </>);
+    </>
+  );
 }

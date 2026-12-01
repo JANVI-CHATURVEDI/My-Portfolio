@@ -16,10 +16,10 @@ export default function AboutHome() {
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
     const isReduced = mounted && !!reduced;
-    return (<section id="about" data-chapter className="relative flex min-h-[100svh] flex-col overflow-hidden py-20 sm:py-24">
+    return (<section id="about" data-chapter className="relative flex flex-col overflow-hidden pb-10 pt-14 sm:pb-12 sm:pt-16">
       <div className="shell">
         <div className="flex items-center justify-between border-b border-ink/10 pb-3">
-          <span className="micro text-ink/50">02 — Profile</span>
+          <span className="micro text-ink/50">01 — Profile</span>
           <span className="micro hidden text-ink/50 sm:block">
             Curious mind, builder at heart
           </span>
@@ -62,7 +62,7 @@ export default function AboutHome() {
           </div>
 
           <motion.div initial={isReduced ? false : { opacity: 0, y: 30 }} whileInView={isReduced ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, margin: '-15%' }} transition={{ duration: 1, ease: EASE }} data-hv="about" className="relative lg:col-span-5 lg:pl-6">
-            <div className="mx-auto mt-8 max-w-[420px] sm:mt-12 lg:ml-auto lg:mr-0 lg:max-w-[380px]">
+          <div className="mx-auto mt-8 max-w-[420px] sm:mt-12 lg:ml-auto lg:mr-0 lg:max-w-[420px]">
               <PortraitStackCarousel />
             </div>
           </motion.div>

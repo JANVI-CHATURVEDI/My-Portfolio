@@ -1,33 +1,47 @@
 'use client';
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
-import { setLenis } from '../utils/scroll';
+import { getLenis, setLenis } from '../utils/scroll';
+
 export default function SmoothScroll() {
-    useEffect(() => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-            return;
-        const lenis = new Lenis({
-            duration: 1.35,
-            easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            smoothWheel: true,
-            wheelMultiplier: 0.92,
-            touchMultiplier: 1.4,
-            lerp: 0.085,
-            autoRaf: false,
-            syncTouch: false,
-        });
-        setLenis(lenis);
-        let frame = 0;
-        const raf = (time: number) => {
-            lenis.raf(time);
-            frame = requestAnimationFrame(raf);
-        };
-        frame = requestAnimationFrame(raf);
-        return () => {
-            cancelAnimationFrame(frame);
-            setLenis(null);
-            lenis.destroy();
-        };
-    }, []);
-    return null;
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lenis = new Lenis({
+      lerp: 0.14,
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.5,
+      autoRaf: false,
+      syncTouch: false,
+    });
+    setLenis(lenis);
+    let frame = 0;
+    const raf = (time: number) => {
+      if (!document.hidden) {
+        lenis.raf(time);
+      }
+      frame = requestAnimationFrame(raf);
+    };
+    frame = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(frame);
+      setLenis(null);
+      lenis.destroy();
+    };
+  }, []);
+
+  useEffect(() => {
+    const lenis = getLenis();
+    if (!lenis) return;
+    if (!window.location.hash) {
+      lenis.scrollTo(0, { immediate: true });
+    }
+    const id = window.setTimeout(() => lenis.resize(), 120);
+    return () => window.clearTimeout(id);
+  }, [pathname]);
+
+  return null;
 }

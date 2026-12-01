@@ -1,326 +1,361 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+
+import { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowUpRight, ExternalLink, Github, Plus } from 'lucide-react';
-import { projects, type Project } from '../../data/content';
-import ProjectShot from '../../components/ProjectShot';
-import WorksWheel, { type WorksWheelItem } from '../../components/ui/works-wheel';
-import { getLenis } from '../../utils/scroll';
-import { EASE } from '../../lib/motion';
-type Filter = 'All' | 'Live' | 'Building';
-const FILTERS: Filter[] = ['All', 'Live', 'Building'];
-function hrefOf(project: Project) {
-    return project.link || project.github;
+import { projects } from '../../data/content';
+import ProjectsArchivePage from '../../components/portfolio/ProjectsPage';
+
+const isNewDesign = process.env.NEXT_PUBLIC_NEW_DESIGN === 'true';
+
+type Filter = 'all' | 'live' | 'building';
+
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'live', label: 'Live' },
+  { id: 'building', label: 'Building' },
+];
+
+function statusOf(p: (typeof projects)[number]) {
+  return p.status === 'completed' ? 'live' : 'building';
 }
-function matches(project: Project, filter: Filter) {
-    if (filter === 'All')
-        return true;
-    return filter === 'Live'
-        ? project.status === 'completed'
-        : project.status === 'in-progress';
-}
+
 export default function ProjectsPage() {
-    const [filter, setFilter] = useState<Filter>('All');
-    const [activeId, setActiveId] = useState<number>(projects[0]?.id ?? 0);
-    const [openId, setOpenId] = useState<number | null>(null);
-    const [hoverPos, setHoverPos] = useState<{
-        x: number;
-        y: number;
-    } | null>(null);
-    const [hoverProjectId, setHoverProjectId] = useState<number | null>(null);
-    const reduced = useReducedMotion();
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
-    const isReduced = mounted && !!reduced;
-    const trackRef = useRef<HTMLDivElement>(null);
-    const visible = useMemo(() => projects.filter((project) => matches(project, filter)), [filter]);
-    const active = visible.find((project) => project.id === activeId) ?? visible[0];
-    const wheelItems: WorksWheelItem[] = visible.map((project) => ({
-        title: project.name,
-        image: project.image,
-        href: hrefOf(project),
-        target: '_blank',
+  if (isNewDesign) {
+    return <ProjectsArchivePage />;
+  }
+  return <ProjectsLegacy />;
+}
+
+function ProjectsLegacy() {
+  const [filter, setFilter] = useState<Filter>('all');
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<Record<number, number>>({});
+  const [revealed, setRevealed] = useState<Set<number>>(new Set());
+
+  const listRef = useRef<HTMLDivElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  const visible = projects.filter((p) => {
+    if (filter === 'all') return true;
+    return filter === 'live' ? p.status === 'completed' : p.status === 'in-progress';
+  });
+
+  // reveal on scroll
+  useEffect(() => {
+    setRevealed(new Set());
+    const list = listRef.current;
+    if (!list) return;
+    const cards = Array.from(list.querySelectorAll<HTMLElement>('.card'));
+    const io = new IntersectionObserver(
+      (es) => {
+        es.forEach((e) => {
+          if (e.isIntersecting) {
+            const t = e.target as HTMLElement;
+            const id = Number(t.dataset.id);
+            const d = t.dataset.d || '0';
+            t.style.transitionDelay = d + 'ms';
+            t.classList.add('in');
+            if (id) setRevealed((prev) => {
+              const n = new Set(prev);
+              n.add(id);
+              return n;
+            });
+            io.unobserve(t);
+          }
+        });
+      },
+      { threshold: 0.15 },
+    );
+    function reveal() {
+      cards
+        .filter((c) => !c.classList.contains('hide') && !c.classList.contains('in'))
+        .forEach((c, i) => {
+          c.dataset.d = String(Math.min(i, 4) * 80);
+          io.observe(c);
+        });
+    }
+    reveal();
+    return () => io.disconnect();
+  }, [filter]);
+
+  // progress bar
+  useEffect(() => {
+    const onScroll = () => {
+      const m = document.documentElement.scrollHeight - innerHeight;
+      if (barRef.current) {
+        barRef.current.style.transform = `scaleX(${m > 0 ? scrollY / m : 0})`;
+      }
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => removeEventListener('scroll', onScroll);
+  }, []);
+
+  // chips pill position
+  const movePill = useCallback((btn: HTMLButtonElement | null) => {
+    const bar = chipsRef.current;
+    const pill = pillRef.current;
+    if (!bar || !pill || !btn) return;
+    pill.style.width = btn.offsetWidth + 'px';
+    pill.style.transform = `translateX(${btn.offsetLeft - 4}px)`;
+  }, []);
+
+  useEffect(() => {
+    const bar = chipsRef.current;
+    if (!bar) return;
+    const active = bar.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (active) movePill(active);
+    const onResize = () => {
+      const a = bar.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+      if (a) movePill(a);
+    };
+    addEventListener('resize', onResize);
+    return () => removeEventListener('resize', onResize);
+  }, [filter, movePill]);
+
+  const handleFilter = (f: Filter) => {
+    setFilter(f);
+    setOpenId(null);
+    setRevealed(new Set());
+    const list = listRef.current;
+    if (list) {
+      list.querySelectorAll<HTMLElement>('.card').forEach((c) => {
+        c.classList.remove('in');
+        c.style.transitionDelay = '0ms';
+      });
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const l = listRef.current;
+      if (!l) return;
+      const cards = Array.from(l.querySelectorAll<HTMLElement>('.card'));
+      const io = new IntersectionObserver(
+        (es) => {
+          es.forEach((e) => {
+            if (e.isIntersecting) {
+              const t = e.target as HTMLElement;
+              const d = t.dataset.d || '0';
+              t.style.transitionDelay = d + 'ms';
+              t.classList.add('in');
+              io.unobserve(t);
+            }
+          });
+        },
+        { threshold: 0.15 },
+      );
+      cards
+        .filter((c) => !c.classList.contains('hide') && !c.classList.contains('in'))
+        .forEach((c, i) => {
+          c.dataset.d = String(Math.min(i, 4) * 80);
+          io.observe(c);
+        });
     }));
-    const chooseFilter = (next: Filter) => {
-        setFilter(next);
-        setOpenId(null);
-        const first = projects.find((project) => matches(project, next));
-        if (first)
-            setActiveId(first.id);
-        const track = trackRef.current;
-        if (!track)
-            return;
-        const top = track.getBoundingClientRect().top + window.scrollY;
-        const lenis = getLenis();
-        if (lenis)
-            lenis.scrollTo(top, { duration: 1.2 });
-        else
-            window.scrollTo({ top, behavior: 'smooth' });
-    };
-    const scrollToProject = (index: number) => {
-        const track = trackRef.current;
-        if (!track)
-            return;
-        const top = track.getBoundingClientRect().top + window.scrollY;
-        const travel = Math.max(track.offsetHeight - window.innerHeight, 1);
-        const progress = (index + 1) / Math.max(visible.length, 1);
-        const target = top + progress * travel;
-        const lenis = getLenis();
-        if (lenis)
-            lenis.scrollTo(target, { duration: 1.4 });
-        else
-            window.scrollTo({ top: target, behavior: 'smooth' });
-    };
-    return (<main className="relative min-h-screen overflow-x-clip pb-20 pt-12 sm:pt-16">
-      <div className="shell">
-        <Link href="/" aria-label="Back to home" className="group mb-6 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/45 transition-colors duration-300 hover:text-ink">
-          <ArrowLeft size={14} aria-hidden className="transition-transform duration-300 group-hover:-translate-x-1"/>
-          Back to home
-        </Link>
+  };
 
-        <div className="flex items-center justify-between border-b border-ink/10 pb-3 sm:grid sm:grid-cols-3">
-          <span className="micro text-ink/50">INDEX — WORK</span>
-          <span className="micro hidden text-center text-ink/50 sm:block">
-            THE ARCHIVE
-          </span>
-          <span className="micro text-right text-ink/50">BUILT WITH INTENT</span>
-        </div>
+  // tilt + spotlight handlers attached per card via refs? We'll use inline handlers.
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>, card: HTMLElement) => {
+    if (e.pointerType === 'touch') return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', e.clientX - r.left + 'px');
+    card.style.setProperty('--my', e.clientY - r.top + 'px');
+  };
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <motion.h1 initial={isReduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} className="display-xl max-w-[15ch]">
-              Things I&rsquo;ve <span className="serif-italic">shipped.</span>
-            </motion.h1>
-          </div>
+  const handleThumbMove = (e: React.PointerEvent<HTMLElement>, el: HTMLElement) => {
+    if (e.pointerType === 'touch') return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--ry', (x - 0.5) * 22 + 'deg');
+    el.style.setProperty('--rx', (0.5 - y) * 22 * 0.8 + 'deg');
+  };
+  const handleThumbLeave = (el: HTMLElement) => {
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+  };
 
-          <div className="lg:col-span-4 lg:pt-3">
-            <p className="max-w-[38ch] text-[14px] leading-[1.65] text-ink/60">
-              Built end to end — schemas, APIs and the interface on top. Every
-              project opens with the build behind it.
-            </p>
+  const toggleCard = (id: number) => {
+    setOpenId((prev) => {
+      const next = prev === id ? null : id;
+      if (next !== null) {
+        setTimeout(() => {
+          const el = document.getElementById(`m-${next}`)?.closest('.card') as HTMLElement | null;
+          if (!el) return;
+          const r = el.getBoundingClientRect();
+          if (r.top < 16 || r.bottom > innerHeight) {
+            scrollTo({ top: scrollY + r.top - 24, behavior: 'smooth' });
+          }
+        }, 420);
+      }
+      return next;
+    });
+  };
 
-            <div className="mt-6 flex flex-wrap items-center gap-1.5">
-              {FILTERS.map((item) => (<button key={item} type="button" onClick={() => chooseFilter(item)} aria-pressed={filter === item} className={`rounded-full border px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-300 ${filter === item
-                ? 'border-ink bg-ink text-[var(--paper)]'
-                : 'border-ink/12 text-ink/50 hover:border-ink/35 hover:text-ink'}`}>
-                  {item}
-                </button>))}
-            </div>
-          </div>
-        </div>
+  const empty = visible.length === 0;
 
-        <div ref={trackRef} data-works-track data-hv="project" className="relative mt-6 hidden md:block" style={{ height: `${visible.length * 100}vh` }}>
-          <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
-            <div className="grid w-full grid-cols-12 items-stretch gap-8 xl:gap-12">
-            <div className="col-span-7">
-              <div className="relative h-[64vh] min-h-[30rem]">
-                <WorksWheel key={filter} items={wheelItems} center={<div className="flex flex-col items-center gap-2.5 text-center">
-                      <span className="display-md text-ink">
-                        The <span className="serif-italic">Index</span>
-                      </span>
-                      <span className="max-w-[24ch] text-balance text-[13px] leading-[1.5] text-ink/50">
-                        Things I&rsquo;ve imagined, designed &amp; built.
-                      </span>
-                    </div>} ariaLabel="Project wheel" action="Open" scrollDriven onPick={scrollToProject} onActiveChange={(index) => {
-            const project = visible[index];
-            if (project)
-                setActiveId(project.id);
-        }} className="h-full"/>
-              </div>
-            </div>
-
-            <div className="col-span-5 flex flex-col justify-center border-l border-ink/10 pl-8 xl:pl-12">
-              <AnimatePresence mode="wait">
-                {active && (<motion.div key={active.id} initial={isReduced ? false : { opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} exit={isReduced ? undefined : { opacity: 0, y: -14 }} transition={{ duration: isReduced ? 0 : 0.45, ease: EASE }}>
-                    <div className="flex items-center gap-3">
-                      <span className="h-px w-8 bg-ink/15"/>
-                      <span className="micro-sm flex items-center gap-2 text-ink/40">
-                        <span className={`h-1 w-1 rounded-full ${active.status === 'completed' ? 'bg-ink' : 'bg-ink/30'}`}/>
-                        {active.status === 'completed' ? 'Live' : 'Building'}
-                      </span>
-                    </div>
-
-                    <h2 className="display-lg mt-4">{active.name}</h2>
-                    <p className="serif-italic mt-3 max-w-[32ch] text-xl text-ink/60 sm:text-2xl">
-                      {active.description}
-                    </p>
-                    <p className="mt-5 max-w-[46ch] text-[14px] leading-[1.65] text-ink/60">
-                      {active.longDescription ?? active.description}
-                    </p>
-
-                    {active.features && (<>
-                        <p className="micro mt-7 text-ink/40">Inside the build</p>
-                        <ul className="mt-3 space-y-2.5">
-                          {active.features.map((feature) => (<li key={feature} className="flex gap-3 text-[13px] leading-[1.55] text-ink/60">
-                              <span aria-hidden className="mt-[8px] h-px w-3 shrink-0 bg-ink/30"/>
-                              <span>{feature}</span>
-                            </li>))}
-                        </ul>
-                      </>)}
-
-                    <div className="mt-6 flex flex-wrap gap-1.5">
-                      {active.tags.map((tag) => (<span key={tag} className="rounded-full border border-ink/12 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.1em] text-ink/55">
-                          {tag}
-                        </span>))}
-                    </div>
-
-                    <div className="mt-7 flex flex-wrap items-center gap-5 border-t border-ink/10 pt-5">
-                      {active.link && (<a href={active.link} target="_blank" rel="noopener noreferrer" data-cursor="view" className="link-line text-[13px] font-medium">
-                          View live
-                          <ExternalLink size={13}/>
-                        </a>)}
-                      {active.github && (<a href={active.github} target="_blank" rel="noopener noreferrer" className="link-line text-[13px] font-medium text-ink/60">
-                          Source
-                          <Github size={13}/>
-                        </a>)}
-                      <span className="micro-sm text-ink/35">
-                        {active.year} · {active.role}
-                      </span>
-                    </div>
-                  </motion.div>)}
-              </AnimatePresence>
-              </div>
-            </div>
+  return (
+    <div className="projects-archive">
+      <div className="bar" ref={barRef} />
+      <header className="intro">
+        <h1 aria-label="Things I’ve shipped.">
+          <span className="ln"><span>Things I’ve</span></span>
+          <span className="ln"><span>shipped.</span></span>
+        </h1>
+        <div className="row">
+          <p>Built end to end: schemas, APIs and the interface on top. Open a project for the full story.</p>
+          <div className="chips" role="group" aria-label="Filter projects" ref={chipsRef}>
+            <span className="pill" ref={pillRef} />
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                className="mono"
+                data-f={f.id}
+                aria-pressed={filter === f.id}
+                onClick={(e) => {
+                  handleFilter(f.id);
+                  movePill(e.currentTarget);
+                }}
+              >
+                {f.label}
+              </button>
+            ))}
           </div>
         </div>
+      </header>
 
-        <div className="mt-6 md:hidden">
-          <div className="border-t border-ink/10">
-            {visible.map((project, i) => {
-            const open = openId === project.id;
-            const href = hrefOf(project);
-            const status = project.status === 'completed' ? 'Live' : 'Building';
-            return (<div key={project.id} className="border-b border-ink/10">
-                  <button type="button" onClick={() => setOpenId(open ? null : project.id)} data-hv="project" onMouseEnter={() => {
-                    setHoverProjectId(project.id);
-                    setHoverPos(null);
-                }} onMouseLeave={() => setHoverProjectId(null)} onMouseMove={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    setHoverPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-                }} aria-expanded={open} aria-controls={`project-panel-${project.id}`} className="group grid w-full grid-cols-[1.5rem_1fr_auto] items-center gap-4 py-5 text-left transition-colors duration-300 hover:bg-ink/[0.03] sm:grid-cols-[1.5rem_1fr_5rem_7rem_auto] sm:gap-6 sm:py-6 relative">
-                    <span className="micro-sm self-start pt-1.5 text-ink/30">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-
-                    <span className="min-w-0">
-                      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <span className="text-[clamp(1.3rem,2.8vw,2rem)] leading-none tracking-[-0.03em] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1">
-                          {project.name}
-                        </span>
-                        <span className="micro-sm text-ink/30 sm:hidden">{project.year}</span>
-                      </span>
-                      <span className="mt-2 block text-[12.5px] text-ink/50">
-                        {project.description}
-                      </span>
-                    </span>
-
-                    <span className="micro-sm hidden whitespace-nowrap text-ink/30 lg:block">
-                      {project.tags.slice(0, 2).join(' · ')}
-                      {project.tags.length > 2 && (<span className="text-ink/20"> +{project.tags.length - 2}</span>)}
-                    </span>
-
-                    <span className="micro-sm hidden text-ink/35 sm:block">{project.year}</span>
-
-                    <span className="hidden items-center gap-2 sm:flex">
-                      <span className={`h-1 w-1 rounded-full ${project.status === 'completed' ? 'bg-ink' : 'bg-ink/30'}`}/>
-                      <span className="micro-sm text-ink/40">{status}</span>
-                    </span>
-
-                    {hoverProjectId === project.id && hoverPos && (<div className="absolute rounded-[6px] shadow-[0_20px_60px_-15px_rgba(11,11,12,0.35)] overflow-hidden pointer-events-none z-10" style={{
-                        top: hoverPos.y - 16,
-                        left: hoverPos.x + 14,
-                        width: 176,
-                        height: 132,
-                        opacity: 1,
-                        transition: 'all 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
-                    }}>
-                        <img src={project.image} alt={project.name} className="h-full w-full object-fill object-center" decoding="async" loading="lazy"/>
-                      </div>)}
-
-                    <span className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-500 ${open
-                    ? 'rotate-45 border-ink bg-ink text-[var(--paper)]'
-                    : 'border-ink/15 text-ink group-hover:border-ink/40'}`}>
-                      <Plus size={14} aria-hidden/>
-                    </span>
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {open && (<motion.div key="panel" id={`project-panel-${project.id}`} role="region" aria-label={`${project.name} details`} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: isReduced ? 0 : 0.55, ease: EASE }} className="overflow-hidden">
-                        <div className="grid gap-7 pb-9 lg:grid-cols-12 lg:gap-10">
-                          <div className="lg:col-span-7">
-                            {href ? (<a href={href} target="_blank" rel="noopener noreferrer" data-cursor="view" aria-label={`${project.name} — open project`} className="group block">
-                                <ProjectShot image={project.image} name={project.name} link={href} priority/>
-                              </a>) : (<ProjectShot image={project.image} name={project.name} priority/>)}
-
-                            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-                              <span className="micro-sm text-ink/35">{project.year}</span>
-                              <span className="h-3 w-px bg-ink/15"/>
-                              <span className="micro-sm text-ink/35">{project.role}</span>
-                              <span className="h-3 w-px bg-ink/15"/>
-                              <span className="micro-sm text-ink/35">{status}</span>
-                            </div>
+      <main className="list" id="list" ref={listRef}>
+        {visible.map((p) => {
+          const isOpen = openId === p.id;
+          const s = statusOf(p);
+          const tabs = [
+            { n: 'Overview', body: p.longDescription ?? p.description },
+            ...(p.features?.length ? [{ n: 'Features', body: null, features: p.features }] : []),
+          ];
+          const ti = activeTab[p.id] ?? 0;
+          return (
+            <article
+              className={`card ${s}${isOpen ? ' open' : ''}${revealed.has(p.id) ? ' in' : ''}`}
+              data-s={s}
+              data-id={p.id}
+              key={p.id}
+              style={{ '--c1': colorFor(p.id, 0), '--c2': colorFor(p.id, 1) } as React.CSSProperties}
+              onPointerMove={(e) => handlePointerMove(e, e.currentTarget)}
+            >
+              <button
+                className="head"
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={`m-${p.id}`}
+                onClick={() => toggleCard(p.id)}
+              >
+                <span
+                  className="thumb"
+                  onPointerMove={(e) => handleThumbMove(e, e.currentTarget)}
+                  onPointerLeave={(e) => handleThumbLeave(e.currentTarget)}
+                >
+                  {p.image ? (
+                    <img src={p.image} alt="" loading="lazy" />
+                  ) : (
+                    <span className="mini"><s /><s /></span>
+                  )}
+                </span>
+                <span className="ttl">
+                  <h3>{p.name}</h3>
+                  <p>{p.description}</p>
+                  <span className="st mono"><i />{s}</span>
+                </span>
+                <span className="mt mono">
+                  {p.tags.slice(0, 3).map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </span>
+                <span className="go" aria-hidden="true" />
+              </button>
+              <div className="more" id={`m-${p.id}`}>
+                <div className="more-in">
+                  <div className="xin">
+                    <div className="stage">
+                      {p.image ? (
+                        <img src={p.image} alt={`${p.name} screenshot`} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '16px' }} />
+                      ) : (
+                        <div className="mk"><b>{p.name}</b><s /><s style={{ width: '34%' }} /></div>
+                      )}
+                    </div>
+                    <div className="xr">
+                      <div className="tabs" role="tablist">
+                        {tabs.map((t, idx) => (
+                          <button
+                            key={t.n}
+                            role="tab"
+                            aria-selected={ti === idx}
+                            onClick={() => setActiveTab((prev) => ({ ...prev, [p.id]: idx }))}
+                          >
+                            {t.n}
+                          </button>
+                        ))}
+                      </div>
+                      <div>
+                        {tabs.map((t, idx) => (
+                          <div className="tp" role="tabpanel" hidden={ti !== idx} key={t.n}>
+                            {t.features ? (
+                              <ul className="ul">
+                                {t.features.map((f) => (
+                                  <li key={f}>{f}</li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p>{t.body}</p>
+                            )}
                           </div>
-
-                          <div className="lg:col-span-5 lg:pt-1">
-                            <p className="text-[14.5px] leading-[1.7] text-ink/65">
-                              {project.longDescription ?? project.description}
-                            </p>
-
-                            {project.features && (<>
-                                <p className="micro mt-7 text-ink/40">Inside the build</p>
-                                <ul className="mt-3 space-y-2.5">
-                                  {project.features.map((feature) => (<li key={feature} className="flex gap-3 text-[13px] leading-[1.55] text-ink/60">
-                                      <span aria-hidden className="mt-[8px] h-px w-3 shrink-0 bg-ink/30"/>
-                                      <span>{feature}</span>
-                                    </li>))}
-                                </ul>
-                              </>)}
-
-                            <div className="mt-6 flex flex-wrap gap-1.5">
-                              {project.tags.map((tag) => (<span key={tag} className="rounded-full border border-ink/12 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.1em] text-ink/55">
-                                  {tag}
-                                </span>))}
-                            </div>
-
-                            <div className="mt-6 flex flex-wrap items-center gap-5 border-t border-ink/10 pt-5">
-                              {project.link && (<a href={project.link} target="_blank" rel="noopener noreferrer" className="link-line text-[13px] font-medium">
-                                  View live
-                                  <ExternalLink size={13}/>
-                                </a>)}
-                              {project.github && (<a href={project.github} target="_blank" rel="noopener noreferrer" className="link-line text-[13px] font-medium text-ink/60">
-                                  Source
-                                  <Github size={13}/>
-                                </a>)}
-                              <button type="button" onClick={() => setOpenId(null)} className="micro-sm ml-auto text-ink/35 transition-colors duration-300 hover:text-ink">
-                                Close
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </motion.div>)}
-                  </AnimatePresence>
-                </div>);
+                        ))}
+                      </div>
+                      <div className="tags mono">
+                        {p.tags.map((t) => (
+                          <span key={t}>{t}</span>
+                        ))}
+                      </div>
+                      <div className="btns">
+                        {p.link && (
+                          <a className="btn s" href={p.link} target="_blank" rel="noopener noreferrer">
+                            Visit live site
+                          </a>
+                        )}
+                        {p.github && (
+                          <a className="btn" href={p.github} target="_blank" rel="noopener noreferrer">
+                            View code
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
         })}
-          </div>
-        </div>
+      </main>
+      <p className="empty" id="empty" style={{ display: empty ? 'block' : 'none' }}>
+        Nothing here yet. Try another filter.
+      </p>
 
-        {visible.length === 0 && (<p className="py-16 text-center text-sm text-ink/45">
-            Nothing in this filter yet.
-          </p>)}
+      <Link href="/" className="archive-back" style={{ display: 'block', marginTop: '2rem', textAlign: 'center' }}>
+        ← Back to home
+      </Link>
+    </div>
+  );
+}
 
-        <div className="mt-16 flex flex-col items-start justify-between gap-6 border-t border-ink/10 pt-8 sm:flex-row sm:items-center">
-          <div>
-            <p className="display-md">More experiments brewing.</p>
-            <p className="micro-sm mt-2 text-ink/40">
-              Prototypes, half-formed ideas and open source.
-            </p>
-          </div>
-          <a href="https://github.com/JANVI-CHATURVEDI" target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-            <span>Follow on GitHub</span>
-            <ArrowUpRight size={14} className="btn-arrow"/>
-          </a>
-        </div>
-      </div>
-    </main>);
+// color palette per project (c1, c2) - derived from project id for visual variety
+function colorFor(id: number, idx: number): string {
+  const palettes: Record<number, [string, string]> = {
+    6: ['#1f7a55', '#07120d'],
+    7: ['#5b57e0', '#08081a'],
+    1: ['#6b6b6b', '#050505'],
+    2: ['#a87445', '#1a0f08'],
+    3: ['#c23b3b', '#110303'],
+    4: ['#a87445', '#1a0f08'],
+    5: ['#2a8aa8', '#04161c'],
+  };
+  const p = palettes[id] ?? ['#333', '#000'];
+  return p[idx];
 }

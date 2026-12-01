@@ -35,9 +35,20 @@ export default function FloatingPuff() {
         const rnd = (a, b) => a + Math.random() * (b - a);
         const pick = (a) => a[Math.floor(Math.random() * a.length)];
         const NS = 'http://www.w3.org/2000/svg';
+        const attrCache = new WeakMap();
         const att = (e, o) => {
-            for (const k in o)
-                e.setAttribute(k, o[k]);
+            let cache = attrCache.get(e);
+            if (!cache) {
+                cache = {};
+                attrCache.set(e, cache);
+            }
+            for (const k in o) {
+                const v = String(o[k]);
+                if (cache[k] !== v) {
+                    e.setAttribute(k, v);
+                    cache[k] = v;
+                }
+            }
         };
         const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const Z = [0, 0, 0];
@@ -213,23 +224,43 @@ happy|Slow scrolling is a love language.
 love|Janvi built this whole page.~I just float on it. Team effort.
 curious|Do you think she’d mind if I redecorated?~Just a little.
 happy|This site is hand-built.~You can tell. Nicely.
-love|Kanpur to your screen.~Small world, soft landing.
+love|Your cursor came back.~I was hoping it would.
+shy|Is it warm in here?~Oh. That’s just me blushing.
+curious|You have excellent taste in clouds.~I may be biased.
+love|If I could send a real wink, I absolutely would.~There. Consider yourself winked at.
+happy|You make this page feel a little brighter.
+curious|Are you exploring, or just finding excuses to stay?~Either is lovely.
+shy|I practiced saying hello.~Hello. Nailed it.
+love|I saved you the fluffiest bit of sky.
+thinking|A little attention goes a long way.~I’ll remember this.
+joy|You’re fun to follow around the page.~In a perfectly polite cloud way.
+happy|I hope something here makes you smile today.
+love|You and this little corner of the internet get along.~I can tell.
+curious|Should I keep you company?~I’m very good at quietly floating.
+shy|I had a clever line ready.~Then you showed up.
+happy|You look like someone who appreciates a good detail.
+love|I’m not saying you’re my favourite visitor…~But you are currently winning.
+curious|What caught your eye?~I promise not to make it weird.
+joy|Tiny cloud, big crush on your curiosity.~Respectfully, of course.
+happy|I’ll be right here, looking adorable and minding my business.
 happy|A portfolio is just a cloud with opinions.~Hers has better opinions.
 love|She made a place for a little cloud.~I’ll never forget that.`.split('\n');
         const SEC = {
             home: [
                 'Oh, hello! You found Janvi’s corner of the internet.~I’m Puff. I live here now.',
                 'happy|That big name at the top? Janvi.~She builds things. I float near them.',
-                'Full-stack developer in Kanpur.~I’m the cloud on top of the stack.',
+                'Full-stack developer.~I’m the cloud on top of the stack.',
                 'love|Welcome in. Mind the fog.~It’s decorative.',
                 'curious|She builds civic tools.~I mostly build fluff.',
                 'happy|Scroll gently. I’ll drift along.',
                 'joy|You’re here! I was just rearranging my puffs.',
-                'happy|Kanpur weather, but make it a portfolio.~@joy I approve.',
                 'curious|Django, React, PostgreSQL…~I only know clouds.',
                 'love|Make yourself at home.~I already did.',
                 'happy|Foggy trees, paper colours, quiet type.~A very Janvi sky.',
                 'curious|She said “quiet interfaces.”~I’m trying to be quiet. It’s hard.',
+                'love|You made it to the first page.~I was hoping you’d stop by.',
+                'shy|I was going to say something charming.~You distracted me.',
+                'happy|Take your time. I like having you around.',
             ],
             about: [
                 'This is the “invisible work” bit.~Schemas. Access rules. The unglamorous stuff.',
@@ -244,6 +275,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 'curious|She contributes to Zulip, CircuitVerse and wger.~I contribute to atmosphere.',
                 'love|Unglamorous parts hold everything up.~Like the sky holds me. Sort of.',
                 'happy|Builder at heart.~I’m a cloud at heart. We match.',
+                'love|The details say a lot about her.~You noticed them too, didn’t you?',
+                'curious|Want the short version?~She cares about making things work well.',
             ],
             work: [
                 'SwachDrishti! Citizens report waste, AI triages it, workers clean it.~The city gets cleaner. I get proud.',
@@ -257,6 +290,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 'happy|Coffee Shop landing page.~I’ve never had coffee. I’m already jittery.',
                 'excited|Six projects, all built end to end.~I can’t even build a straight line.',
                 'curious|Which one is your favourite?~Don’t tell the others.',
+                'excited|You paused on this one.~I knew it had a little sparkle.',
+                'love|Take a closer look.~I’ll pretend I’m not watching you admire it.',
                 'happy|That wheel spins like a tiny weather system.~Beautiful.',
                 'thinking|Schemas, APIs, and the last pixel.~The whole sandwich.',
                 'love|She ships things people actually use.~I just use up air.',
@@ -271,6 +306,7 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 'happy|Git, GitHub, Postman, Vercel.~The bench.',
                 'curious|Leaflet maps, Flutter, Bootstrap…~Something for every sky.',
                 'love|“See them in use.”~Go on. I’ll hover here.',
+                'curious|A neat little tool, picked with care.~Very attractive quality, honestly.',
                 'happy|Hover a category. I’ll have opinions.~@shy I always have opinions.',
                 'curious|Responsive web design.~I’m responsive to pets.',
                 'thinking|The base layer, the part you touch, the logic underneath.~A full stack of sky.',
@@ -286,10 +322,11 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 'thinking|Django debugging across layers.~I get lost in one layer.',
                 'joy|The résumé button is right there.~Just saying.',
                 'happy|She keeps shipping.~I keep drifting. Teamwork.',
+                'love|Quietly proud of her.~Loudly proud of you for noticing.',
                 'curious|Real users, real payments, real deadlines.~I have none of those. Bliss.',
             ],
             offclock: [
-                'Off the clock: BCA at Dr. Virendra Swarup, 2024–2027.~Kanpur represent.',
+                'Off the clock: BCA at Dr. Virendra Swarup, 2024–2027.~A full life beyond the screen.',
                 'joy|Kho-kho medalist!~I’d medal in floating. If they had that.',
                 'curious|Demon Slayer finished.~She says she’s fine. She is not fine.',
                 'happy|The Alchemist is still stuck in her head.~I’m stuck in the sky. Same energy.',
@@ -300,6 +337,7 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 'curious|Gulmohar Public School, CBSE.~She was a whole student once.',
                 'love|“Away from the keyboard.”~I live away from keyboards. It’s nice.',
                 'joy|A K-drama she promised to start “tonight.”~We both know how that ends.',
+                'happy|A good playlist and a little quiet.~Sounds like a pretty perfect evening.',
             ],
             contact: [
                 'This is the part where you say hi.~She replies in a day or two.',
@@ -307,9 +345,10 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 'happy|GitHub, LinkedIn, X, résumé.~Pick a door.',
                 'curious|“Let’s make something worth keeping.”~I kept a cloud once. It rained.',
                 'love|Open for work.~And open to nice emails.',
+                'shy|Thinking of saying hello?~I can be your emotional support cloud.',
+                'love|A kind note can make someone’s whole day.~Just saying.',
                 'shy|If you email her, say Puff sent you.~She’ll know.',
                 'happy|Civic tech, full-stack, frontend, backend…~Something will fit.',
-                'curious|Kanpur, India.~Same sky as me.',
                 'joy|The copy button works.~I checked. Twice.',
                 'love|Go on. Start a conversation.~I’ll wait here.',
                 'curious|Replies in a day or two.~Better than a cloud’s timing.',
@@ -323,7 +362,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 'joy|Bye for now!~I’ll keep an eye on the clouds.',
             ],
         };
-        const SECMOOD = { home: 'happy', about: 'curious', work: 'excited', skills: 'thinking', experience: 'curious', offclock: 'calm', contact: 'love', foot: 'sleepy' };
+        SEC.projects = SEC.work;
+        const SECMOOD = { home: 'happy', about: 'curious', work: 'excited', projects: 'excited', skills: 'thinking', experience: 'curious', offclock: 'calm', contact: 'love', foot: 'sleepy' };
         const ROUTE = {
             '/projects': {
                 mood: 'excited',
@@ -355,15 +395,15 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
         const SLP = ['sleepy|Zzz… so quiet. I’ll just rest my puffs.', 'sleepy|Hello? Are you still there?~Never mind. Nap time.', 'sleepy|Wake me if you scroll.', 'sleepy|Counting hearts instead of sheep.~One… two…', 'sleepy|Dreaming I’m a dragon. It’s great.'];
         const GH = ['excited|Ooh, something clickable!', 'curious|Ooh, a button. What does it do?~Let’s find out together.', 'shy|You’re hovering. I’m watching.~Nobody’s nervous.', 'excited|Press it! Press it! Press it!', 'curious|Hmm, I approve of that choice.', 'joy|That button looks happy to see you.', 'surprised|Oh! Your cursor went somewhere interesting!', 'curious|I wonder what’s behind that.', 'happy|Good taste. Very pressable.', 'thinking|Hover, hover… the suspense!', 'excited|I would absolutely click that.', 'shy|Is it okay if I peek over your shoulder?', 'joy|A tiny adventure is about to begin!', 'curious|Careful, it might be a secret door.'];
         const HV = {
-            shape: ['excited|Ooh! The shapeshift button!~Are you going to press it?', 'excited|Say the word and I’ll turn into something.', 'joy|My puffs are tingling already.', 'curious|What will I be?~I don’t know either!'],
-            keep: ['curious|Going down? I’ll float along.', 'happy|More page ahead. Exciting.', 'curious|There’s more below. I can feel it.'],
+            shape: ['excited|Ooh! The shapeshift button!~Are you going to press it?', 'excited|Say the word and I’ll turn into something.', 'joy|My puffs are tingling already.', 'curious|What will I be?~I don’t know either!', 'shy|Pick a shape for me?~I promise to make it cute.', 'love|Your wish is my cloud command.'],
+            keep: ['curious|Going down? I’ll float along.', 'happy|More page ahead. Exciting.', 'curious|There’s more below. I can feel it.', 'joy|Our little tour continues!', 'love|Stay close. I know a nice route.', 'shy|I’ll follow your lead. Very charming of you.'],
             cat: ['joy|A cat? Yes please. Meow.', 'curious|Cats, hmm. Very smug creatures.~@joy I’ll be a smug one.'],
             dragon: ['excited|Dragon! Yes! Rawr in advance.', 'curious|Do dragons get cloud-sick?'],
             bunny: ['happy|A bunny! Boing boing!', 'joy|Soft ears incoming.'],
             whale: ['joy|A whale! I’ll make a splash. In the sky.', 'curious|Whales are just big, wet clouds.'],
             heart: ['love|A heart? For me?~@shy Okay, for you.', 'love|Aww. Heart mode. Ready.'],
-            work: ['excited|Ooh, the projects!~Can I live in one?', 'curious|Which one should we look at?', 'joy|So many good ideas in one place.'],
-            email: ['love|An email button!~Say something nice.', 'shy|I’ll hover responsibly.', 'curious|Does the email come with a cloud?'],
+            work: ['excited|Ooh, the projects!~Can I live in one?', 'curious|Which one should we look at?', 'joy|So many good ideas in one place.', 'love|You have a soft spot for good work.~I can tell.', 'happy|Picking a favourite?~I won’t make you choose.', 'shy|You make browsing look very charming.'],
+            email: ['love|An email button!~Say something nice.', 'shy|I’ll hover responsibly.', 'curious|Does the email come with a cloud?', 'love|A little hello can go a long way.', 'shy|I’ll help you write a charming opener.~You’re on your own after that.', 'happy|I’m rooting for a lovely conversation.'],
             puff: ['love|That’s my card!~@shy Hello.', 'excited|Click it! Click it!~@joy That’s my page!', 'happy|You found my little detour.'],
             project: [
                 'excited|Ooh, one of hers!~She built that end to end.',
@@ -374,6 +414,9 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 'joy|Click it!~I want to see too.',
                 'curious|Every project here has a reason.~Ask her about it.',
                 'happy|That card looks proud of itself.~Fair.',
+                'love|You paused here.~I knew you had good taste.',
+                'curious|Want to know how this one came together?',
+                'shy|I think this project looks good on you.~As a browsing choice.',
             ],
             skill: [
                 'curious|Ooh, a skill category.~She knows these. Actually knows them.',
@@ -382,6 +425,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 'excited|I like this shelf.~Very shiny.',
                 'love|Tools are just clouds with jobs.~Good for them.',
                 'curious|Hover another one.~I’ll keep up.',
+                'happy|Ooh, your curiosity has excellent range.',
+                'love|Smart tools, thoughtful person.~A nice combination.',
             ],
             about: [
                 'love|That’s Janvi.~Say hi nicely.',
@@ -389,6 +434,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 'happy|Most of her work is invisible.~The good kind of invisible.',
                 'shy|She’s looking at the camera.~I’m looking at you.',
                 'thinking|Curious mind, builder at heart.~It says so right there.',
+                'love|There’s a lot to admire here.~I may be a little biased.',
+                'happy|You’re getting to know her.~I like that.',
             ],
             social: [
                 'happy|A door to somewhere.~Open it.',
@@ -396,18 +443,32 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 'love|Say hello on one of these.~She’s friendly.',
                 'thinking|Links are just little bridges.~I float over bridges.',
                 'joy|I like this one.~Very clickable.',
+                'shy|I was going to recommend this link.~You beat me to it.',
+                'love|You’re one click closer to a good conversation.',
             ],
             form: [
                 'shy|I’ll give you some privacy.~Mostly.',
                 'curious|Ooh, a message.~Make it a good one.',
                 'happy|Type away.~I’ll watch the cursor.',
                 'love|She reads these, you know.~All of them.',
+                'happy|Take your time. Good words like to arrive gently.',
+                'shy|I’ll look away while you type.~Mostly.',
             ],
             copy: [
                 'joy|Copy it!~Then paste it somewhere nice.',
                 'curious|One click and it’s yours.~Cloud magic.',
                 'happy|I love a good copy button.~So satisfying.',
             ],
+        };
+        const HOVER_COPY = {
+            home: ['happy|A little hello from the cloud corner.', 'curious|Where shall we wander next?', 'love|I’m right here if you need a guide.', 'shy|I saved my best smile for this bit.', 'happy|You make a lovely first impression.', 'curious|Shall I show you around, or just look cute?'],
+            about: ['curious|A little more of Janvi’s story.', 'love|There’s a person behind every pixel.', 'happy|I like this part of the page.', 'curious|You’re good at noticing the human details.', 'shy|I think you and this page are getting along.', 'love|A thoughtful builder is rather charming.'],
+            projects: ['excited|Ooh, a project! Shall we peek inside?', 'curious|Every build has a little story.', 'happy|This one has my cloud seal of approval.', 'love|You stopped to admire the craft.~Good eye.', 'excited|A project with a little personality!', 'curious|I can tell you’re curious.~Excellent trait.'],
+            skills: ['thinking|A tool in Janvi’s toolkit.', 'curious|That’s one piece of the stack.', 'happy|Skills look good in a tidy little cluster.', 'love|Competence is a lovely look on a portfolio.', 'curious|You spotted a detail.~I like your style.', 'happy|A little technical sparkle for your visit.'],
+            experience: ['curious|A little proof of work well done.', 'love|Good things grow one step at a time.', 'happy|I’m quietly cheering from up here.', 'shy|I’d clap, but I’m mostly made of fluff.', 'love|You appreciate the effort behind the work.~That’s sweet.', 'curious|Want the story behind this one?'],
+            offclock: ['happy|A peek at life beyond the code.', 'curious|Everyone needs a little sky time.', 'love|The person matters as much as the projects.', 'happy|I like this softer side of the page.', 'shy|You have a nice way of exploring.', 'curious|Found anything we have in common?'],
+            contact: ['shy|A possible hello? I’ll give you space.', 'love|This could be the start of something nice.', 'happy|I’ll be your tiny email wingman.', 'curious|A good conversation starts somewhere.', 'love|You seem like someone worth saying hello to.', 'shy|I’ll wait right here and practice my wink.'],
+            foot: ['sleepy|You made it all the way down!', 'love|Thanks for spending a little time here.', 'happy|The end of the page, the start of a hello.', 'curious|You stayed for the whole adventure.~I’m a little flattered.', 'love|I’ll miss your cursor when you go.', 'happy|Come back whenever you like.~I’ll be right here.'],
         };
         const PICK = [
             'love|Oh! Up we go.~Gently, gently.',
@@ -511,8 +572,21 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
         const hitEl = $('#ph');
         const tb = $('#tb');
         const dots = [$('#d1'), $('#d2'), $('#d3')];
+        const bodyEl = $('#body');
+        const eyes = [$('#e1'), $('#e2')];
+        const arcs = [$('#a1'), $('#a2')];
+        const hearts = [$('#h1'), $('#h2')];
+        const brows = [$('#w1'), $('#w2')];
+        const mouth = $('#mf');
+        const blushes = [$('#b1'), $('#b2')];
+        const face = $('#fc');
+        const frameBudget = 1000 / (matchMedia('(pointer: coarse)').matches ? 30 : 40);
+        let lastFrameAt = 0;
+        let puffPositioned = false;
+        let rectsAt = 0;
+        let secsAt = 0;
         const tEls = [
-            ...document.querySelectorAll('nav,.site-nav,.chapter-pill,h1,h2,h3,p,.btn,button,a,.micro,.eyebrow,.display-hero,.display-xl,.display-lg,.display-md,.statement,.numeral,.puff-teaser'),
+            ...document.querySelectorAll('main h1,main h2,main h3,main p,.pj-card,.puff-teaser,footer p,.display-hero,.display-xl,.display-lg,.display-md,.statement'),
         ].filter((el) => el !== W && el !== tb && !root.contains(el));
         let vw = innerWidth;
         let vh = innerHeight;
@@ -542,11 +616,19 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             const byH = vh / 800;
             return cl(0.46, Math.min(byW, byH) * 0.62, 0.7);
         };
+        let tbW = 0;
+        let tbH = 0;
+        const measureBubble = () => {
+            tbW = tb.offsetWidth;
+            tbH = tb.offsetHeight;
+        };
         const onResize = () => {
             vw = innerWidth;
             vh = innerHeight;
             scT = base();
             ZN = zone();
+            if (tb.classList.contains('on'))
+                measureBubble();
         };
         addEventListener('resize', onResize);
         const readPos = () => {
@@ -655,8 +737,11 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
         let loves = 0;
         let look = { x: 0, y: 0, u: 0 };
         const secs = [...document.querySelectorAll('[data-chapter], footer, section[id]')]
-            .filter((e, i, arr) => arr.indexOf(e) === i && e.id && SEC[e.id])
-            .map((e) => ({ e, k: e.id, m: SECMOOD[e.id] || 'calm', s: SEC[e.id] }));
+            .filter((e, i, arr) => arr.indexOf(e) === i && (SEC[e.id] || e.tagName === 'FOOTER'))
+            .map((e) => {
+            const k = SEC[e.id] ? e.id : 'foot';
+            return { e, k, m: SECMOOD[k] || 'calm', s: SEC[k] };
+        });
         let drag = null;
         let restUntil = saved ? NOW + rnd(5000, 8500) : 0;
         let tapAt = 0;
@@ -696,6 +781,7 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             });
             tb.classList.add('on');
             dots.forEach((x) => x.classList.add('on'));
+            measureBubble();
             setMood(m, dur + 300);
             tUntil = NOW + dur + (Q.length ? 500 : 0);
             nextT = NOW + dur + (Q.length ? 0 : rnd(3200, 6000));
@@ -882,25 +968,58 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
         addEventListener('pointermove', onDragMove, { passive: true });
         addEventListener('pointerup', endDrag);
         addEventListener('pointercancel', endDrag);
+        let hoverSayAt = 0;
         function hv(e) {
-            const el = e.target.closest && e.target.closest('[data-hv]');
-            if (!el || (el === hv.last && NOW < hv.t))
+            const origin = e.target instanceof Element ? e.target : null;
+            if (!origin || root.contains(origin))
+                return;
+            const el = origin.closest('[data-hv],button,a,[role="button"],input,select,textarea,[tabindex]:not([tabindex="-1"]),.pj-card,.skill-card,[data-skill]');
+            if (!el || root.contains(el) || el.matches(':disabled,[aria-disabled="true"]'))
+                return;
+            if (e.relatedTarget instanceof Node && el.contains(e.relatedTarget))
+                return;
+            if (el === hv.last)
                 return;
             hv.last = el;
-            hv.t = NOW + 3500;
             const r = el.getBoundingClientRect();
-            look = { x: r.left + r.width / 2, y: r.top + r.height / 2, u: NOW + 1800 };
-            sq = Math.max(sq, 0.6);
-            P.vy -= 2;
-            if (Q.length) {
-                setMood(pick(['excited', 'curious', 'surprised']), 1100);
-                spawn('✦', 2);
+            look = { x: r.left + r.width / 2, y: r.top + r.height / 2, u: NOW + 1400 };
+            sq = Math.max(sq, 0.48);
+            P.vy -= 1.4;
+            const section = el.closest('[data-chapter],section[id],footer');
+            const context = (section?.tagName === 'FOOTER' ? 'foot' : section?.id && SEC[section.id] ? section.id : sec?.k) || (route ? 'projects' : 'home');
+            const tagged = el.dataset.hv;
+            const label = (el.getAttribute('aria-label') || el.getAttribute('title') || el.innerText || el.value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            const key = tagged ||
+                (el.matches('.pj-card,[data-project]') || el.closest('.pj-card,[data-project]') ? 'project' :
+                    el.matches('.skill-card,[data-skill]') || el.closest('.skill-card,[data-skill]') ? 'skill' :
+                        /email|mail|contact/.test(label) ? 'email' :
+                            /copy/.test(label) ? 'copy' :
+                                /github|linkedin|leetcode|\bx\b|social|resume|résumé/.test(label) ? 'social' :
+                                    (el.matches('a[href^="mailto:"]') ? 'email' : null));
+            // Every fresh interactive target gets a small visual acknowledgement;
+            // spoken bubbles are paced so quick browsing stays calm.
+            setMood(key === 'social' || key === 'email' ? 'love' : 'curious', 850);
+            if (NOW < hoverSayAt || Q.length) {
+                if (Math.random() < 0.22)
+                    spawn('✦', 1);
                 return;
             }
-            say(fresh(HV[el.dataset.hv] || GH), 'excited');
+            hoverSayAt = NOW + 3300;
+            const namedTarget = label && !key
+                ? [`curious|“${label.slice(0, 42)}” caught my eye.~I’ll stay nearby while you explore.`, `happy|A little something to ${label.slice(0, 36)}.~I’ll cheer you on.`, `curious|I noticed “${label.slice(0, 42)}”.~Shall we see where it leads?`]
+                : null;
+            const pool = (key && HV[key]) || namedTarget || HOVER_COPY[context] || GH;
+            say(fresh(pool), key ? 'excited' : (SECMOOD[context] || 'curious'));
         }
-        hv.t = 0;
+        hv.last = null;
+        const onHoverLeave = (e) => {
+            const origin = e.target instanceof Element ? e.target : null;
+            const el = origin?.closest('[data-hv],button,a,[role="button"],input,select,textarea,[tabindex]:not([tabindex="-1"]),.pj-card,.skill-card,[data-skill]');
+            if (el && !(e.relatedTarget instanceof Node && el.contains(e.relatedTarget)) && hv.last === el)
+                hv.last = null;
+        };
         document.addEventListener('pointerover', hv);
+        document.addEventListener('pointerout', onHoverLeave);
         document.addEventListener('focusin', hv);
         const onOutsideTap = (e) => {
             if (!tb || !tb.classList.contains('on'))
@@ -1004,22 +1123,35 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
         function frame(now) {
             if (!alive)
                 return;
+            const budget = asleep ? 1000 / 12 : frameBudget;
+            if (now - lastFrameAt < budget) {
+                raf = requestAnimationFrame(frame);
+                return;
+            }
+            lastFrameAt = now;
             NOW = now;
             const dt = Math.min(50, now - last) / 16.7;
             last = now;
             const t = now / 1000;
             const f = 1 - Math.pow(0.88, dt);
-            ZN = zone();
-            R = [];
-            for (const e of tEls) {
-                const r = e.getBoundingClientRect();
-                if (r.width && r.bottom > -60 && r.top < vh + 60)
-                    R.push({ l: r.left - 8, r: r.right + 8, t: r.top - 8, b: r.bottom + 8 });
+            if (now - rectsAt > 320) {
+                rectsAt = now;
+                ZN = zone();
+                R = [];
+                for (const e of tEls) {
+                    const r = e.getBoundingClientRect();
+                    if (r.width && r.bottom > -60 && r.top < vh + 60)
+                        R.push({ l: r.left - 8, r: r.right + 8, t: r.top - 8, b: r.bottom + 8 });
+                }
             }
-            const cs = secs.find((s) => {
-                const r = s.e.getBoundingClientRect();
-                return r.top < vh * 0.55 && r.bottom > vh * 0.45;
-            });
+            let cs;
+            if (now - secsAt > 400) {
+                secsAt = now;
+                cs = secs.find((s) => {
+                    const r = s.e.getBoundingClientRect();
+                    return r.top < vh * 0.55 && r.bottom > vh * 0.45;
+                });
+            }
             if (cs && cs !== sec) {
                 sec = cs;
                 if (now > 2500) {
@@ -1067,8 +1199,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             }
             S.c.forEach((q, i) => att(pcs[i], { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: Math.max(0, q[2]).toFixed(1) }));
             S.a.forEach((q, i) => att(acs[i], { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: Math.max(0, q[2]).toFixed(1) }));
-            $('#body').setAttribute('fill', `rgb(${S.t.map(Math.round)})`);
-            acg.setAttribute('fill', `rgb(${S.k.map(Math.round)})`);
+            att(bodyEl, { fill: `rgb(${S.t.map(Math.round)})` });
+            att(acg, { fill: `rgb(${S.k.map(Math.round)})` });
             const E = ext();
             sc = lp(sc, scT, 0.04 * dt);
             sq *= Math.pow(0.92, dt);
@@ -1123,8 +1255,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                         nextCompany = now + 7000;
                     }
                 }
-                P.vx = (P.vx + (T.x - P.x) * 0.0011 * spd * dt) * Math.pow(0.955, dt);
-                P.vy = (P.vy + (T.y - P.y) * 0.0011 * spd * dt) * Math.pow(0.955, dt);
+                P.vx = cl((P.vx + (T.x - P.x) * 0.00038 * spd * dt) * Math.pow(0.93, dt), -3.8, 3.8);
+                P.vy = cl((P.vy + (T.y - P.y) * 0.00038 * spd * dt) * Math.pow(0.93, dt), -3.8, 3.8);
                 P.x += P.vx * dt;
                 P.y += P.vy * dt;
             }
@@ -1138,13 +1270,13 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                         const oy = Math.min(bb.b, r.b) - Math.max(bb.t, r.t);
                         if (ox < oy) {
                             const d = (bb.l + bb.r) / 2 < (r.l + r.r) / 2 ? -1 : 1;
-                            P.x += d * ox * 0.7;
-                            P.vx = d * Math.abs(P.vx) * 0.5;
+                            P.x += d * ox * 0.45;
+                            P.vx = d * Math.abs(P.vx) * 0.18;
                         }
                         else {
                             const d = (bb.t + bb.b) / 2 < (r.t + r.b) / 2 ? -1 : 1;
-                            P.y += d * oy * 0.7;
-                            P.vy = d * Math.abs(P.vy) * 0.5;
+                            P.y += d * oy * 0.45;
+                            P.vy = d * Math.abs(P.vy) * 0.18;
                         }
                         bb.l = P.x + E.a * psx - 10;
                         bb.r = P.x + E.b * psx + 10;
@@ -1159,6 +1291,10 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             const tiltV = drag ? drag.tilt : P.vx;
             const puffRot = cl(tiltV * 1.5, -10, 10) + cur.tilt;
             W.style.transform = `translate(${P.x - 140}px,${P.y - 102.5 + bob}px) rotate(${puffRot}deg) scale(${psx},${psy})`;
+            if (!puffPositioned) {
+                W.classList.add('is-positioned');
+                puffPositioned = true;
+            }
             for (const k in D)
                 cur[k] += (tg[k] - cur[k]) * f;
             if (now > nextS) {
@@ -1198,23 +1334,25 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             const ar = Math.max(cur.arc, 0);
             const ho = cur.hr;
             const po = 1 - Math.max(ar, ho);
-            [['e1', -22], ['e2', 22]].forEach(([id, x], i) => {
-                const e = $('#' + id);
-                e.setAttribute('transform', `translate(${x + lx * 2.6} ${-2 + ly2 * 2.2}) scale(1 ${k})`);
+            eyes.forEach((e, i) => {
+                const x = i === 0 ? -22 : 22;
+                att(e, { transform: `translate(${x + lx * 2.6} ${-2 + ly2 * 2.2}) scale(1 ${k})` });
                 e.style.opacity = po;
-                $('#a' + (i + 1)).style.opacity = ar * (1 - ho);
-                const h = $('#h' + (i + 1));
-                h.setAttribute('transform', `translate(${x + lx * 2} ${-2 + ly2 * 2})`);
+                arcs[i].style.opacity = ar * (1 - ho);
+                const h = hearts[i];
+                att(h, { transform: `translate(${x + lx * 2} ${-2 + ly2 * 2})` });
                 h.style.opacity = ho;
             });
-            [-1, 1].forEach((s, i) => $('#w' + (i + 1)).setAttribute('transform', `translate(${s * 22 + lx * 2} ${-19 - cur.by - (i ? cur.ba : 0)}) rotate(${cur.bt * -s})`));
+            [-1, 1].forEach((s, i) => att(brows[i], { transform: `translate(${s * 22 + lx * 2} ${-19 - cur.by - (i ? cur.ba : 0)}) rotate(${cur.bt * -s})` }));
             const o = cl(cur.mo, 0, 1);
             const cy = -cur.sm * 3 + o;
             const lm2 = 0.8 + o * 10;
             const w = cur.mw;
-            att($('#mf'), { d: `M${-w} ${cy}Q0 ${-cy} ${w} ${cy}Q0 ${2 * lm2 - cy} ${-w} ${cy}Z`, fill: `rgba(214,69,107,${cl(o * 5, 0, 1)})` });
-            $('#b1').style.opacity = $('#b2').style.opacity = cl(cur.bl, 0, 1);
-            $('#fc').setAttribute('transform', `translate(${S.f[0] + px * 3} ${S.f[1] + py * 2.5}) scale(${S.f[2]})`);
+            att(mouth, { d: `M${-w} ${cy}Q0 ${-cy} ${w} ${cy}Q0 ${2 * lm2 - cy} ${-w} ${cy}Z`, fill: `rgba(214,69,107,${cl(o * 5, 0, 1)})` });
+            blushes.forEach((el) => {
+                el.style.opacity = cl(cur.bl, 0, 1);
+            });
+            att(face, { transform: `translate(${S.f[0] + px * 3} ${S.f[1] + py * 2.5}) scale(${S.f[2]})` });
             if (now > nextDot && !tb.classList.contains('on')) {
                 nextDot = now + rnd(1400, 2600);
                 if (!asleep || Math.random() < 0.5)
@@ -1225,8 +1363,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             lf = shape;
             const bb = { l: P.x + E.a * sc, r: P.x + E.b * sc, t: P.y + E.c * sc, b: P.y + E.d * sc };
             const on = tb.classList.contains('on');
-            const bw = tb.offsetWidth;
-            const bh = tb.offsetHeight;
+            const bw = tbW || tb.offsetWidth;
+            const bh = tbH || tb.offsetHeight;
             if (on && (now > nextPlace || drag)) {
                 nextPlace = now + (drag ? 120 : 500);
                 off = spot(bw, bh, bb, [0, 1, 2, 3, 4, 5, 6, 7]);
@@ -1376,6 +1514,7 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             }
             document.removeEventListener('visibilitychange', onVisibility);
             document.removeEventListener('pointerover', hv);
+            document.removeEventListener('pointerout', onHoverLeave);
             document.removeEventListener('focusin', hv);
             document.removeEventListener('pointerdown', onOutsideTap);
             pcs.forEach((el) => el.remove());
@@ -1390,20 +1529,13 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
         <svg id="cl" viewBox="-140 -102 280 205">
           <defs>
             <filter id="goo" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="6"/>
+              <feGaussianBlur stdDeviation="3"/>
               <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/>
-            </filter>
-            <filter id="rim" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="6"/>
-              <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="g"/>
-              <feMorphology in="g" operator="dilate" radius="1.8" result="d"/>
-              <feFlood floodColor="#0f0e0d"/>
-              <feComposite in2="d" operator="in"/>
             </filter>
             <g id="pf"/>
           </defs>
-          <use href="#pf" filter="url(#rim)"/>
-          <use href="#pf" id="body" fill="#fff" filter="url(#goo)"/>
+          <use href="#pf" filter="goo"/>
+          <use href="#pf" id="body" fill="#fff" filter="goo"/>
           <g id="ac" fill="#d6a8a0"/>
           <g id="fc">
             <ellipse id="b1" cx="-37" cy="12" rx="9" ry="5.5" fill="#e2a79c"/>

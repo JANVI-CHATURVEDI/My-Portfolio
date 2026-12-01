@@ -1,40 +1,63 @@
 # Janvi Chaturvedi — Portfolio
 
-Personal portfolio site built with Next.js 14, TypeScript, Tailwind CSS, Framer Motion and Lenis.
+Personal portfolio built with Next.js App Router, React, and TypeScript.
 
-[Live site](https://janvi-chaturvedi.vercel.app)
+[Live portfolio](https://janvi-chaturvedi.me)
 
 ## Stack
 
-- **Framework** — Next.js 14 (App Router)
-- **Language** — TypeScript
-- **Styling** — Tailwind CSS + design tokens in `src/app/globals.css`
-- **Motion** — Framer Motion, Lenis smooth scroll
-- **Icons** — lucide-react, react-icons
+- **Framework:** Next.js 14
+- **UI:** React 18, TypeScript, Tailwind CSS 3, CSS modules/global design tokens
+- **Motion:** Framer Motion and Lenis
+- **Icons:** lucide-react and react-icons
+- **Component distribution:** shadcn-compatible static registry for Forest Tree
 
-## Structure
+## Repository map
 
-```
+```text
 src/
-  app/            routes, layout, global styles, icons
-  components/     page sections and UI primitives
-  data/content.ts single source of truth for all copy and content
-  utils/          shared motion primitives
-scripts/          route warmup utility
-public/images/    project shots, portrait and hero background
+  app/                   App Router pages, API routes, and global styles
+  components/            Shared and legacy portfolio sections
+    portfolio/           Current portfolio pages and shared UI
+    library/              Reusable components and their documentation pages
+  data/                  Portfolio content, project data, and technology icons
+  lib/                   Activity fetching, normalization, and shared helpers
+  utils/                 Browser scroll utilities
+public/
+  images/                Portfolio and project imagery
+  r/                     Generated shadcn registry items
+scripts/                 Build helpers and local route warmup
 ```
 
-## Scripts
+The `NEXT_PUBLIC_NEW_DESIGN` environment flag selects the shared site shell and home/projects presentation. The legacy components remain available for the legacy configuration. The About and Puff routes have their own page compositions.
 
-| Command           | Description                                             |
-| ----------------- | ------------------------------------------------------- |
-| `npm run dev`     | Start the dev server on http://localhost:3000           |
-| `npm run build`   | Production build                                        |
-| `npm start`       | Serve the production build                              |
-| `npm run warmup`  | Pre-request every route on the running server to warm the compile cache |
-| `npm run dev:warm`| Start dev and pre-compile every route                   |
+## Local setup
 
-## Content
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env.local` and set only the values you need.
+3. Start the app with `npm run dev`.
 
-All text, projects, experience, education, skills and links live in `src/data/content.ts`.
-Update that file and every section follows.
+The registry JSON is generated from `src/components/library/ForestTree.tsx` before development and production builds. The source file is the single source of truth; avoid editing `public/r/forest-tree.json` directly.
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the local Next.js development server. |
+| `npm run dev:warm` | Start development and precompile portfolio routes. |
+| `npm run warmup` | Precompile routes on an already running development server. |
+| `npm run typecheck` | Run strict TypeScript checking, including unused locals and parameters. |
+| `npm run build` | Generate the component registry and create an optimized production build. |
+| `npm start` | Serve the production build. |
+
+## Content and components
+
+- Portfolio copy, projects, experience, education, skills, and social links live in `src/data/content.ts`.
+- The current home-page project selection and profile copy live in `src/data/portfolio.ts`; its project cards are mapped from the shared project data.
+- The reusable Forest Tree component is exported from `src/components/library` and documented at `/components/forest-tree`.
+- The component page serves its full source in the Code tab and offers the install command `npx shadcn@latest add https://janvi-chaturvedi.me/r/forest-tree.json`.
+- Optional API usernames and tokens are documented in `.env.example`. Keep real credentials in the ignored `.env.local` file or deployment secret settings.
+
+## Checks
+
+There is no separate automated test suite yet. Run `npm run typecheck` and `npm run build` before publishing changes.

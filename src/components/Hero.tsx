@@ -1,137 +1,948 @@
 'use client';
-import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, FileText, Github, Linkedin, Twitter } from 'lucide-react';
-import { scrollToId } from '../utils/scroll';
+
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { socials } from '../data/content';
-import { EASE } from '../lib/motion';
-const heroLinks = [
-    { label: 'GitHub', match: 'GitHub', Icon: Github },
-    { label: 'LinkedIn', match: 'LinkedIn', Icon: Linkedin },
-    { label: 'Résumé', match: 'Resume', Icon: FileText },
-    { label: 'X', match: 'X / Twitter', Icon: Twitter },
-].map((link) => ({
-    ...link,
-    href: socials.find((social) => social.label === link.match)?.url ?? '#',
-}));
+import { AVATAR_B64 } from '../lib/forest-avatar';
+import { scrollToId } from '../utils/scroll';
+import { useTheme } from './ThemeProvider';
+
+const W = 72;
+
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+type Dot = {
+  x: number;
+  y: number;
+  r?: number;
+  size?: number;
+  tone: number;
+  phase?: number;
+  speed?: number;
+  seed?: number;
+  d?: number;
+};
+
+type Segment = {
+  x0: number;
+  y0: number;
+  cx: number;
+  cy: number;
+  x1: number;
+  y1: number;
+  w0: number;
+  w1: number;
+};
+
+type Tree = {
+  wood: Dot[];
+  canopy: Dot[];
+  segs: Segment[];
+  scale: number;
+  side: number;
+  seed: number;
+  x: number;
+  hv: number;
+  target: number;
+  ang: number;
+  vel: number;
+  sp: number;
+  ph: number;
+  bx0: number;
+  bx1: number;
+  by0: number;
+  by1: number;
+  hw: number;
+  ox: number;
+  oy: number;
+  w: number;
+  h: number;
+  base?: HTMLCanvasElement;
+  lit?: HTMLCanvasElement;
+};
+
+const emailUrl = socials.find((social) => social.label === 'Email')?.url ?? 'mailto:';
+
 export default function Hero() {
-    const reduced = useReducedMotion();
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
-    const isReduced = mounted && !!reduced;
-    const d = (v: number) => (isReduced ? 0 : v);
-    const heroRef = useRef<HTMLElement>(null);
-    const gifRef = useRef<HTMLImageElement>(null);
-    useEffect(() => {
-        const el = heroRef.current;
-        const gif = gifRef.current;
-        if (!el || !gif)
-            return;
-        if (isReduced)
-            return;
-        const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-        if (!finePointer)
-            return;
-        const apply = (x: number, y: number, active: boolean) => {
-            if (!gif)
-                return;
-            if (active) {
-                gif.style.opacity = '1';
-                const mask = `radial-gradient(circle 360px at ${x}% ${y}%, black 0%, black 62%, transparent 100%)`;
-                gif.style.maskImage = mask;
-                gif.style.webkitMaskImage = mask;
+  const rootRef = useRef<HTMLElement>(null);
+  const terrainRef = useRef<HTMLCanvasElement>(null);
+  const avatarRef = useRef<HTMLCanvasElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const clockRef = useRef<HTMLSpanElement>(null);
+  const rebuildRef = useRef<() => void>(() => {});
+  const { theme } = useTheme();
+  const prevThemeRef = useRef(theme);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const T = terrainRef.current;
+    const avatarCanvas = avatarRef.current;
+    if (!root || !T || !avatarCanvas) return;
+    const avatarContext = avatarCanvas.getContext('2d');
+    if (!avatarContext) return;
+    const avatarCtx = avatarContext as CanvasRenderingContext2D;
+
+    const tctx = T.getContext('2d');
+    if (!tctx) return;
+    const tc: CanvasRenderingContext2D = tctx;
+
+    const raw = Uint8Array.from(atob(AVATAR_B64), (c) => c.charCodeAt(0));
+    const css = (name: string) => getComputedStyle(root).getPropertyValue(name).trim();
+    const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let tw = 0;
+    let th = 0;
+    let dpr = 1;
+    let t0 = performance.now();
+    let ca: number[] = [];
+    let cb: number[] = [];
+    let bg: HTMLCanvasElement | null = null;
+    let ffc = 'rgb(225,224,190)';
+    let pointerX = -1000;
+    let pointerY = -1000;
+    let hover = -1;
+    let rafId = 0;
+    let lastNow = 0;
+    let lastDraw = 0;
+    let activeUntil = 0;
+    let visible = true;
+    const FRAME_MS = 1000 / 60;
+
+    const colors = () => {
+      ca = hex(css('--c1'));
+      cb = hex(css('--c2'));
+    };
+    const mix = (a: number[], b: number[], t: number) =>
+      a.map((v, i) => Math.round(v + (b[i] - v) * t));
+    const rgba = (c: number[], a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+    const isDarkBg = () => {
+      const b = hex(css('--bg'));
+      return b[0] + b[1] + b[2] < 384;
+    };
+
+    function makeTree(seed: number, scale: number, side: number) {
+      let state = seed >>> 0;
+      let st2 = (seed * 2654435761) >>> 0;
+      const rnd = () => {
+        state = (state * 1664525 + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+      const rb = () => {
+        st2 = (st2 * 1103515245 + 12345) >>> 0;
+        return st2 / 4294967296;
+      };
+      const wood: Dot[] = [];
+      const canopy: Dot[] = [];
+      const segs: Segment[] = [];
+
+      function grow(
+        x: number,
+        y: number,
+        angle: number,
+        len: number,
+        width: number,
+        depth: number
+      ) {
+        const nx = x + Math.cos(angle) * len;
+        const ny = y + Math.sin(angle) * len;
+        const bend = (rb() - 0.5) * len * 0.36;
+        segs.push({
+          x0: x,
+          y0: y,
+          cx: (x + nx) / 2 - Math.sin(angle) * bend,
+          cy: (y + ny) / 2 + Math.cos(angle) * bend,
+          x1: nx,
+          y1: ny,
+          w0: width,
+          w1: depth <= 0 ? width * 0.2 : width * 0.7,
+        });
+        if (depth >= 1 && depth <= 3 && rb() > 0.4) {
+          const ta = angle + (rb() < 0.5 ? -1 : 1) * (0.6 + rb() * 0.6);
+          const tl = len * (0.32 + rb() * 0.25);
+          const tx = nx + Math.cos(ta) * tl;
+          const ty = ny + Math.sin(ta) * tl;
+          segs.push({
+            x0: nx,
+            y0: ny,
+            cx: (nx + tx) / 2 + (rb() - 0.5) * tl * 0.4,
+            cy: (ny + ty) / 2 + (rb() - 0.5) * tl * 0.4,
+            x1: tx,
+            y1: ty,
+            w0: width * 0.42,
+            w1: width * 0.08,
+          });
+        }
+        const count = Math.max(2, Math.ceil((len * scale) / 5.4));
+        for (let j = 0; j <= count; j++) {
+          const q = j / count;
+          const spread = (rnd() - 0.5) * width * (0.9 + q * 0.3);
+          wood.push({
+            x: x + (nx - x) * q + Math.cos(angle + Math.PI / 2) * spread,
+            y: y + (ny - y) * q + Math.sin(angle + Math.PI / 2) * spread,
+            r: 0.7 + rnd() * 1.15,
+            tone: rnd(),
+            d: depth,
+          });
+        }
+        if (depth <= 3 || (depth === 4 && rnd() > 0.55)) {
+          const amount = depth <= 1 ? 14 : depth === 2 ? 10 : depth === 3 ? 6 : 4;
+          const radius =
+            (depth <= 1 ? 0.075 : depth === 2 ? 0.061 : depth === 3 ? 0.047 : 0.034) * scale;
+          for (let k = 0; k < amount; k++) {
+            const a = rnd() * Math.PI * 2;
+            const rr = Math.sqrt(rnd());
+            canopy.push({
+              x: nx + (Math.cos(a) * radius * rr) / scale,
+              y: ny + (Math.sin(a) * radius * rr * 0.72) / scale,
+              size: 0.7 + rnd() * 1.6,
+              phase: rnd() * 6.28,
+              speed: 0.5 + rnd() * 1.2,
+              tone: rnd(),
+              seed: rnd() * 6.28,
+            });
+          }
+        }
+        if (depth <= 0) return;
+        const spread = 0.34 + rnd() * 0.22;
+        const bend2 = (rnd() - 0.5) * 0.2;
+        grow(nx, ny, angle - spread + bend2, len * (0.68 + rnd() * 0.08), width * 0.69, depth - 1);
+        grow(nx, ny, angle + spread + bend2, len * (0.68 + rnd() * 0.08), width * 0.69, depth - 1);
+        if (depth > 3 && rnd() > 0.48) {
+          grow(nx, ny, angle + (rnd() - 0.5) * 0.24, len * 0.62, width * 0.58, depth - 1);
+        }
+      }
+
+      grow(0, 0, -Math.PI / 2, scale * 0.22, scale * 0.027, 6);
+      return { wood, canopy, segs, scale, side, seed };
+    }
+
+    const treeSpecs: [number, number][] = [
+      [0.025, 0.78], [0.095, 0.92], [0.16, 0.67], [0.225, 0.86], [0.29, 0.72],
+      [0.355, 0.98], [0.425, 0.74], [0.5, 0.88], [0.57, 0.7], [0.635, 0.96],
+      [0.705, 0.76], [0.77, 0.91], [0.835, 0.69], [0.9, 0.87], [0.975, 0.73],
+    ];
+
+    const trees: Tree[] = treeSpecs.map(([x, s], i) => ({
+      ...makeTree(12 + i * 17, s, 0),
+      x,
+      hv: 0,
+      target: 0,
+      ang: 0,
+      vel: 0,
+      sp: 0.8 + ((i * 37) % 10) / 25,
+      ph: i * 1.7,
+      bx0: 0,
+      bx1: 0,
+      by0: 0,
+      by1: 0,
+      hw: 1,
+      ox: 0,
+      oy: 0,
+      w: 0,
+      h: 0,
+    }));
+
+    const fireflies = Array.from({ length: 24 }, () => ({
+      x: Math.random(),
+      y: Math.random() * 0.8,
+      r: 0.6 + Math.random() * 1.1,
+      phase: Math.random() * 6.28,
+      speed: 0.0002 + Math.random() * 0.00035,
+    }));
+
+    function mkCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(w * dpr);
+      c.height = Math.ceil(h * dpr);
+      const x = c.getContext('2d')!;
+      x.scale(dpr, dpr);
+      return [c, x];
+    }
+
+    function dot(x: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+      x.beginPath();
+      x.arc(cx, cy, r, 0, 6.283);
+      x.fill();
+    }
+
+    function buildBg() {
+      bg = document.createElement('canvas');
+      bg.width = Math.round(tw * dpr);
+      bg.height = Math.round(th * dpr);
+      const c = bg.getContext('2d');
+      if (!c) return;
+      c.scale(dpr, dpr);
+      const sky = c.createLinearGradient(0, 0, 0, th);
+      sky.addColorStop(0, rgba(mix(ca, cb, 0.45), 0.16));
+      sky.addColorStop(0.48, rgba(mix(ca, cb, 0.2), 0.055));
+      sky.addColorStop(1, 'transparent');
+      c.fillStyle = sky;
+      c.fillRect(0, 0, tw, th);
+      for (let i = 0; i < 3; i++) {
+        const x = tw * (0.28 + i * 0.22);
+        const y = th * (0.22 + (i % 2) * 0.12);
+        const g = c.createRadialGradient(x, y, 0, x, y, th * 0.48);
+        g.addColorStop(0, rgba(i === 1 ? cb : ca, 0.14));
+        g.addColorStop(1, 'transparent');
+        c.fillStyle = g;
+        c.fillRect(0, 0, tw, th);
+      }
+      const v = c.createRadialGradient(tw / 2, th * 0.43, th * 0.18, tw / 2, th * 0.43, th * 0.92);
+      v.addColorStop(0, 'transparent');
+      v.addColorStop(1, isDarkBg() ? 'rgba(0,0,0,.24)' : 'rgba(40,30,70,.06)');
+      c.fillStyle = v;
+      c.fillRect(0, 0, tw, th);
+    }
+
+    function limbPieces(
+      out: number[],
+      s: Segment,
+      sc: number,
+      ox: number,
+      oy: number,
+      K: number,
+      hl?: boolean
+    ) {
+      const dx = s.x1 - s.x0;
+      const dy = s.y1 - s.y0;
+      const L = Math.hypot(dx, dy) || 1;
+      let nx = -dy / L;
+      let ny = dx / L;
+      if (nx > 0) {
+        nx = -nx;
+        ny = -ny;
+      }
+      const wp = s.w0 * sc * K;
+      const N = wp > 3 ? 6 : wp > 1.2 ? 3 : 2;
+      let lx = 0;
+      let ly = 0;
+      let lw = 0;
+      for (let i = 0; i <= N; i++) {
+        const t = i / N;
+        const u = 1 - t;
+        const bw = (s.w0 + (s.w1 - s.w0) * t) * sc * K;
+        const w = bw * (hl ? 0.3 : 1);
+        const o = hl ? bw * 0.2 : 0;
+        const x = ox + (u * u * s.x0 + 2 * u * t * s.cx + t * t * s.x1) * sc + nx * o;
+        const y = oy + (u * u * s.y0 + 2 * u * t * s.cy + t * t * s.y1) * sc + ny * o;
+        if (i) out.push(lx, ly, x, y, (lw + w) / 2);
+        lx = x;
+        ly = y;
+        lw = w;
+      }
+    }
+
+    function strokePieces(c: CanvasRenderingContext2D, p: number[], col: string) {
+      const m = new Map<number, number[]>();
+      for (let i = 0; i < p.length; i += 5) {
+        const k = Math.max(0.5, Math.round(p[i + 4] * 2) / 2);
+        let a = m.get(k);
+        if (!a) {
+          a = [];
+          m.set(k, a);
+        }
+        a.push(i);
+      }
+      c.lineCap = 'round';
+      c.strokeStyle = col;
+      m.forEach((idx, k) => {
+        c.lineWidth = k;
+        c.beginPath();
+        idx.forEach((i) => {
+          c.moveTo(p[i], p[i + 1]);
+          c.lineTo(p[i + 2], p[i + 3]);
+        });
+        c.stroke();
+      });
+    }
+
+    const fillDots = (
+      ctx: CanvasRenderingContext2D,
+      dots: Dot[],
+      colorOf: (p: Dot) => number[],
+      alpha: number,
+      sc: number,
+      ox: number,
+      oy: number,
+      radiusOf: (p: Dot) => number
+    ) => {
+      const groups = new Map<string, { color: number[]; points: Dot[] }>();
+      for (const p of dots) {
+        const color = colorOf(p);
+        const key = color.join(',');
+        let group = groups.get(key);
+        if (!group) {
+          group = { color, points: [] };
+          groups.set(key, group);
+        }
+        group.points.push(p);
+      }
+      ctx.globalAlpha = alpha;
+      groups.forEach((group) => {
+        ctx.fillStyle = rgba(group.color, 1);
+        ctx.beginPath();
+        for (const p of group.points) {
+          const x = ox + p.x * sc;
+          const y = oy + p.y * sc;
+          const r = radiusOf(p);
+          ctx.moveTo(x + r, y);
+          ctx.arc(x, y, r, 0, 6.283);
+        }
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    };
+
+    const ensureLitSprite = (tree: Tree) => {
+      if (tree.lit) return tree.lit;
+      const dark = isDarkBg();
+      const sc = th * tree.scale;
+      const woodC = dark ? mix(ca, cb, 0.28) : [12, 11, 17];
+      const accent = mix(ca, cb, 0.3);
+      const lit = (c: number[]) => (dark ? mix(c, [255, 255, 255], 0.5) : accent);
+      const cTone = dark
+        ? (p: Dot) => (p.tone > 0.68 ? cb : p.tone > 0.34 ? mix(ca, cb, 0.55) : ca)
+        : (p: Dot) => (p.tone > 0.68 ? [46, 42, 60] : p.tone > 0.34 ? [24, 21, 32] : [9, 8, 13]);
+      const [lc, lx] = mkCanvas(tree.w, tree.h);
+      const [tcv, t] = mkCanvas(tree.w, tree.h);
+      const body: number[] = [];
+      tree.segs.forEach((s) => limbPieces(body, s, sc, tree.ox, tree.oy, 1.45, false));
+      strokePieces(t, body, rgba(lit(woodC), 1));
+      lx.globalAlpha = 0.9;
+      lx.drawImage(tcv, 0, 0, tree.w, tree.h);
+      lx.globalAlpha = 1;
+      fillDots(lx, tree.canopy, (p) => lit(cTone(p)), dark ? 0.03 : 0.045, sc, tree.ox, tree.oy, (p) => (p.size ?? 1) * 4.5);
+      fillDots(lx, tree.canopy, (p) => lit(cTone(p)), 0.95, sc, tree.ox, tree.oy, (p) => (p.size ?? 1) * 1.2);
+      tree.lit = lc;
+      return lc;
+    };
+
+    function buildSprites() {
+      const dark = isDarkBg();
+      const woodC = dark ? mix(ca, cb, 0.28) : [12, 11, 17];
+      const hlC = dark ? mix(woodC, [255, 255, 255], 0.42) : [66, 62, 84];
+      const cTone = dark
+        ? (p: Dot) => (p.tone > 0.68 ? cb : p.tone > 0.34 ? mix(ca, cb, 0.55) : ca)
+        : (p: Dot) => (p.tone > 0.68 ? [46, 42, 60] : p.tone > 0.34 ? [24, 21, 32] : [9, 8, 13]);
+      const wA = dark ? 0.62 : 0.97;
+      const cA: [number, number] = dark ? [0.62, 0.3] : [0.55, 0.4];
+      ffc = dark ? 'rgb(225,224,190)' : rgba(ca, 1);
+
+      trees.forEach((tree) => {
+        const sc = th * tree.scale;
+        let x0 = 1e9;
+        let x1 = -1e9;
+        let y0 = 1e9;
+        let y1 = -1e9;
+        const ext = (px: number, py: number) => {
+          const x = px * sc;
+          const y = py * sc;
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        };
+        tree.wood.forEach((p) => ext(p.x, p.y));
+        tree.canopy.forEach((p) => ext(p.x, p.y));
+        tree.segs.forEach((s) => {
+          ext(s.x1, s.y1);
+          ext(s.cx, s.cy);
+        });
+        tree.bx0 = x0;
+        tree.bx1 = x1;
+        tree.by0 = y0;
+        tree.by1 = y1;
+        tree.hw = (x1 - x0) / 2;
+        const pad = 18;
+        const ox = pad - x0;
+        const oy = pad - y0;
+        const w = x1 - x0 + pad * 2;
+        const h = y1 - y0 + pad * 2;
+        tree.ox = ox;
+        tree.oy = oy;
+        tree.w = w;
+        tree.h = h;
+        const [bc, bx] = mkCanvas(w, h);
+        const [tcv, t] = mkCanvas(w, h);
+        const body: number[] = [];
+        const shine: number[] = [];
+        tree.segs.forEach((s) => {
+          limbPieces(body, s, sc, ox, oy, 1.3, false);
+          if (s.w0 * sc * 1.3 > 2.2) limbPieces(shine, s, sc, ox, oy, 1.3, true);
+        });
+        strokePieces(t, body, rgba(woodC, 1));
+        strokePieces(t, shine, rgba(hlC, 1));
+        bx.globalAlpha = wA;
+        bx.drawImage(tcv, 0, 0, w, h);
+        bx.globalAlpha = 1;
+
+        fillDots(
+          bx,
+          tree.wood.filter((p) => (p.d ?? 0) >= 5),
+          () => hlC,
+          dark ? 0.2 : 0.28,
+          sc,
+          ox,
+          oy,
+          (p) => Math.max(0.4, ((p.r ?? 1) * sc) / 330)
+        );
+        fillDots(
+          bx,
+          tree.canopy,
+          cTone,
+          cA[0] + cA[1] * 0.5,
+          sc,
+          ox,
+          oy,
+          (p) => p.size ?? 1
+        );
+        tree.base = bc;
+        tree.lit = undefined;
+      });
+    }
+
+    function inside(tree: Tree, k: number) {
+      const ax = tree.x * tw;
+      const by = th * 1.04;
+      const cx = ax + (tree.bx0 + tree.bx1) / 2;
+      const cy = by + (tree.by0 + tree.by1) / 2;
+      const nx = (pointerX - cx) / (tree.hw * k);
+      const ny = (pointerY - cy) / (((tree.by1 - tree.by0) / 2) * k);
+      return nx * nx + ny * ny <= 1;
+    }
+
+    function wake(ms = 2200) {
+      activeUntil = Math.max(activeUntil, performance.now() + ms);
+      kick();
+    }
+
+    function pick(clicked: boolean) {
+      let best = -1;
+      if (pointerX > -500) {
+        if (hover >= 0 && inside(trees[hover], 1.12)) best = hover;
+        else {
+          let bd = 1e9;
+          trees.forEach((t, i) => {
+            if (inside(t, 1)) {
+              const d = Math.abs(pointerX - t.x * tw);
+              if (d < bd) {
+                bd = d;
+                best = i;
+              }
             }
-            else {
-                gif.style.opacity = '0';
-            }
-        };
-        const onMove = (e: PointerEvent) => {
-            if (e.pointerType !== 'mouse')
-                return;
-            const r = el.getBoundingClientRect();
-            const x = ((e.clientX - r.left) / r.width) * 100;
-            const y = ((e.clientY - r.top) / r.height) * 100;
-            apply(x, y, true);
-        };
-        const onLeave = () => {
-            apply(50, 50, false);
-        };
-        el.addEventListener('pointermove', onMove);
-        el.addEventListener('pointerleave', onLeave);
-        return () => {
-            el.removeEventListener('pointermove', onMove);
-            el.removeEventListener('pointerleave', onLeave);
-        };
-    }, [isReduced]);
-    return (<section ref={heroRef} id="home" className="relative flex min-h-[100svh] flex-col overflow-hidden pb-[calc(env(safe-area-inset-bottom)+24px)] pt-4 md:pb-6 md:pt-6">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-        <img src="/images/foggy-trees.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-center" style={{ filter: 'grayscale(1) brightness(0.78) contrast(1.1)' }}/>
-        <img ref={gifRef} src="/images/hero.gif" alt="" className="absolute inset-0 h-full w-full object-cover object-center" style={{
-            opacity: 0,
-            filter: 'saturate(1.35) contrast(1.15)',
-            maskImage: 'none',
-            WebkitMaskImage: 'none',
-            willChange: 'mask-image, opacity',
-        }}/>
-        <div className="absolute inset-0" style={{
-            background: 'radial-gradient(ellipse 72% 58% at 50% 48%, rgba(241, 239, 233, 0.5) 0%, rgba(241, 239, 233, 0.3) 55%, rgba(241, 239, 233, 0.15) 100%)',
-        }}/>
-        <div className="absolute inset-0" style={{
-            background: 'linear-gradient(to bottom, rgba(241, 239, 233, 0.15) 0%, rgba(241, 239, 233, 0) 30%, rgba(241, 239, 233, 0.45) 80%, var(--paper) 100%)',
-        }}/>
-      </div>
+          });
+        }
+      }
+      const changed = best !== hover;
+      if (changed) {
+        hover = best;
+        if (best >= 0) {
+          const t = trees[best];
+          t.vel += (pointerX > t.x * tw ? -1 : 1) * 0.45;
+        }
+      }
+      if (clicked && best >= 0) {
+        const t = trees[best];
+        t.vel += (pointerX > t.x * tw ? -1 : 1) * 0.9;
+      }
+      trees.forEach((t, i) => {
+        t.target = i === hover ? 1 : 0;
+      });
+      if (changed || clicked) wake(best >= 0 ? 2600 : 1200);
+    }
 
-      <div className="shell relative z-10 flex flex-1 flex-col">
+    function setPointer(e: PointerEvent) {
+      const r = T!.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      if (x < 0 || y < 0 || x > r.width || y > r.height) {
+        pointerX = pointerY = -1000;
+      } else {
+        pointerX = x;
+        pointerY = y;
+        wake(2000);
+      }
+      pick(e.type === 'pointerdown');
+    }
 
-        <div className="relative mt-8 flex flex-1 flex-col items-center justify-center text-center">
-          <div className="flex w-full max-w-5xl flex-col items-center">
+    function update(dt: number) {
+      let moving = false;
+      const kh = 1 - Math.exp(-dt * 8);
+      trees.forEach((t) => {
+        t.hv += (t.target - t.hv) * kh;
+        if (Math.abs(t.target - t.hv) < 0.002) t.hv = t.target;
+        else moving = true;
+        const rest = t.target ? clamp((pointerX - t.x * tw) / t.hw, -1, 1) * 0.025 : 0;
+        t.vel += (-60 * (t.ang - rest) - 7 * t.vel) * dt;
+        t.ang += t.vel * dt;
+        if (Math.abs(t.vel) > 0.002 || Math.abs(t.ang - rest) > 0.0004) moving = true;
+        else {
+          t.vel = 0;
+          t.ang = rest;
+        }
+      });
+      return moving;
+    }
 
-            <h1 className="display-hero handwritten relative z-10 select-none overflow-hidden pb-[0.18em] pt-[0.12em]" style={{
-            fontSize: 'clamp(2.75rem, 8vw, 6.25rem)',
-            letterSpacing: '-0.015em',
-            fontWeight: 700,
-        }}>
-              <motion.span initial={{ y: '112%' }} animate={{ y: '0%' }} transition={{ duration: d(1.15), ease: EASE, delay: d(0.15) }} className="block whitespace-nowrap">
-                Janvi Chaturvedi
-              </motion.span>
-            </h1>
+    function drawTree(tree: Tree, t: number) {
+      if (!tree.base) return;
+      const sway = calm
+        ? 0
+        : Math.sin(t * 0.00055 * tree.sp + tree.ph) * 0.011 +
+          Math.sin(t * 0.0014 * tree.sp + tree.ph * 2.3) * 0.004;
+      const a = sway + tree.ang;
+      const s = 1 + 0.045 * tree.hv;
+      const cs = Math.cos(a) * s * dpr;
+      const sn = Math.sin(a) * s * dpr;
+      tc.setTransform(cs, sn, -sn, cs, tree.x * tw * dpr, th * 1.04 * dpr);
+      tc.globalAlpha = 1;
+      tc.drawImage(tree.base, -tree.ox, -tree.oy, tree.w, tree.h);
+      if (tree.hv > 0.02) {
+        const litCanvas = ensureLitSprite(tree);
+        tc.globalAlpha = Math.min(1, tree.hv);
+        tc.drawImage(litCanvas, -tree.ox, -tree.oy, tree.w, tree.h);
+      }
+    }
 
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: d(0.9), ease: EASE, delay: d(0.46) }} className="mt-6 flex flex-col items-center gap-2.5">
-              <span aria-hidden className="mb-1 h-px w-10 bg-ink/25"/>
-              <p className="font-mono font-medium uppercase leading-relaxed tracking-[0.22em] text-ink/60" style={{ fontSize: '15px' }}>
-                SCHEMAS TO PIXELS · DEPENDABLE SYSTEMS · QUIET INTERFACES
-              </p>
-              <p className="max-w-[64ch] text-[15.5px] leading-[1.68] tracking-[-0.01em] text-ink/70">
-                I design and build software that people rely on, starting with the
-                database schema and API and finishing with the last pixel on screen.
-                I like work that&apos;s simple to use and dependable underneath.
-              </p>
-            </motion.div>
+    function draw(now: number) {
+      const t = now - t0;
+      tc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      tc.clearRect(0, 0, tw, th);
+      tc.globalAlpha = 1;
+      if (bg) tc.drawImage(bg, 0, 0, tw, th);
+      trees.forEach((tr) => {
+        if (tr.hv < 0.02) drawTree(tr, t);
+      });
+      trees.forEach((tr) => {
+        if (tr.hv >= 0.02) drawTree(tr, t);
+      });
+      tc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      tc.fillStyle = ffc;
+      fireflies.forEach((f) => {
+        tc.globalAlpha = 0.16 + 0.42 * (0.5 + 0.5 * Math.sin(t * 0.001 + f.phase));
+        dot(
+          tc,
+          f.x * tw + Math.sin(t * f.speed + f.phase) * 4,
+          f.y * th + Math.cos(t * f.speed * 0.8 + f.phase) * 3,
+          f.r
+        );
+      });
+      tc.globalAlpha = 1;
+    }
 
-            <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: d(0.9), ease: EASE, delay: d(0.78) }} className="mt-7 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-4">
-              <Link href="/projects" data-hv="work" className="btn btn-ink w-full sm:w-auto">
-                <span>See the work</span>
-                <ArrowUpRight size={14} className="btn-arrow"/>
-              </Link>
-              <a href="mailto:janvichaturvedi82@gmail.com" data-hv="email" className="btn btn-ghost w-full sm:w-auto">
-                <span>Email Janvi</span>
-              </a>
-            </motion.div>
+    function frame(now: number) {
+      rafId = 0;
+      if (now - lastDraw < FRAME_MS) {
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+      lastDraw = now;
+      const dt = Math.min(Math.max((now - lastNow) / 1000, 0.001), 0.05);
+      lastNow = now;
+      const moving = update(dt);
+      draw(now);
+      const awake = !calm && now < activeUntil;
+      if (visible && (moving || awake)) rafId = requestAnimationFrame(frame);
+    }
 
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: d(0.8), ease: EASE, delay: d(1) }} className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-              {heroLinks.map(({ label, href, Icon }, i) => (<span key={label} className="flex items-center gap-4">
-                  {i > 0 && <span aria-hidden className="h-3 w-px bg-ink/15"/>}
-                  <a href={href} target={href.startsWith('mailto') ? undefined : '_blank'} rel="noopener noreferrer" className={`inline-flex items-center gap-1.5 text-[11px] font-medium text-ink/55 transition-[color,transform] duration-200 hover:text-ink ${isReduced ? '' : 'hover:-translate-y-1 hover:scale-110'}`}>
-                    <Icon size={13}/>
-                    {label}
-                  </a>
-                </span>))}
-            </motion.div>
+    function kick() {
+      if (rafId || !visible) return;
+      lastNow = performance.now();
+      lastDraw = lastNow - FRAME_MS;
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function avatar() {
+      const c = avatarCtx;
+      const n = 30;
+      const p = 192 / n;
+      const dark = theme === 'dark';
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, 192, 192);
+      c.fillStyle = css('--fg');
+      for (let y = 0; y < n; y++) {
+        for (let x = 0; x < n; x++) {
+          const sx = Math.floor((x + 0.5) * (W / n));
+          const sy = Math.floor((y + 0.5) * (W / n));
+          const v = raw[sy * W + sx] / 255;
+          const norm = dark ? v : 1 - v;
+          const a = Math.pow(norm, 1.8);
+          const r = p * 0.62 * (0.08 + 0.92 * a);
+          if (r < 0.4) continue;
+          c.beginPath();
+          c.arc((x + 0.5) * p, (y + 0.5) * p, r, 0, 6.283);
+          c.fill();
+        }
+      }
+    }
+
+    function rebuild() {
+      colors();
+      avatar();
+      buildBg();
+      buildSprites();
+      draw(performance.now());
+      kick();
+    }
+    rebuildRef.current = rebuild;
+
+    function fit() {
+      const r = T!.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      tw = r.width;
+      th = r.height;
+      T!.width = Math.round(tw * dpr);
+      T!.height = Math.round(th * dpr);
+      rebuild();
+    }
+
+    const observer = new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      if (visible) kick();
+    });
+    observer.observe(T);
+
+    root.addEventListener('pointermove', setPointer, { passive: true });
+    root.addEventListener('pointerdown', setPointer, { passive: true });
+    const onLeaveDoc = () => {
+      pointerX = pointerY = -1000;
+      pick(false);
+    };
+    document.documentElement.addEventListener('pointerleave', onLeaveDoc);
+
+    let rz = 0;
+    const onResize = () => {
+      window.clearTimeout(rz);
+      rz = window.setTimeout(() => {
+        const r = T!.getBoundingClientRect();
+        if (Math.abs(r.width - tw) > 1 || Math.abs(r.height - th) > 8) fit();
+      }, 120);
+    };
+    window.addEventListener('resize', onResize);
+
+    activeUntil = performance.now() + 3600;
+    fit();
+    kick();
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      observer.disconnect();
+      window.clearTimeout(rz);
+      root.removeEventListener('pointermove', setPointer);
+      root.removeEventListener('pointerdown', setPointer);
+      document.documentElement.removeEventListener('pointerleave', onLeaveDoc);
+      window.removeEventListener('resize', onResize);
+      rebuildRef.current = () => {};
+    };
+  }, []);
+
+  useEffect(() => {
+    if (prevThemeRef.current === theme) return;
+    prevThemeRef.current = theme;
+    const id = requestAnimationFrame(() => {
+      rebuildRef.current();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [theme]);
+
+  useEffect(() => {
+    const title = titleRef.current;
+    const hero = rootRef.current;
+    if (!title || !hero) return;
+    const text = title.textContent ?? '';
+    title.setAttribute('aria-label', text);
+    let n = 0;
+    title.innerHTML = text
+      .split(' ')
+      .map(
+        (word) =>
+          `<span class="w">${Array.from(word)
+            .map((c) => `<span aria-hidden="true" style="--i:${n++}">${c}</span>`)
+            .join('')}</span>`
+      )
+      .join(' ');
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const letters = Array.from(title.querySelectorAll<HTMLElement>('.w span'));
+    let busy = 0;
+    let px = -1e4;
+    let py = -1e4;
+    let centers: { x: number; y: number }[] = [];
+    let applied: number[] = [];
+    const measure = () => {
+      const rootRect = hero.getBoundingClientRect();
+      centers = letters.map((l) => {
+        const r = l.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - rootRect.left, y: r.top + r.height / 2 - rootRect.top };
+      });
+      applied = letters.map(() => -1);
+    };
+    const apply = () => {
+      busy = 0;
+      const rootRect = hero.getBoundingClientRect();
+      if (rootRect.bottom < -80 || rootRect.top > window.innerHeight + 80) return;
+      const lx = px - rootRect.left;
+      const ly = py - rootRect.top;
+      for (let i = 0; i < letters.length; i++) {
+        const c = centers[i];
+        if (!c) continue;
+        const dist = Math.hypot(lx - c.x, ly - c.y);
+        const p = dist < 150 ? Number(Math.max(0, 1 - dist / 150).toFixed(2)) : 0;
+        if (p !== applied[i]) {
+          applied[i] = p;
+          letters[i].style.setProperty('--p', String(p));
+        }
+      }
+    };
+    const go = () => {
+      if (!busy) busy = requestAnimationFrame(apply);
+    };
+    const onMove = (e: PointerEvent) => {
+      px = e.clientX;
+      py = e.clientY;
+      go();
+    };
+    const onLeave = () => {
+      px = py = -1e4;
+      go();
+    };
+    measure();
+    document.fonts?.ready.then(measure).catch(() => {});
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(title);
+    hero.addEventListener('pointermove', onMove, { passive: true });
+    hero.addEventListener('pointerleave', onLeave);
+    window.addEventListener('resize', measure, { passive: true });
+    return () => {
+      if (busy) cancelAnimationFrame(busy);
+      ro?.disconnect();
+      hero.removeEventListener('pointermove', onMove);
+      hero.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = rootRef.current;
+    if (!root) return;
+    const sets = [
+      ['dependable systems', 'fast APIs', 'tidy schemas', 'reliable pipelines'],
+      ['quiet interfaces', 'calm UIs', 'tiny details', 'smooth motion'],
+    ];
+    const timers: number[] = [];
+    root.querySelectorAll<HTMLElement>('.sel').forEach((el, k) => {
+      const words = sets[k];
+      const t = document.createElement('span');
+      let i = 0;
+      t.className = 't';
+      t.textContent = el.textContent ?? '';
+      el.textContent = '';
+      el.appendChild(t);
+      const fix = () => {
+        const cs = getComputedStyle(el);
+        el.style.width =
+          t.getBoundingClientRect().width +
+          parseFloat(cs.paddingLeft) +
+          parseFloat(cs.paddingRight) +
+          1 +
+          'px';
+      };
+      document.fonts.ready.then(fix);
+      const next = () => {
+        i = (i + 1) % words.length;
+        t.classList.add('out');
+        timers.push(
+          window.setTimeout(() => {
+            t.textContent = words[i];
+            fix();
+            t.classList.remove('out');
+            t.classList.add('in');
+            void t.offsetWidth;
+            t.classList.remove('in');
+          }, 300)
+        );
+      };
+      timers.push(
+        window.setTimeout(() => {
+          next();
+          timers.push(window.setInterval(next, 3400));
+        }, 4200 + k * 1700)
+      );
+    });
+    return () => timers.forEach((id) => {
+      window.clearTimeout(id);
+      window.clearInterval(id);
+    });
+  }, []);
+
+  useEffect(() => {
+    const el = clockRef.current;
+    if (!el) return;
+    const tick = () => {
+      el.textContent =
+        'India, ' +
+        new Intl.DateTimeFormat('en-IN', {
+          hour: 'numeric',
+          minute: '2-digit',
+          timeZone: 'Asia/Kolkata',
+        }).format(new Date());
+    };
+    tick();
+    const id = window.setInterval(tick, 30000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <section ref={rootRef} id="home" data-chapter className="hero">
+      <canvas ref={terrainRef} className="hero-terrain" aria-hidden="true" />
+
+      <div className="hero-wrap">
+        <div className="id">
+          <div className="av" tabIndex={0} role="img" aria-label="Halftone portrait of Janvi">
+            <canvas ref={avatarRef} width={192} height={192} />
+            <span className="tip">Do I look smug? I feel smug.</span>
+          </div>
+          <div className="note" aria-hidden="true">
+            say hi
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M4 8c14-4 28 2 30 24M27 28l7 5 2-9" />
+            </svg>
           </div>
         </div>
-      </div>
 
-      <button type="button" onClick={() => scrollToId('about', -16)} aria-label="Go to the profile" className="absolute inset-x-0 bottom-0 h-10 cursor-default" tabIndex={-1}/>
-    </section>);
+        <h1 ref={titleRef}>Janvi Chaturvedi.</h1>
+
+        <p className="role">
+          Software engineer building <span className="sel">dependable systems</span> and{' '}
+          <span className="sel">quiet interfaces</span>.
+        </p>
+        <p className="tag">
+          From the <mark style={{ ['--k' as string]: 0 } as CSSProperties}>database</mark> to the{' '}
+          <mark style={{ ['--k' as string]: 1 } as CSSProperties}>last pixel</mark>, I like things
+          that <mark style={{ ['--k' as string]: 2 } as CSSProperties}>just work</mark>.
+        </p>
+
+        <div className="row">
+          <a
+            className="chip go"
+            href="#projects"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToId('projects');
+            }}
+          >
+            See my work
+          </a>
+          <a className="chip" href={emailUrl}>
+            Email me
+          </a>
+          <span className="chip">
+            <i />
+            Kanpur, <span ref={clockRef}>India</span>
+          </span>
+        </div>
+      </div>
+    </section>
+  );
 }

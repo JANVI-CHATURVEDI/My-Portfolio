@@ -3,22 +3,22 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "clsx": "^2.1.1",
     "framer-motion": "^11.0.0",
     "lenis": "^1.3.27",
     "lucide-react": "^0.460.0",
     "next": "^14.0.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-icons": "^5.7.0",
-    "tailwind-merge": "^3.7.1",
-    "tech-stack-icons": "^3.7.10"
+    "react-icons": "^5.7.0"
   },
   "scripts": {
+    "predev": "node scripts/build-forest-tree-registry.mjs",
     "dev": "next dev",
     "dev:warm": "node scripts/warmup.mjs --with-dev",
     "warmup": "node scripts/warmup.mjs",
+    "prebuild": "node scripts/build-forest-tree-registry.mjs",
     "build": "next build",
+    "typecheck": "tsc --noEmit",
     "start": "next start"
   },
   "devDependencies": {

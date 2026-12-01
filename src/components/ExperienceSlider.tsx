@@ -6,10 +6,10 @@ import { experience } from '../data/content';
 import { EASE } from '../lib/motion';
 export default function ExperienceSlider() {
     const [open, setOpen] = useState<number | null>(0);
-    return (<section id="experience" data-chapter className="relative flex min-h-[100svh] flex-col border-t border-ink/10 py-20 sm:py-24">
+    return (<section id="experience" data-chapter className="relative flex flex-col border-t border-ink/10 py-10 sm:py-12">
       <div className="shell">
         <div className="flex items-center justify-between border-b border-ink/10 pb-3">
-          <span className="micro text-ink/50">05 — Record</span>
+          <span className="micro text-ink/50">02 — Record</span>
           <span className="micro hidden text-ink/50 sm:block">
             Internships, open source, design
           </span>
