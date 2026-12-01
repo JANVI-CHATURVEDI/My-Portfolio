@@ -38,7 +38,7 @@ export default function BlackHoleIntro() {
     holdStarted.current = true;
     setPhase('holding');
     document.documentElement.dataset.blackholeIntro = 'active';
-    holdTimer.current = window.setTimeout(revealHero, 200);
+    holdTimer.current = window.setTimeout(revealHero, 100);
   }
 
   function finishSpin() {
