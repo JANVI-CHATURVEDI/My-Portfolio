@@ -594,7 +594,7 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
         const route = ROUTE[routeKey] || null;
         const stageEl = document.querySelector('[data-puff-stage]');
         const ZONE_PAD = 30;
-        const zone = () => {
+        const stageDefault = () => {
             if (stageEl) {
                 const r = stageEl.getBoundingClientRect();
                 if (r.width > 80 && r.height > 80 && r.bottom > 60 && r.top < vh - 60) {
@@ -603,12 +603,13 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                         r: Math.min(vw - 8, r.right + ZONE_PAD),
                         t: Math.max(8, r.top - ZONE_PAD),
                         b: Math.min(vh - 8, r.bottom + ZONE_PAD),
-                        staged: true,
                     };
                 }
             }
-            return { l: 8, r: vw - 8, t: 8, b: vh - 8, staged: false };
+            return null;
         };
+        const initialStage = stageDefault();
+        const zone = () => ({ l: 8, r: vw - 8, t: 8, b: vh - 8 });
         let ZN = zone();
         let R = [];
         const base = () => {
@@ -652,8 +653,13 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             catch {
             }
         };
-        const P = ZN.staged
-            ? { x: (ZN.l + ZN.r) / 2, y: (ZN.t + ZN.b) / 2, vx: 0, vy: 0 }
+        const P = initialStage
+            ? {
+                x: (initialStage.l + initialStage.r) / 2,
+                y: (initialStage.t + initialStage.b) / 2,
+                vx: 0,
+                vy: 0,
+            }
             : {
                 x: vw * (vw < 768 ? 0.5 : 0.72),
                 y: vh * (vw < 768 ? 0.12 : 0.32),
@@ -661,14 +667,12 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 vy: 0,
             };
         const T = { x: P.x, y: P.y };
-        let anchor = null;
-        const saved = ZN.staged ? null : readPos();
+        const saved = readPos();
         if (saved) {
             P.x = cl(saved.x * vw, 24, vw - 24);
             P.y = cl(saved.y * vh, 24, vh - 24);
             T.x = P.x;
             T.y = P.y;
-            anchor = { x: P.x, y: P.y };
         }
         let sc = base();
         let scT = sc;
@@ -686,32 +690,18 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             return { a, b, c, d };
         };
         const hit = (a, r) => a.r > r.l && a.l < r.r && a.b > r.t && a.t < r.b;
-        const free = (x, y, E, s, m) => {
+        const insideViewport = (x, y, E, s, m) => {
             const bb = { l: x + E.a * s - m, r: x + E.b * s + m, t: y + E.c * s - m, b: y + E.d * s + m };
-            if (bb.l < ZN.l || bb.r > ZN.r || bb.t < ZN.t || bb.b > ZN.b)
-                return false;
-            return !R.some((r) => hit(bb, r));
+            return bb.l >= ZN.l && bb.r <= ZN.r && bb.t >= ZN.t && bb.b <= ZN.b;
         };
         function pickTarget() {
             const E = ext();
-            const roam = anchor && Math.random() < 0.07;
             for (const s of [base(), base() * 0.9, base() * 0.8]) {
                 const c = [];
                 for (let i = 0; i < 70; i++) {
-                    let x;
-                    let y;
-                    if (anchor) {
-                        const ang = rnd(0, Math.PI * 2);
-                        const rr = roam ? rnd(230, 340) : Math.sqrt(Math.random()) * 210;
-                        x = cl(anchor.x + Math.cos(ang) * rr, ZN.l, ZN.r);
-                        y = cl(anchor.y + Math.sin(ang) * rr, ZN.t, ZN.b);
-                    }
-                    else {
-                        x = rnd(ZN.l, ZN.r);
-                        y = rnd(ZN.t, ZN.b);
-                    }
-                    const gap = anchor && !roam ? 70 : 110;
-                    if (free(x, y, E, s, 16) && Math.hypot(x - P.x, y - P.y) > gap)
+                    const x = rnd(ZN.l, ZN.r);
+                    const y = rnd(ZN.t, ZN.b);
+                    if (insideViewport(x, y, E, s, 16) && Math.hypot(x - P.x, y - P.y) > 110)
                         c.push([x, y]);
                 }
                 if (c.length) {
@@ -937,6 +927,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 return;
             }
             const E = ext();
+            P.x = cl(P.x, 8 - E.a * sc, vw - 8 - E.b * sc);
+            P.y = cl(P.y, 8 - E.c * sc, vh - 8 - E.d * sc);
             const edge = Math.min(P.x, vw - P.x, P.y, vh - P.y);
             const box = { l: P.x + E.a * sc, r: P.x + E.b * sc, t: P.y + E.c * sc, b: P.y + E.d * sc };
             const overText = R.some((r) => hit(box, r));
@@ -946,7 +938,6 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             T.y = cl(P.y + P.vy * 8, ZN.t, ZN.b);
             sq = 1.1;
             spawn('✦', 5);
-            anchor = { x: P.x, y: P.y };
             restUntil = NOW + rnd(5200, 8200);
             nextPick = restUntil + rnd(1500, 3800);
             savePos();
@@ -1236,7 +1227,7 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                     else
                         nextPick = now + 2000;
                 }
-                else if (!free(T.x, T.y, E, scT, 6) && now > nextPick - 2200) {
+                else if (!insideViewport(T.x, T.y, E, scT, 6) && now > nextPick - 2200) {
                     if (pickTarget())
                         nextPick = Math.max(nextPick, now + 1600);
                 }
@@ -1249,7 +1240,7 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                     const side = lastPointer.x > vw * 0.62 ? -1 : 1;
                     const cx = cl(lastPointer.x + side * rnd(70, 112), 44, vw - 44);
                     const cy = cl(lastPointer.y + rnd(-44, 44), 44, vh - 44);
-                    if (free(cx, cy, E, sc, 12)) {
+                    if (insideViewport(cx, cy, E, sc, 12)) {
                         T.x = cx;
                         T.y = cy;
                         scT = sc;
@@ -1267,32 +1258,13 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 P.y += P.vy * dt;
             }
             if (!drag) {
-                for (let it = 0; it < 3; it++) {
-                    const bb = { l: P.x + E.a * psx - 10, r: P.x + E.b * psx + 10, t: P.y + E.c * psy - 10, b: P.y + E.d * psy + 10 };
-                    for (const r of R) {
-                        if (!hit(bb, r))
-                            continue;
-                        const ox = Math.min(bb.r, r.r) - Math.max(bb.l, r.l);
-                        const oy = Math.min(bb.b, r.b) - Math.max(bb.t, r.t);
-                        if (ox < oy) {
-                            const d = (bb.l + bb.r) / 2 < (r.l + r.r) / 2 ? -1 : 1;
-                            P.x += d * ox * 0.45;
-                            P.vx = d * Math.abs(P.vx) * 0.18;
-                        }
-                        else {
-                            const d = (bb.t + bb.b) / 2 < (r.t + r.b) / 2 ? -1 : 1;
-                            P.y += d * oy * 0.45;
-                            P.vy = d * Math.abs(P.vy) * 0.18;
-                        }
-                        bb.l = P.x + E.a * psx - 10;
-                        bb.r = P.x + E.b * psx + 10;
-                        bb.t = P.y + E.c * psy - 10;
-                        bb.b = P.y + E.d * psy + 10;
-                    }
-                }
+                P.x = cl(P.x, ZN.l - E.a * psx, ZN.r - E.b * psx);
+                P.y = cl(P.y, ZN.t - E.c * psy, ZN.b - E.d * psy);
             }
-            P.x = cl(P.x, (drag ? 8 : ZN.l) - E.a * psx, (drag ? vw - 8 : ZN.r) - E.b * psx);
-            P.y = cl(P.y, (drag ? 8 : ZN.t) - E.c * psy, (drag ? vh - 8 : ZN.b) - E.d * psy);
+            else {
+                P.x = cl(P.x, 8 - E.a * psx, vw - 8 - E.b * psx);
+                P.y = cl(P.y, 8 - E.c * psy, vh - 8 - E.d * psy);
+            }
             const bob = RM ? 0 : Math.sin(t * 1.6) * 5;
             const tiltV = drag ? drag.tilt : P.vx;
             const puffRot = cl(tiltV * 1.5, -10, 10) + cur.tilt;
