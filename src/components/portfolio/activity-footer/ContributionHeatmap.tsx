@@ -75,10 +75,15 @@ export default function ContributionHeatmap({
     return () => window.clearTimeout(t);
   }, [mounted]);
 
-  // Keep scrolled to most recent weeks.
+  // Keep scrolled to most recent weeks on wide screens only. On mobile the
+  // full 53-week grid fits, so we leave it at scrollLeft 0.
   const scrollToEnd = () => {
     const el = scrollRef.current;
     if (!el) return;
+    if (window.innerWidth < 640) {
+      el.scrollLeft = 0;
+      return;
+    }
     el.scrollLeft = el.scrollWidth;
   };
 

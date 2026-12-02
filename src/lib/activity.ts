@@ -123,6 +123,7 @@ export function buildWeeks(
 /** Month abbreviation for the first column of each month (top labels). */
 export function monthLabels(cells: HeatCell[], weeks: number = WEEKS): string[] {
   const labels = new Array<string>(weeks).fill('');
+  const starts: { col: number; month: number }[] = [];
   let lastMonth = -1;
   for (let col = 0; col < weeks; col++) {
     const first = cells[col * DAYS_PER_WEEK];
@@ -130,9 +131,17 @@ export function monthLabels(cells: HeatCell[], weeks: number = WEEKS): string[] 
     const d = new Date(`${first.date}T00:00:00Z`);
     const m = d.getUTCMonth();
     if (m !== lastMonth) {
-      labels[col] = MONTHS[m];
+      starts.push({ col, month: m });
       lastMonth = m;
     }
+  }
+  // A month only gets a label if it spans at least two weeks. This drops a
+  // stub month at the start of the range (e.g. the final week of the previous
+  // month) whose label would otherwise sit on top of the next month's label.
+  for (let i = 0; i < starts.length; i++) {
+    const next = i + 1 < starts.length ? starts[i + 1].col : weeks;
+    if (next - starts[i].col < 2) continue;
+    labels[starts[i].col] = MONTHS[starts[i].month];
   }
   return labels;
 }

@@ -206,9 +206,13 @@
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   /* keep page body from scrolling sideways */
   max-width: 100%;
+}
+
+.v2-af-heat-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 .v2-af-heat-inner {
@@ -636,6 +640,46 @@
 @media (max-width: 480px) {
   .v2-af-activity-header {
     align-items: flex-start;
+  }
+}
+
+/* Mobile: fit the entire 53-week grid with no scrolling */
+@media (max-width: 640px) {
+  .v2-af-heat-scroll {
+    overflow: hidden;
+  }
+  .v2-af-heatwrap {
+    gap: 4px;
+  }
+  .v2-af-heatmap {
+    --af-cell: 4px;
+    --af-cell-gap: 1px;
+    --af-cell-radius: 1px;
+    --af-weekday-w: 14px;
+    --af-months-h: 10px;
+  }
+  .v2-af-weekdays {
+    font-size: 7px;
+    line-height: var(--af-cell);
+  }
+  .v2-af-months {
+    font-size: 7px;
+    letter-spacing: -0.02em;
+  }
+  .v2-af-wd {
+    padding-right: 2px;
+  }
+}
+
+@media (max-width: 360px) {
+  .v2-af-heatwrap {
+    gap: 2px;
+  }
+  .v2-af-heatmap {
+    --af-cell: 3px;
+    --af-cell-gap: 1px;
+    --af-cell-radius: 1px;
+    --af-weekday-w: 12px;
   }
 }
 

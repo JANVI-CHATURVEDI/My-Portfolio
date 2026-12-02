@@ -7,7 +7,6 @@ import { FileText } from 'lucide-react';
 import SignatureFade from './SignatureFade';
 import LiveClock from './LiveClock';
 import VisitorCount from './VisitorCount';
-import ScrollToTop from './ScrollToTop';
 
 interface FooterSectionProps {
   githubUrl: string;
@@ -98,8 +97,6 @@ export default function FooterSection({ githubUrl, leetcodeUrl, linkedinUrl, xUr
           available for work
         </p>
       </div>
-
-      <ScrollToTop />
     </footer>
   );
 }
