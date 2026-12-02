@@ -1,6 +1,6 @@
 'use client';
 import { ArrowUpRight } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import ScrollWords from './ScrollWords';
 import CountUp from './CountUp';
@@ -18,14 +18,17 @@ export default function AboutHome() {
     const isReduced = mounted && !!reduced;
     return (<section id="about" data-chapter className="relative flex flex-col overflow-hidden pb-10 pt-14 sm:pb-12 sm:pt-16">
       <div className="shell">
-        <div className="flex items-center justify-between border-b border-ink/10 pb-3">
+        <div className="v2-rise-in flex items-center justify-between border-b border-ink/10 pb-3">
           <span className="micro text-ink/50">01 — Profile</span>
           <span className="micro hidden text-ink/50 sm:block">
             Curious mind, builder at heart
           </span>
         </div>
 
-        <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:gap-10">
+        <div
+          className="v2-rise-in mt-10 grid gap-12 lg:grid-cols-12 lg:gap-10"
+          style={{ '--rise-delay': '140ms' } as CSSProperties}
+        >
           <div className="lg:col-span-7">
             <ScrollWords text="Most of my work is invisible. The rest is the part you can feel." className="statement max-w-[17ch] text-balance"/>
 

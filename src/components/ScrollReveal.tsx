@@ -7,7 +7,6 @@ const REVEAL_SELECTOR = [
   '.v2-project-card',
   '.v2-projects-intro',
   '.v2-archive-card',
-  '#about > .shell > .mt-10',
   '#experience > .shell > .mt-9',
   '#offclock > .shell > .mt-9',
   '.v2-af-activity',

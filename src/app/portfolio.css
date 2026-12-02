@@ -339,6 +339,13 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
   margin-inline: auto;
 }
 
+/* About page: match the top rhythm of the other V2 sections above mobile. */
+@media (min-width: 768px) {
+  html[data-design='v2'] #about {
+    padding-top: clamp(54px, 8vw, 92px);
+  }
+}
+
 .v2-hero {
   position: relative;
   padding-top: 40px;
@@ -497,6 +504,26 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
   flex-wrap: wrap;
   justify-content: center;
   gap: 9px;
+}
+
+/* Desktop: tighten the vertical rhythm so the links clear the floating dock
+   without shifting the avatar down. */
+@media (min-width: 1024px) {
+  .v2-signature-wrap {
+    margin-top: 12px;
+  }
+
+  .v2-tagline {
+    margin-top: 4px;
+  }
+
+  .v2-bio {
+    margin-top: 12px;
+  }
+
+  .v2-pill-row {
+    margin-top: 16px;
+  }
 }
 
 .v2-pill-link {
@@ -1397,6 +1424,27 @@ html[data-design='v2'] .v2-cmd-input:focus-visible {
   }
 }
 
+/* On-load rise for the About and Components pages. Applied in the markup so
+   it starts from the first paint — unlike a JS-added reveal class, this never
+   flashes the content visible before animating. */
+.v2-rise-in {
+  animation: v2-rise-in 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+@keyframes v2-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v2-dock-link:hover,
   .v2-dock-link:focus-visible,
@@ -1417,6 +1465,12 @@ html[data-design='v2'] .v2-cmd-input:focus-visible {
   .v2-fade-up {
     opacity: 1;
     transform: none;
+    animation: none;
+  }
+  .v2-rise-in {
+    opacity: 1;
+    translate: none;
+    scale: 1;
     animation: none;
   }
   html[data-design='v2'],
