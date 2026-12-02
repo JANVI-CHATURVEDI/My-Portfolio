@@ -1,16 +1,5 @@
 import type { ReactNode } from 'react';
-import { socials } from '../../data/content';
 import type { ThemeMode } from '../ThemeProvider';
-
-export const CONTACT_EMAIL = 'janvichaturvedi82@gmail.com';
-
-const socialUrl = (label: string, fallback: string) =>
-  socials.find((social) => social.label === label)?.url ?? fallback;
-
-export const GITHUB_URL = socialUrl('GitHub', 'https://github.com/JANVI-CHATURVEDI');
-export const LINKEDIN_URL = socialUrl('LinkedIn', 'https://linkedin.com/in/janvi1010');
-export const RESUME_URL = socialUrl('Resume', '#');
-export const LEETCODE_URL = 'https://leetcode.com/u/JANVI1010/';
 
 export type CommandCategory = 'Navigation' | 'Actions' | 'Projects';
 

@@ -1,28 +1,25 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { socials } from '../data/content';
 import { AVATAR_B64 } from '../lib/forest-avatar';
+import { EMAIL_URL } from '../lib/socials';
 import { scrollToId } from '../utils/scroll';
 import { useTheme } from './ThemeProvider';
 
-const W = 72;
+const AVATAR_SIZE = 72;
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-type Dot = {
+type BrushDot = {
   x: number;
   y: number;
   r?: number;
   size?: number;
   tone: number;
-  phase?: number;
-  speed?: number;
-  seed?: number;
-  d?: number;
+  depth?: number;
 };
 
-type Segment = {
+type BranchSegment = {
   x0: number;
   y0: number;
   cx: number;
@@ -33,34 +30,30 @@ type Segment = {
   w1: number;
 };
 
-type Tree = {
-  wood: Dot[];
-  canopy: Dot[];
-  segs: Segment[];
+type TreeSprite = {
+  wood: BrushDot[];
+  canopy: BrushDot[];
+  segments: BranchSegment[];
   scale: number;
-  side: number;
-  seed: number;
   x: number;
-  hv: number;
+  highlight: number;
   target: number;
-  ang: number;
-  vel: number;
-  sp: number;
-  ph: number;
-  bx0: number;
-  bx1: number;
-  by0: number;
-  by1: number;
-  hw: number;
-  ox: number;
-  oy: number;
-  w: number;
-  h: number;
+  angle: number;
+  velocity: number;
+  swaySpeed: number;
+  swayPhase: number;
+  boundsMinX: number;
+  boundsMaxX: number;
+  boundsMinY: number;
+  boundsMaxY: number;
+  halfWidth: number;
+  originX: number;
+  originY: number;
+  spriteWidth: number;
+  spriteHeight: number;
   base?: HTMLCanvasElement;
   lit?: HTMLCanvasElement;
 };
-
-const emailUrl = socials.find((social) => social.label === 'Email')?.url ?? 'mailto:';
 
 export default function Hero() {
   const rootRef = useRef<HTMLElement>(null);
@@ -74,30 +67,30 @@ export default function Hero() {
 
   useEffect(() => {
     const root = rootRef.current;
-    const T = terrainRef.current;
+    const terrainCanvas = terrainRef.current;
     const avatarCanvas = avatarRef.current;
-    if (!root || !T || !avatarCanvas) return;
+    if (!root || !terrainCanvas || !avatarCanvas) return;
     const avatarContext = avatarCanvas.getContext('2d');
     if (!avatarContext) return;
     const avatarCtx = avatarContext as CanvasRenderingContext2D;
 
-    const tctx = T.getContext('2d');
-    if (!tctx) return;
-    const tc: CanvasRenderingContext2D = tctx;
+    const terrainContext = terrainCanvas.getContext('2d');
+    if (!terrainContext) return;
+    const terrainCtx: CanvasRenderingContext2D = terrainContext;
 
     const raw = Uint8Array.from(atob(AVATAR_B64), (c) => c.charCodeAt(0));
-    const css = (name: string) => getComputedStyle(root).getPropertyValue(name).trim();
-    const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const readCssVar = (name: string) => getComputedStyle(root).getPropertyValue(name).trim();
+    const parseHexColor = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let tw = 0;
-    let th = 0;
+    let terrainWidth = 0;
+    let terrainHeight = 0;
     let dpr = 1;
-    let t0 = performance.now();
-    let ca: number[] = [];
-    let cb: number[] = [];
-    let bg: HTMLCanvasElement | null = null;
-    let ffc = 'rgb(225,224,190)';
+    let animationStart = performance.now();
+    let primaryRgb: number[] = [];
+    let secondaryRgb: number[] = [];
+    let backgroundCanvas: HTMLCanvasElement | null = null;
+    let fireflyColor = 'rgb(225,224,190)';
     let pointerX = -1000;
     let pointerY = -1000;
     let hover = -1;
@@ -109,31 +102,31 @@ export default function Hero() {
     const FRAME_MS = 1000 / 60;
 
     const colors = () => {
-      ca = hex(css('--c1'));
-      cb = hex(css('--c2'));
+      primaryRgb = parseHexColor(readCssVar('--c1'));
+      secondaryRgb = parseHexColor(readCssVar('--c2'));
     };
     const mix = (a: number[], b: number[], t: number) =>
       a.map((v, i) => Math.round(v + (b[i] - v) * t));
     const rgba = (c: number[], a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
     const isDarkBg = () => {
-      const b = hex(css('--bg'));
+      const b = parseHexColor(readCssVar('--bg'));
       return b[0] + b[1] + b[2] < 384;
     };
 
-    function makeTree(seed: number, scale: number, side: number) {
+    function makeTree(seed: number, scale: number) {
       let state = seed >>> 0;
-      let st2 = (seed * 2654435761) >>> 0;
+      let branchState = (seed * 2654435761) >>> 0;
       const rnd = () => {
         state = (state * 1664525 + 1013904223) >>> 0;
         return state / 4294967296;
       };
-      const rb = () => {
-        st2 = (st2 * 1103515245 + 12345) >>> 0;
-        return st2 / 4294967296;
+      const randBranch = () => {
+        branchState = (branchState * 1103515245 + 12345) >>> 0;
+        return branchState / 4294967296;
       };
-      const wood: Dot[] = [];
-      const canopy: Dot[] = [];
-      const segs: Segment[] = [];
+      const wood: BrushDot[] = [];
+      const canopy: BrushDot[] = [];
+      const segments: BranchSegment[] = [];
 
       function grow(
         x: number,
@@ -145,8 +138,8 @@ export default function Hero() {
       ) {
         const nx = x + Math.cos(angle) * len;
         const ny = y + Math.sin(angle) * len;
-        const bend = (rb() - 0.5) * len * 0.36;
-        segs.push({
+        const bend = (randBranch() - 0.5) * len * 0.36;
+        segments.push({
           x0: x,
           y0: y,
           cx: (x + nx) / 2 - Math.sin(angle) * bend,
@@ -156,16 +149,16 @@ export default function Hero() {
           w0: width,
           w1: depth <= 0 ? width * 0.2 : width * 0.7,
         });
-        if (depth >= 1 && depth <= 3 && rb() > 0.4) {
-          const ta = angle + (rb() < 0.5 ? -1 : 1) * (0.6 + rb() * 0.6);
-          const tl = len * (0.32 + rb() * 0.25);
+        if (depth >= 1 && depth <= 3 && randBranch() > 0.4) {
+          const ta = angle + (randBranch() < 0.5 ? -1 : 1) * (0.6 + randBranch() * 0.6);
+          const tl = len * (0.32 + randBranch() * 0.25);
           const tx = nx + Math.cos(ta) * tl;
           const ty = ny + Math.sin(ta) * tl;
-          segs.push({
+          segments.push({
             x0: nx,
             y0: ny,
-            cx: (nx + tx) / 2 + (rb() - 0.5) * tl * 0.4,
-            cy: (ny + ty) / 2 + (rb() - 0.5) * tl * 0.4,
+            cx: (nx + tx) / 2 + (randBranch() - 0.5) * tl * 0.4,
+            cy: (ny + ty) / 2 + (randBranch() - 0.5) * tl * 0.4,
             x1: tx,
             y1: ty,
             w0: width * 0.42,
@@ -174,14 +167,14 @@ export default function Hero() {
         }
         const count = Math.max(2, Math.ceil((len * scale) / 5.4));
         for (let j = 0; j <= count; j++) {
-          const q = j / count;
-          const spread = (rnd() - 0.5) * width * (0.9 + q * 0.3);
+          const progress = j / count;
+          const spread = (rnd() - 0.5) * width * (0.9 + progress * 0.3);
           wood.push({
-            x: x + (nx - x) * q + Math.cos(angle + Math.PI / 2) * spread,
-            y: y + (ny - y) * q + Math.sin(angle + Math.PI / 2) * spread,
+            x: x + (nx - x) * progress + Math.cos(angle + Math.PI / 2) * spread,
+            y: y + (ny - y) * progress + Math.sin(angle + Math.PI / 2) * spread,
             r: 0.7 + rnd() * 1.15,
             tone: rnd(),
-            d: depth,
+            depth,
           });
         }
         if (depth <= 3 || (depth === 4 && rnd() > 0.55)) {
@@ -190,15 +183,12 @@ export default function Hero() {
             (depth <= 1 ? 0.075 : depth === 2 ? 0.061 : depth === 3 ? 0.047 : 0.034) * scale;
           for (let k = 0; k < amount; k++) {
             const a = rnd() * Math.PI * 2;
-            const rr = Math.sqrt(rnd());
+            const radiusFactor = Math.sqrt(rnd());
             canopy.push({
-              x: nx + (Math.cos(a) * radius * rr) / scale,
-              y: ny + (Math.sin(a) * radius * rr * 0.72) / scale,
+              x: nx + (Math.cos(a) * radius * radiusFactor) / scale,
+              y: ny + (Math.sin(a) * radius * radiusFactor * 0.72) / scale,
               size: 0.7 + rnd() * 1.6,
-              phase: rnd() * 6.28,
-              speed: 0.5 + rnd() * 1.2,
               tone: rnd(),
-              seed: rnd() * 6.28,
             });
           }
         }
@@ -213,7 +203,7 @@ export default function Hero() {
       }
 
       grow(0, 0, -Math.PI / 2, scale * 0.22, scale * 0.027, 6);
-      return { wood, canopy, segs, scale, side, seed };
+      return { wood, canopy, segments, scale };
     }
 
     const treeSpecs: [number, number][] = [
@@ -222,24 +212,24 @@ export default function Hero() {
       [0.705, 0.76], [0.77, 0.91], [0.835, 0.69], [0.9, 0.87], [0.975, 0.73],
     ];
 
-    const trees: Tree[] = treeSpecs.map(([x, s], i) => ({
-      ...makeTree(12 + i * 17, s, 0),
+    const trees: TreeSprite[] = treeSpecs.map(([x, s], i) => ({
+      ...makeTree(12 + i * 17, s),
       x,
-      hv: 0,
+      highlight: 0,
       target: 0,
-      ang: 0,
-      vel: 0,
-      sp: 0.8 + ((i * 37) % 10) / 25,
-      ph: i * 1.7,
-      bx0: 0,
-      bx1: 0,
-      by0: 0,
-      by1: 0,
-      hw: 1,
-      ox: 0,
-      oy: 0,
-      w: 0,
-      h: 0,
+      angle: 0,
+      velocity: 0,
+      swaySpeed: 0.8 + ((i * 37) % 10) / 25,
+      swayPhase: i * 1.7,
+      boundsMinX: 0,
+      boundsMaxX: 0,
+      boundsMinY: 0,
+      boundsMaxY: 0,
+      halfWidth: 1,
+      originX: 0,
+      originY: 0,
+      spriteWidth: 0,
+      spriteHeight: 0,
     }));
 
     const fireflies = Array.from({ length: 24 }, () => ({
@@ -250,7 +240,7 @@ export default function Hero() {
       speed: 0.0002 + Math.random() * 0.00035,
     }));
 
-    function mkCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+    function createCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
       const c = document.createElement('canvas');
       c.width = Math.ceil(w * dpr);
       c.height = Math.ceil(h * dpr);
@@ -259,47 +249,47 @@ export default function Hero() {
       return [c, x];
     }
 
-    function dot(x: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+    function drawDot(x: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
       x.beginPath();
       x.arc(cx, cy, r, 0, 6.283);
       x.fill();
     }
 
     function buildBg() {
-      bg = document.createElement('canvas');
-      bg.width = Math.round(tw * dpr);
-      bg.height = Math.round(th * dpr);
-      const c = bg.getContext('2d');
+      backgroundCanvas = document.createElement('canvas');
+      backgroundCanvas.width = Math.round(terrainWidth * dpr);
+      backgroundCanvas.height = Math.round(terrainHeight * dpr);
+      const c = backgroundCanvas.getContext('2d');
       if (!c) return;
       c.scale(dpr, dpr);
-      const sky = c.createLinearGradient(0, 0, 0, th);
-      sky.addColorStop(0, rgba(mix(ca, cb, 0.45), 0.16));
-      sky.addColorStop(0.48, rgba(mix(ca, cb, 0.2), 0.055));
+      const sky = c.createLinearGradient(0, 0, 0, terrainHeight);
+      sky.addColorStop(0, rgba(mix(primaryRgb, secondaryRgb, 0.45), 0.16));
+      sky.addColorStop(0.48, rgba(mix(primaryRgb, secondaryRgb, 0.2), 0.055));
       sky.addColorStop(1, 'transparent');
       c.fillStyle = sky;
-      c.fillRect(0, 0, tw, th);
+      c.fillRect(0, 0, terrainWidth, terrainHeight);
       for (let i = 0; i < 3; i++) {
-        const x = tw * (0.28 + i * 0.22);
-        const y = th * (0.22 + (i % 2) * 0.12);
-        const g = c.createRadialGradient(x, y, 0, x, y, th * 0.48);
-        g.addColorStop(0, rgba(i === 1 ? cb : ca, 0.14));
+        const x = terrainWidth * (0.28 + i * 0.22);
+        const y = terrainHeight * (0.22 + (i % 2) * 0.12);
+        const g = c.createRadialGradient(x, y, 0, x, y, terrainHeight * 0.48);
+        g.addColorStop(0, rgba(i === 1 ? secondaryRgb : primaryRgb, 0.14));
         g.addColorStop(1, 'transparent');
         c.fillStyle = g;
-        c.fillRect(0, 0, tw, th);
+        c.fillRect(0, 0, terrainWidth, terrainHeight);
       }
-      const v = c.createRadialGradient(tw / 2, th * 0.43, th * 0.18, tw / 2, th * 0.43, th * 0.92);
+      const v = c.createRadialGradient(terrainWidth / 2, terrainHeight * 0.43, terrainHeight * 0.18, terrainWidth / 2, terrainHeight * 0.43, terrainHeight * 0.92);
       v.addColorStop(0, 'transparent');
       v.addColorStop(1, isDarkBg() ? 'rgba(0,0,0,.24)' : 'rgba(40,30,70,.06)');
       c.fillStyle = v;
-      c.fillRect(0, 0, tw, th);
+      c.fillRect(0, 0, terrainWidth, terrainHeight);
     }
 
     function limbPieces(
       out: number[],
-      s: Segment,
+      s: BranchSegment,
       sc: number,
-      ox: number,
-      oy: number,
+      originX: number,
+      originY: number,
       K: number,
       hl?: boolean
     ) {
@@ -323,8 +313,8 @@ export default function Hero() {
         const bw = (s.w0 + (s.w1 - s.w0) * t) * sc * K;
         const w = bw * (hl ? 0.3 : 1);
         const o = hl ? bw * 0.2 : 0;
-        const x = ox + (u * u * s.x0 + 2 * u * t * s.cx + t * t * s.x1) * sc + nx * o;
-        const y = oy + (u * u * s.y0 + 2 * u * t * s.cy + t * t * s.y1) * sc + ny * o;
+        const x = originX + (u * u * s.x0 + 2 * u * t * s.cx + t * t * s.x1) * sc + nx * o;
+        const y = originY + (u * u * s.y0 + 2 * u * t * s.cy + t * t * s.y1) * sc + ny * o;
         if (i) out.push(lx, ly, x, y, (lw + w) / 2);
         lx = x;
         ly = y;
@@ -358,15 +348,15 @@ export default function Hero() {
 
     const fillDots = (
       ctx: CanvasRenderingContext2D,
-      dots: Dot[],
-      colorOf: (p: Dot) => number[],
+      dots: BrushDot[],
+      colorOf: (p: BrushDot) => number[],
       alpha: number,
       sc: number,
-      ox: number,
-      oy: number,
-      radiusOf: (p: Dot) => number
+      originX: number,
+      originY: number,
+      radiusOf: (p: BrushDot) => number
     ) => {
-      const groups = new Map<string, { color: number[]; points: Dot[] }>();
+      const groups = new Map<string, { color: number[]; points: BrushDot[] }>();
       for (const p of dots) {
         const color = colorOf(p);
         const key = color.join(',');
@@ -382,8 +372,8 @@ export default function Hero() {
         ctx.fillStyle = rgba(group.color, 1);
         ctx.beginPath();
         for (const p of group.points) {
-          const x = ox + p.x * sc;
-          const y = oy + p.y * sc;
+          const x = originX + p.x * sc;
+          const y = originY + p.y * sc;
           const r = radiusOf(p);
           ctx.moveTo(x + r, y);
           ctx.arc(x, y, r, 0, 6.283);
@@ -393,43 +383,43 @@ export default function Hero() {
       ctx.globalAlpha = 1;
     };
 
-    const ensureLitSprite = (tree: Tree) => {
+    const ensureLitSprite = (tree: TreeSprite) => {
       if (tree.lit) return tree.lit;
       const dark = isDarkBg();
-      const sc = th * tree.scale;
-      const woodC = dark ? mix(ca, cb, 0.28) : [12, 11, 17];
-      const accent = mix(ca, cb, 0.3);
+      const sc = terrainHeight * tree.scale;
+      const woodC = dark ? mix(primaryRgb, secondaryRgb, 0.28) : [12, 11, 17];
+      const accent = mix(primaryRgb, secondaryRgb, 0.3);
       const lit = (c: number[]) => (dark ? mix(c, [255, 255, 255], 0.5) : accent);
       const cTone = dark
-        ? (p: Dot) => (p.tone > 0.68 ? cb : p.tone > 0.34 ? mix(ca, cb, 0.55) : ca)
-        : (p: Dot) => (p.tone > 0.68 ? [46, 42, 60] : p.tone > 0.34 ? [24, 21, 32] : [9, 8, 13]);
-      const [lc, lx] = mkCanvas(tree.w, tree.h);
-      const [tcv, t] = mkCanvas(tree.w, tree.h);
+        ? (p: BrushDot) => (p.tone > 0.68 ? secondaryRgb : p.tone > 0.34 ? mix(primaryRgb, secondaryRgb, 0.55) : primaryRgb)
+        : (p: BrushDot) => (p.tone > 0.68 ? [46, 42, 60] : p.tone > 0.34 ? [24, 21, 32] : [9, 8, 13]);
+      const [lc, lx] = createCanvas(tree.spriteWidth, tree.spriteHeight);
+      const [tcv, t] = createCanvas(tree.spriteWidth, tree.spriteHeight);
       const body: number[] = [];
-      tree.segs.forEach((s) => limbPieces(body, s, sc, tree.ox, tree.oy, 1.45, false));
+      tree.segments.forEach((s) => limbPieces(body, s, sc, tree.originX, tree.originY, 1.45, false));
       strokePieces(t, body, rgba(lit(woodC), 1));
       lx.globalAlpha = 0.9;
-      lx.drawImage(tcv, 0, 0, tree.w, tree.h);
+      lx.drawImage(tcv, 0, 0, tree.spriteWidth, tree.spriteHeight);
       lx.globalAlpha = 1;
-      fillDots(lx, tree.canopy, (p) => lit(cTone(p)), dark ? 0.03 : 0.045, sc, tree.ox, tree.oy, (p) => (p.size ?? 1) * 4.5);
-      fillDots(lx, tree.canopy, (p) => lit(cTone(p)), 0.95, sc, tree.ox, tree.oy, (p) => (p.size ?? 1) * 1.2);
+      fillDots(lx, tree.canopy, (p) => lit(cTone(p)), dark ? 0.03 : 0.045, sc, tree.originX, tree.originY, (p) => (p.size ?? 1) * 4.5);
+      fillDots(lx, tree.canopy, (p) => lit(cTone(p)), 0.95, sc, tree.originX, tree.originY, (p) => (p.size ?? 1) * 1.2);
       tree.lit = lc;
       return lc;
     };
 
     function buildSprites() {
       const dark = isDarkBg();
-      const woodC = dark ? mix(ca, cb, 0.28) : [12, 11, 17];
+      const woodC = dark ? mix(primaryRgb, secondaryRgb, 0.28) : [12, 11, 17];
       const hlC = dark ? mix(woodC, [255, 255, 255], 0.42) : [66, 62, 84];
       const cTone = dark
-        ? (p: Dot) => (p.tone > 0.68 ? cb : p.tone > 0.34 ? mix(ca, cb, 0.55) : ca)
-        : (p: Dot) => (p.tone > 0.68 ? [46, 42, 60] : p.tone > 0.34 ? [24, 21, 32] : [9, 8, 13]);
+        ? (p: BrushDot) => (p.tone > 0.68 ? secondaryRgb : p.tone > 0.34 ? mix(primaryRgb, secondaryRgb, 0.55) : primaryRgb)
+        : (p: BrushDot) => (p.tone > 0.68 ? [46, 42, 60] : p.tone > 0.34 ? [24, 21, 32] : [9, 8, 13]);
       const wA = dark ? 0.62 : 0.97;
       const cA: [number, number] = dark ? [0.62, 0.3] : [0.55, 0.4];
-      ffc = dark ? 'rgb(225,224,190)' : rgba(ca, 1);
+      fireflyColor = dark ? 'rgb(225,224,190)' : rgba(primaryRgb, 1);
 
       trees.forEach((tree) => {
-        const sc = th * tree.scale;
+        const sc = terrainHeight * tree.scale;
         let x0 = 1e9;
         let x1 = -1e9;
         let y0 = 1e9;
@@ -444,31 +434,31 @@ export default function Hero() {
         };
         tree.wood.forEach((p) => ext(p.x, p.y));
         tree.canopy.forEach((p) => ext(p.x, p.y));
-        tree.segs.forEach((s) => {
+        tree.segments.forEach((s) => {
           ext(s.x1, s.y1);
           ext(s.cx, s.cy);
         });
-        tree.bx0 = x0;
-        tree.bx1 = x1;
-        tree.by0 = y0;
-        tree.by1 = y1;
-        tree.hw = (x1 - x0) / 2;
+        tree.boundsMinX = x0;
+        tree.boundsMaxX = x1;
+        tree.boundsMinY = y0;
+        tree.boundsMaxY = y1;
+        tree.halfWidth = (x1 - x0) / 2;
         const pad = 18;
-        const ox = pad - x0;
-        const oy = pad - y0;
+        const originX = pad - x0;
+        const originY = pad - y0;
         const w = x1 - x0 + pad * 2;
         const h = y1 - y0 + pad * 2;
-        tree.ox = ox;
-        tree.oy = oy;
-        tree.w = w;
-        tree.h = h;
-        const [bc, bx] = mkCanvas(w, h);
-        const [tcv, t] = mkCanvas(w, h);
+        tree.originX = originX;
+        tree.originY = originY;
+        tree.spriteWidth = w;
+        tree.spriteHeight = h;
+        const [bc, bx] = createCanvas(w, h);
+        const [tcv, t] = createCanvas(w, h);
         const body: number[] = [];
         const shine: number[] = [];
-        tree.segs.forEach((s) => {
-          limbPieces(body, s, sc, ox, oy, 1.3, false);
-          if (s.w0 * sc * 1.3 > 2.2) limbPieces(shine, s, sc, ox, oy, 1.3, true);
+        tree.segments.forEach((s) => {
+          limbPieces(body, s, sc, originX, originY, 1.3, false);
+          if (s.w0 * sc * 1.3 > 2.2) limbPieces(shine, s, sc, originX, originY, 1.3, true);
         });
         strokePieces(t, body, rgba(woodC, 1));
         strokePieces(t, shine, rgba(hlC, 1));
@@ -478,12 +468,12 @@ export default function Hero() {
 
         fillDots(
           bx,
-          tree.wood.filter((p) => (p.d ?? 0) >= 5),
+          tree.wood.filter((p) => (p.depth ?? 0) >= 5),
           () => hlC,
           dark ? 0.2 : 0.28,
           sc,
-          ox,
-          oy,
+          originX,
+          originY,
           (p) => Math.max(0.4, ((p.r ?? 1) * sc) / 330)
         );
         fillDots(
@@ -492,8 +482,8 @@ export default function Hero() {
           cTone,
           cA[0] + cA[1] * 0.5,
           sc,
-          ox,
-          oy,
+          originX,
+          originY,
           (p) => p.size ?? 1
         );
         tree.base = bc;
@@ -501,13 +491,13 @@ export default function Hero() {
       });
     }
 
-    function inside(tree: Tree, k: number) {
-      const ax = tree.x * tw;
-      const by = th * 1.04;
-      const cx = ax + (tree.bx0 + tree.bx1) / 2;
-      const cy = by + (tree.by0 + tree.by1) / 2;
-      const nx = (pointerX - cx) / (tree.hw * k);
-      const ny = (pointerY - cy) / (((tree.by1 - tree.by0) / 2) * k);
+    function inside(tree: TreeSprite, k: number) {
+      const ax = tree.x * terrainWidth;
+      const by = terrainHeight * 1.04;
+      const cx = ax + (tree.boundsMinX + tree.boundsMaxX) / 2;
+      const cy = by + (tree.boundsMinY + tree.boundsMaxY) / 2;
+      const nx = (pointerX - cx) / (tree.halfWidth * k);
+      const ny = (pointerY - cy) / (((tree.boundsMaxY - tree.boundsMinY) / 2) * k);
       return nx * nx + ny * ny <= 1;
     }
 
@@ -524,7 +514,7 @@ export default function Hero() {
           let bd = 1e9;
           trees.forEach((t, i) => {
             if (inside(t, 1)) {
-              const d = Math.abs(pointerX - t.x * tw);
+              const d = Math.abs(pointerX - t.x * terrainWidth);
               if (d < bd) {
                 bd = d;
                 best = i;
@@ -538,12 +528,12 @@ export default function Hero() {
         hover = best;
         if (best >= 0) {
           const t = trees[best];
-          t.vel += (pointerX > t.x * tw ? -1 : 1) * 0.45;
+          t.velocity += (pointerX > t.x * terrainWidth ? -1 : 1) * 0.45;
         }
       }
       if (clicked && best >= 0) {
         const t = trees[best];
-        t.vel += (pointerX > t.x * tw ? -1 : 1) * 0.9;
+        t.velocity += (pointerX > t.x * terrainWidth ? -1 : 1) * 0.9;
       }
       trees.forEach((t, i) => {
         t.target = i === hover ? 1 : 0;
@@ -552,7 +542,7 @@ export default function Hero() {
     }
 
     function setPointer(e: PointerEvent) {
-      const r = T!.getBoundingClientRect();
+      const r = terrainCanvas!.getBoundingClientRect();
       const x = e.clientX - r.left;
       const y = e.clientY - r.top;
       if (x < 0 || y < 0 || x > r.width || y > r.height) {
@@ -569,65 +559,65 @@ export default function Hero() {
       let moving = false;
       const kh = 1 - Math.exp(-dt * 8);
       trees.forEach((t) => {
-        t.hv += (t.target - t.hv) * kh;
-        if (Math.abs(t.target - t.hv) < 0.002) t.hv = t.target;
+        t.highlight += (t.target - t.highlight) * kh;
+        if (Math.abs(t.target - t.highlight) < 0.002) t.highlight = t.target;
         else moving = true;
-        const rest = t.target ? clamp((pointerX - t.x * tw) / t.hw, -1, 1) * 0.025 : 0;
-        t.vel += (-60 * (t.ang - rest) - 7 * t.vel) * dt;
-        t.ang += t.vel * dt;
-        if (Math.abs(t.vel) > 0.002 || Math.abs(t.ang - rest) > 0.0004) moving = true;
+        const rest = t.target ? clamp((pointerX - t.x * terrainWidth) / t.halfWidth, -1, 1) * 0.025 : 0;
+        t.velocity += (-60 * (t.angle - rest) - 7 * t.velocity) * dt;
+        t.angle += t.velocity * dt;
+        if (Math.abs(t.velocity) > 0.002 || Math.abs(t.angle - rest) > 0.0004) moving = true;
         else {
-          t.vel = 0;
-          t.ang = rest;
+          t.velocity = 0;
+          t.angle = rest;
         }
       });
       return moving;
     }
 
-    function drawTree(tree: Tree, t: number) {
+    function drawTree(tree: TreeSprite, t: number) {
       if (!tree.base) return;
-      const sway = calm
+      const sway = reducedMotion
         ? 0
-        : Math.sin(t * 0.00055 * tree.sp + tree.ph) * 0.011 +
-          Math.sin(t * 0.0014 * tree.sp + tree.ph * 2.3) * 0.004;
-      const a = sway + tree.ang;
-      const s = 1 + 0.045 * tree.hv;
+        : Math.sin(t * 0.00055 * tree.swaySpeed + tree.swayPhase) * 0.011 +
+          Math.sin(t * 0.0014 * tree.swaySpeed + tree.swayPhase * 2.3) * 0.004;
+      const a = sway + tree.angle;
+      const s = 1 + 0.045 * tree.highlight;
       const cs = Math.cos(a) * s * dpr;
       const sn = Math.sin(a) * s * dpr;
-      tc.setTransform(cs, sn, -sn, cs, tree.x * tw * dpr, th * 1.04 * dpr);
-      tc.globalAlpha = 1;
-      tc.drawImage(tree.base, -tree.ox, -tree.oy, tree.w, tree.h);
-      if (tree.hv > 0.02) {
+      terrainCtx.setTransform(cs, sn, -sn, cs, tree.x * terrainWidth * dpr, terrainHeight * 1.04 * dpr);
+      terrainCtx.globalAlpha = 1;
+      terrainCtx.drawImage(tree.base, -tree.originX, -tree.originY, tree.spriteWidth, tree.spriteHeight);
+      if (tree.highlight > 0.02) {
         const litCanvas = ensureLitSprite(tree);
-        tc.globalAlpha = Math.min(1, tree.hv);
-        tc.drawImage(litCanvas, -tree.ox, -tree.oy, tree.w, tree.h);
+        terrainCtx.globalAlpha = Math.min(1, tree.highlight);
+        terrainCtx.drawImage(litCanvas, -tree.originX, -tree.originY, tree.spriteWidth, tree.spriteHeight);
       }
     }
 
     function draw(now: number) {
-      const t = now - t0;
-      tc.setTransform(dpr, 0, 0, dpr, 0, 0);
-      tc.clearRect(0, 0, tw, th);
-      tc.globalAlpha = 1;
-      if (bg) tc.drawImage(bg, 0, 0, tw, th);
+      const t = now - animationStart;
+      terrainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      terrainCtx.clearRect(0, 0, terrainWidth, terrainHeight);
+      terrainCtx.globalAlpha = 1;
+      if (backgroundCanvas) terrainCtx.drawImage(backgroundCanvas, 0, 0, terrainWidth, terrainHeight);
       trees.forEach((tr) => {
-        if (tr.hv < 0.02) drawTree(tr, t);
+        if (tr.highlight < 0.02) drawTree(tr, t);
       });
       trees.forEach((tr) => {
-        if (tr.hv >= 0.02) drawTree(tr, t);
+        if (tr.highlight >= 0.02) drawTree(tr, t);
       });
-      tc.setTransform(dpr, 0, 0, dpr, 0, 0);
-      tc.fillStyle = ffc;
+      terrainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      terrainCtx.fillStyle = fireflyColor;
       fireflies.forEach((f) => {
-        tc.globalAlpha = 0.16 + 0.42 * (0.5 + 0.5 * Math.sin(t * 0.001 + f.phase));
-        dot(
-          tc,
-          f.x * tw + Math.sin(t * f.speed + f.phase) * 4,
-          f.y * th + Math.cos(t * f.speed * 0.8 + f.phase) * 3,
+        terrainCtx.globalAlpha = 0.16 + 0.42 * (0.5 + 0.5 * Math.sin(t * 0.001 + f.phase));
+        drawDot(
+          terrainCtx,
+          f.x * terrainWidth + Math.sin(t * f.speed + f.phase) * 4,
+          f.y * terrainHeight + Math.cos(t * f.speed * 0.8 + f.phase) * 3,
           f.r
         );
       });
-      tc.globalAlpha = 1;
+      terrainCtx.globalAlpha = 1;
     }
 
     function frame(now: number) {
@@ -641,7 +631,7 @@ export default function Hero() {
       lastNow = now;
       const moving = update(dt);
       draw(now);
-      const awake = !calm && now < activeUntil;
+      const awake = !reducedMotion && now < activeUntil;
       if (visible && (moving || awake)) rafId = requestAnimationFrame(frame);
     }
 
@@ -659,12 +649,12 @@ export default function Hero() {
       const dark = theme === 'dark';
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.clearRect(0, 0, 192, 192);
-      c.fillStyle = css('--fg');
+      c.fillStyle = readCssVar('--fg');
       for (let y = 0; y < n; y++) {
         for (let x = 0; x < n; x++) {
-          const sx = Math.floor((x + 0.5) * (W / n));
-          const sy = Math.floor((y + 0.5) * (W / n));
-          const v = raw[sy * W + sx] / 255;
+          const sx = Math.floor((x + 0.5) * (AVATAR_SIZE / n));
+          const sy = Math.floor((y + 0.5) * (AVATAR_SIZE / n));
+          const v = raw[sy * AVATAR_SIZE + sx] / 255;
           const norm = dark ? v : 1 - v;
           const a = Math.pow(norm, 1.8);
           const r = p * 0.62 * (0.08 + 0.92 * a);
@@ -687,12 +677,12 @@ export default function Hero() {
     rebuildRef.current = rebuild;
 
     function fit() {
-      const r = T!.getBoundingClientRect();
+      const r = terrainCanvas!.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      tw = r.width;
-      th = r.height;
-      T!.width = Math.round(tw * dpr);
-      T!.height = Math.round(th * dpr);
+      terrainWidth = r.width;
+      terrainHeight = r.height;
+      terrainCanvas!.width = Math.round(terrainWidth * dpr);
+      terrainCanvas!.height = Math.round(terrainHeight * dpr);
       rebuild();
     }
 
@@ -700,7 +690,7 @@ export default function Hero() {
       visible = en.isIntersecting;
       if (visible) kick();
     });
-    observer.observe(T);
+    observer.observe(terrainCanvas);
 
     root.addEventListener('pointermove', setPointer, { passive: true });
     root.addEventListener('pointerdown', setPointer, { passive: true });
@@ -714,8 +704,8 @@ export default function Hero() {
     const onResize = () => {
       window.clearTimeout(rz);
       rz = window.setTimeout(() => {
-        const r = T!.getBoundingClientRect();
-        if (Math.abs(r.width - tw) > 1 || Math.abs(r.height - th) > 8) fit();
+        const r = terrainCanvas!.getBoundingClientRect();
+        if (Math.abs(r.width - terrainWidth) > 1 || Math.abs(r.height - terrainHeight) > 8) fit();
       }, 120);
     };
     window.addEventListener('resize', onResize);
@@ -828,7 +818,7 @@ export default function Hero() {
     if (!root) return;
     const sets = [
       ['dependable systems', 'fast APIs', 'tidy schemas', 'reliable pipelines'],
-      ['quiet interfaces', 'calm UIs', 'tiny details', 'smooth motion'],
+      ['quiet interfaces', 'reducedMotion UIs', 'tiny details', 'smooth motion'],
     ];
     const timers: number[] = [];
     root.querySelectorAll<HTMLElement>('.sel').forEach((el, k) => {
@@ -934,7 +924,7 @@ export default function Hero() {
           >
             See my work
           </a>
-          <a className="chip" href={emailUrl}>
+          <a className="chip" href={EMAIL_URL}>
             Email me
           </a>
           <span className="chip">

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useRef } from 'react';
 import { Search } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
+import { isActivePath } from '../lib/navigation';
 import { openCommandPalette } from './command-palette/events';
 
 const NAV_ITEMS = [
@@ -21,9 +22,6 @@ export default function BottomDock() {
 
   if (pathname === '/puff') return null;
 
-  const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : Boolean(pathname?.startsWith(href));
-
   const onToggle = () => {
     const r = btnRef.current?.getBoundingClientRect();
     toggleTheme(
@@ -38,7 +36,7 @@ export default function BottomDock() {
         className="glass-strong dock-nav pointer-events-auto flex items-center gap-1 rounded-full p-1.5 shadow-[var(--shadow-float)]"
       >
         {NAV_ITEMS.map((item) => {
-          const active = isActive(item.href);
+          const active = isActivePath(pathname, item.href);
           return (
             <Link
               key={item.href}

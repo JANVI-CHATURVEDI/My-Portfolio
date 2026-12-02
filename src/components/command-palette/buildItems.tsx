@@ -19,16 +19,15 @@ import {
   User,
 } from 'lucide-react';
 import { projects } from '../../data/content';
-import { scrollToId } from '../../utils/scroll';
 import {
   CONTACT_EMAIL,
   GITHUB_URL,
   LEETCODE_URL,
   LINKEDIN_URL,
   RESUME_URL,
-  type CommandItem,
-  type CommandItemContext,
-} from './types';
+} from '../../lib/socials';
+import { scrollToId } from '../../utils/scroll';
+import type { CommandItem, CommandItemContext } from './types';
 
 export interface CommandItemOptions {
   homeSubtitle: string;

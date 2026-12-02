@@ -3,21 +3,16 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { projects } from '../../data/content';
+import { filterProjects, projectStatus, type ProjectFilter } from '../../lib/projects';
 import ProjectsArchivePage from '../../components/portfolio/ProjectsPage';
 
 const isNewDesign = process.env.NEXT_PUBLIC_NEW_DESIGN === 'true';
 
-type Filter = 'all' | 'live' | 'building';
-
-const FILTERS: { id: Filter; label: string }[] = [
+const FILTERS: { id: ProjectFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'live', label: 'Live' },
   { id: 'building', label: 'Building' },
 ];
-
-function statusOf(p: (typeof projects)[number]) {
-  return p.status === 'completed' ? 'live' : 'building';
-}
 
 /**
  * Observe cards in the archive list and reveal them as they scroll into view.
@@ -63,7 +58,7 @@ export default function ProjectsPage() {
 }
 
 function ProjectsLegacy() {
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<ProjectFilter>('all');
   const [openId, setOpenId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<Record<number, number>>({});
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
@@ -73,10 +68,7 @@ function ProjectsLegacy() {
   const pillRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
-  const visible = projects.filter((p) => {
-    if (filter === 'all') return true;
-    return filter === 'live' ? p.status === 'completed' : p.status === 'in-progress';
-  });
+  const visible = filterProjects(projects, filter);
 
   // reveal on scroll
   useEffect(() => {
@@ -126,8 +118,8 @@ function ProjectsLegacy() {
     return () => removeEventListener('resize', onResize);
   }, [filter, movePill]);
 
-  const handleFilter = (f: Filter) => {
-    setFilter(f);
+  const handleFilter = (nextFilter: ProjectFilter) => {
+    setFilter(nextFilter);
     setOpenId(null);
     setRevealed(new Set());
     const list = listRef.current;
@@ -215,7 +207,7 @@ function ProjectsLegacy() {
       <main className="list" id="list" ref={listRef}>
         {visible.map((p) => {
           const isOpen = openId === p.id;
-          const s = statusOf(p);
+          const s = projectStatus(p);
           const tabs = [
             { n: 'Overview', body: p.longDescription ?? p.description },
             ...(p.features?.length ? [{ n: 'Features', body: null, features: p.features }] : []),

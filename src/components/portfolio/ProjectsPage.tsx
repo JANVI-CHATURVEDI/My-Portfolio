@@ -3,37 +3,25 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { ArrowUpRight, Github } from 'lucide-react';
-import { projects } from '../../data/content';
+import {
+  filterProjects,
+  projectStatus,
+  projectsInDisplayOrder,
+  type ProjectFilter,
+} from '../../lib/projects';
 import TechStackIcons from './TechStackIcons';
 import PixelBackdrop from './PixelBackdrop';
 
-type Filter = 'all' | 'live' | 'building';
-
-const FILTERS: { id: Filter; label: string }[] = [
+const FILTERS: { id: ProjectFilter; label: string }[] = [
   { id: 'all', label: 'All work' },
   { id: 'live', label: 'Live' },
   { id: 'building', label: 'In progress' },
 ];
 
-const PROJECTS_IN_DISPLAY_ORDER = [...projects];
-const civicIndex = PROJECTS_IN_DISPLAY_ORDER.findIndex((project) => project.name === 'CivicConnect AI');
-const travelIndex = PROJECTS_IN_DISPLAY_ORDER.findIndex((project) => project.name === 'Travel Explorer');
-if (civicIndex >= 0 && travelIndex >= 0) {
-  [PROJECTS_IN_DISPLAY_ORDER[civicIndex], PROJECTS_IN_DISPLAY_ORDER[travelIndex]] =
-    [PROJECTS_IN_DISPLAY_ORDER[travelIndex], PROJECTS_IN_DISPLAY_ORDER[civicIndex]];
-}
-
-function statusOf(project: (typeof projects)[number]) {
-  return project.status === 'completed' ? 'live' : 'building';
-}
-
 export default function ProjectsPage() {
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<ProjectFilter>('all');
   const [detailTabs, setDetailTabs] = useState<Record<number, 'description' | 'features'>>({});
-  const visible = PROJECTS_IN_DISPLAY_ORDER.filter((project) => {
-    if (filter === 'all') return true;
-    return filter === 'live' ? project.status === 'completed' : project.status === 'in-progress';
-  });
+  const visible = filterProjects(projectsInDisplayOrder, filter);
 
   return (
     <main className="v2-projects-page">
@@ -61,7 +49,7 @@ export default function ProjectsPage() {
 
       <section className="v2-project-grid" aria-label="Projects">
         {visible.map((project, index) => {
-          const status = statusOf(project);
+          const status = projectStatus(project);
           const activeDetailTab = detailTabs[project.id] ?? 'description';
 
           return (

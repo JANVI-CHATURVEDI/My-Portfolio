@@ -10,10 +10,10 @@ import {
 } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { lockScroll, scrollToId } from '../../utils/scroll';
+import { CONTACT_EMAIL } from '../../lib/socials';
 import { useTheme } from '../ThemeProvider';
 import { COMMAND_PALETTE_OPEN_EVENT } from './events';
 import {
-  CONTACT_EMAIL,
   isEditableTarget,
   type CommandCategory,
   type CommandGroup,

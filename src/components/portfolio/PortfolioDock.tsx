@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Blocks, BriefcaseBusiness, House, Mail, Search, UserRound } from 'lucide-react';
+import { isActivePath } from '../../lib/navigation';
 import { scrollToId } from '../../utils/scroll';
 import { openCommandPalette } from '../command-palette/events';
 
@@ -22,14 +23,11 @@ export default function PortfolioDock() {
   const pathname = usePathname();
   if (pathname === '/puff') return null;
 
-  const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : Boolean(pathname?.startsWith(href));
-
   return (
     <div className="v2-dock-wrap">
       <nav aria-label="Primary" className="v2-dock-nav">
         {NAV_ITEMS.map((item) => {
-          const active = isActive(item.href);
+          const active = isActivePath(pathname, item.href);
           const Icon = item.icon;
           return (
             <Link

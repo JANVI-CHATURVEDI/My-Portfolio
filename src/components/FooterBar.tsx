@@ -3,14 +3,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Github, Linkedin } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { socials } from '../data/content';
+import { GITHUB_URL, LEETCODE_URL, LINKEDIN_URL } from '../lib/socials';
+import { isActivePath } from '../lib/navigation';
 import Puff from './Puff';
 import ActivityGrid from './ActivityGrid';
 import { useTheme } from './ThemeProvider';
-
-const GITHUB_PROFILE = socials.find((s) => s.label === 'GitHub')?.url ?? 'https://github.com/JANVI-CHATURVEDI';
-const LINKEDIN_PROFILE = socials.find((s) => s.label === 'LinkedIn')?.url ?? 'https://linkedin.com/in/janvi1010';
-const LEETCODE_PROFILE = 'https://leetcode.com/u/JANVI1010/';
 
 const NAV = [
     { label: 'Home', href: '/' },
@@ -89,8 +86,6 @@ export default function FooterBar() {
 
     if (pathname === '/puff') return null;
 
-    const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname?.startsWith(href));
-
     return (<footer id="activity" className="relative border-t border-ink/10 bg-[var(--paper)] text-ink pb-20 sm:pb-24">
       <div className="shell py-10 sm:py-12">
         <div className="w-full">
@@ -117,7 +112,7 @@ export default function FooterBar() {
                     <span><b>{gh.publicRepos ?? '—'}</b> public repos</span>
                     <span><b>{gh.followers ?? '—'}</b> followers</span>
                     {gh.since && <span>since <b>{new Date(gh.since).getUTCFullYear()}</b></span>}
-                    <a className="ft-profile" href={GITHUB_PROFILE} target="_blank" rel="noopener noreferrer">
+                    <a className="ft-profile" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
                       @{gh.login} <ArrowUpRight size={11} aria-hidden/>
                     </a>
                   </p>
@@ -125,7 +120,7 @@ export default function FooterBar() {
                   <div className="ft-fallback">
                     {ghError ? (<>
                       live activity is unavailable right now.{' '}
-                      <a href={GITHUB_PROFILE} target="_blank" rel="noopener noreferrer">view @JANVI-CHATURVEDI on github <ArrowUpRight size={11} aria-hidden/></a>
+                      <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">view @JANVI-CHATURVEDI on github <ArrowUpRight size={11} aria-hidden/></a>
                     </>) : 'loading activity…'}
                   </div>
                 )
@@ -138,7 +133,7 @@ export default function FooterBar() {
                     <span>medium <b>{lc.solvedMedium ?? '—'}</b></span>
                     <span>hard <b>{lc.solvedHard ?? '—'}</b></span>
                     {lc.ranking !== null && <span>ranking <b>#{lc.ranking}</b></span>}
-                    <a className="ft-profile" href={LEETCODE_PROFILE} target="_blank" rel="noopener noreferrer">
+                    <a className="ft-profile" href={LEETCODE_URL} target="_blank" rel="noopener noreferrer">
                       @{lc.username} <ArrowUpRight size={11} aria-hidden/>
                     </a>
                   </p>
@@ -146,7 +141,7 @@ export default function FooterBar() {
                   <div className="ft-fallback">
                     {lcError ? (<>
                       live stats are unavailable right now.{' '}
-                      <a href={LEETCODE_PROFILE} target="_blank" rel="noopener noreferrer">view @JANVI1010 on leetcode <ArrowUpRight size={11} aria-hidden/></a>
+                      <a href={LEETCODE_URL} target="_blank" rel="noopener noreferrer">view @JANVI1010 on leetcode <ArrowUpRight size={11} aria-hidden/></a>
                     </>) : 'loading activity…'}
                   </div>
                 )
@@ -162,15 +157,15 @@ export default function FooterBar() {
               <p className="ft-signature">Janvi</p>
             </div>
             <div className="ft-socials">
-              <a className="ft-social" href={GITHUB_PROFILE} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" data-hv="social">
+              <a className="ft-social" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" data-hv="social">
                 <Github size={16} aria-hidden/>
               </a>
-              <a className="ft-social" href={LEETCODE_PROFILE} target="_blank" rel="noopener noreferrer" aria-label="LeetCode" title="LeetCode" data-hv="social">
+              <a className="ft-social" href={LEETCODE_URL} target="_blank" rel="noopener noreferrer" aria-label="LeetCode" title="LeetCode" data-hv="social">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M13.483 0a1.2 1.2 0 0 1 .857.356l7.304 7.304a1.2 1.2 0 0 1 0 1.697l-7.304 7.304a1.2 1.2 0 0 1-1.697 0l-1.697-1.697 1.697-1.697 0.85 0.85 5.607-5.607-5.607-5.607-5.607 5.607 0.85 0.85-1.697 1.697-1.697-1.697a1.2 1.2 0 0 1 0-1.697L12.626.356A1.2 1.2 0 0 1 13.483 0zM6.42 6.42a1.2 1.2 0 0 1 1.697 0l1.697 1.697-1.697 1.697-.85-.85-5.607 5.607 5.607 5.607 5.607-5.607-.85-.85 1.697-1.697 1.697 1.697a1.2 1.2 0 0 1 0 1.697l-7.304 7.304a1.2 1.2 0 0 1-1.697 0L.356 15.414a1.2 1.2 0 0 1 0-1.697l7.304-7.304z" />
                 </svg>
               </a>
-              <a className="ft-social" href={LINKEDIN_PROFILE} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" data-hv="social">
+              <a className="ft-social" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" data-hv="social">
                 <Linkedin size={16} aria-hidden/>
               </a>
             </div>
@@ -179,7 +174,7 @@ export default function FooterBar() {
           <nav className="ft-nav" aria-label="Footer">
             {NAV.map((item, i) => (<span key={item.href} style={{ display: 'contents' }}>
                 {i > 0 && <span className="ft-nav-sep" aria-hidden="true">/</span>}
-                <Link href={item.href} className={isActive(item.href) ? 'is-active' : ''} aria-current={isActive(item.href) ? 'page' : undefined}>
+                <Link href={item.href} className={isActivePath(pathname, item.href) ? 'is-active' : ''} aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}>
                   {item.label}
                 </Link>
               </span>))}
