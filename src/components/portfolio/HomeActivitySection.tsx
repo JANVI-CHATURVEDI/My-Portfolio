@@ -6,11 +6,12 @@ export default async function HomeActivitySection() {
     fetchGithubActivity(),
     fetchLeetcodeActivity(),
   ]);
+  const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <section className="v2-af v2-af-section" aria-label="Coding activity">
+    <section className="v2-af v2-af-section v2-af-home-activity" aria-label="Coding activity">
       <div className="v2-container">
-        <ActivitySection github={github} leetcode={leetcode} />
+        <ActivitySection github={github} leetcode={leetcode} today={today} />
         <hr className="v2-af-divider" role="separator" />
       </div>
     </section>

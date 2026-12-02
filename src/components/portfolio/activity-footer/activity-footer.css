@@ -35,9 +35,17 @@
   padding-top: 20px;
 }
 
+.v2-af-home-activity {
+  padding-top: 12px;
+}
+
 @media (min-width: 640px) {
   .v2-af-section {
     padding-top: 44px;
+  }
+
+  .v2-af-home-activity {
+    padding-top: 32px;
   }
 }
 
@@ -157,19 +165,23 @@
 
 .v2-af-heatmap {
   position: relative;
+  container-type: inline-size;
 }
 
 .v2-af-layer {
   width: 100%;
 }
 
-.v2-af-fade {
-  animation: v2-af-fade 200ms ease both;
-}
-
 .v2-af-heatwrap {
+  --af-wrap-gap: 6px;
+  --af-grid-gaps: 156px;
+  --af-cell: clamp(
+    1px,
+    calc((100cqi - var(--af-weekday-w) - var(--af-wrap-gap) - var(--af-grid-gaps)) / 53),
+    11px
+  );
   display: flex;
-  gap: 6px;
+  gap: var(--af-wrap-gap);
   width: 100%;
 }
 
@@ -200,36 +212,27 @@
  * (they render no text). Text color stays text-muted, 12px.
  */
 
-.v2-af-heat-scroll {
+.v2-af-heat-grid {
   flex: 1 1 auto;
   min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  /* keep page body from scrolling sideways */
   max-width: 100%;
 }
 
-.v2-af-heat-scroll::-webkit-scrollbar {
-  display: none;
-}
-
 .v2-af-heat-inner {
-  display: inline-block;
-  min-width: min-content;
+  display: block;
+  width: 100%;
 }
 
 .v2-af-months {
   display: grid;
-  grid-template-columns: repeat(53, var(--af-cell));
+  grid-template-columns: repeat(53, minmax(0, 1fr));
   gap: var(--af-cell-gap);
   height: var(--af-months-h);
   font-size: 12px;
   line-height: 1;
   color: var(--af-text-muted);
   white-space: nowrap;
-  min-width: min-content;
+  width: 100%;
 }
 
 .v2-af-month {
@@ -240,15 +243,15 @@
 
 .v2-af-cells {
   display: grid;
-  grid-template-columns: repeat(53, var(--af-cell));
+  grid-template-columns: repeat(53, minmax(0, 1fr));
   grid-template-rows: repeat(7, var(--af-cell));
   grid-auto-flow: column;
   gap: var(--af-cell-gap);
-  min-width: min-content;
+  width: 100%;
 }
 
 .v2-af-cell {
-  width: var(--af-cell);
+  width: 100%;
   height: var(--af-cell);
   border-radius: var(--af-cell-radius);
   background: var(--af-surface-2);
@@ -271,27 +274,6 @@
   background: var(--af-surface-2);
   border-color: var(--af-border);
   opacity: 0.4;
-}
-
-/* left-to-right staggered fade-in on load; total < 600ms */
-.v2-af-cells-anim .v2-af-cell {
-  animation: v2-af-cell-in 200ms ease both;
-  animation-delay: calc(var(--af-col, 0) * 4ms);
-}
-
-/* legend swatches never animate */
-.v2-af-legend-cell {
-  animation: none !important;
-}
-
-@keyframes v2-af-cell-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes v2-af-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 /* ------------------------------ foot row ------------------------------ */
@@ -373,7 +355,7 @@
   border: 0;
   border-top: 1px solid var(--af-border);
   height: 1px;
-  margin: 48px 0;
+  margin: 40px 0;
   background: transparent;
 }
 
@@ -643,16 +625,13 @@
   }
 }
 
-/* Mobile: fit the entire 53-week grid with no scrolling */
+/* Fit every week into the available width at all screen sizes. */
 @media (max-width: 640px) {
-  .v2-af-heat-scroll {
-    overflow: hidden;
-  }
   .v2-af-heatwrap {
-    gap: 4px;
+    --af-wrap-gap: 4px;
+    --af-grid-gaps: 52px;
   }
   .v2-af-heatmap {
-    --af-cell: 4px;
     --af-cell-gap: 1px;
     --af-cell-radius: 1px;
     --af-weekday-w: 14px;
@@ -673,12 +652,9 @@
 
 @media (max-width: 360px) {
   .v2-af-heatwrap {
-    gap: 2px;
+    --af-wrap-gap: 2px;
   }
   .v2-af-heatmap {
-    --af-cell: 3px;
-    --af-cell-gap: 1px;
-    --af-cell-radius: 1px;
     --af-weekday-w: 12px;
   }
 }
@@ -696,8 +672,6 @@
     transition: none !important;
   }
 
-  .v2-af-cells-anim .v2-af-cell,
-  .v2-af-fade,
   .v2-af-tip {
     animation: none !important;
   }

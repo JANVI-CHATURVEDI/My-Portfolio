@@ -637,14 +637,31 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
   transition: color 250ms ease;
 }
 
+@media (max-width: 360px) {
+  .v2-stats-row {
+    gap: 4px;
+  }
+
+  .v2-stat-label {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+}
+
 /* ==========================================================================
    Selected Work & Project Cards
    ========================================================================== */
 
 .v2-work-section {
   padding-top: 20px;
-  padding-bottom: 84px;
+  padding-bottom: 40px;
   text-align: left;
+}
+
+@media (min-width: 640px) {
+  .v2-work-section {
+    padding-bottom: 56px;
+  }
 }
 
 .v2-work-header {

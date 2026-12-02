@@ -4,20 +4,19 @@ import { useState } from 'react';
 import ActivityTabs, { type ActivityTab } from './ActivityTabs';
 import ContributionHeatmap from './ContributionHeatmap';
 import type { ActivitySource } from '../../../lib/activity';
-import { usePrefersReducedMotion } from '../../../lib/reduced-motion';
 
 interface ActivitySectionProps {
   github: ActivitySource;
   leetcode: ActivitySource;
+  today: string;
 }
 
 /**
  * ACTIVITY block: title + source toggle + heatmap. Same 740px column language
  * as Selected Work; card surface + 1px border + radius match project cards.
  */
-export default function ActivitySection({ github, leetcode }: ActivitySectionProps) {
+export default function ActivitySection({ github, leetcode, today }: ActivitySectionProps) {
   const [tab, setTab] = useState<ActivityTab>('github');
-  const reducedMotion = usePrefersReducedMotion();
 
   const source = tab === 'github' ? github : leetcode;
   const noun = source.noun || (tab === 'github' ? 'contributions' : 'submissions');
@@ -37,7 +36,7 @@ export default function ActivitySection({ github, leetcode }: ActivitySectionPro
           tabKey={tab}
           noun={noun}
           tooltipNoun={noun}
-          reducedMotion={reducedMotion}
+          today={today}
         />
       </div>
     </section>

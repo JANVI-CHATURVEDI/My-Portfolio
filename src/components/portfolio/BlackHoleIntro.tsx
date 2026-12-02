@@ -15,6 +15,7 @@ export default function BlackHoleIntro() {
   );
   const coreRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const spinFinished = useRef(false);
   const imageReady = useRef(false);
   const holdStarted = useRef(false);
@@ -38,7 +39,7 @@ export default function BlackHoleIntro() {
     holdStarted.current = true;
     setPhase('holding');
     document.documentElement.dataset.blackholeIntro = 'active';
-    holdTimer.current = window.setTimeout(revealHero, 200);
+    holdTimer.current = window.setTimeout(revealHero, 1000);
   }
 
   function finishSpin() {
@@ -97,6 +98,8 @@ export default function BlackHoleIntro() {
     document.documentElement.dataset.blackholeIntro = 'active';
     setTiles(Array.from({ length: TILE_COUNT }, (_, index) => index).sort(() => Math.random() - 0.5));
 
+    if (imageRef.current?.complete) handlePortraitLoad();
+
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) finishSpin();
 
@@ -129,6 +132,7 @@ export default function BlackHoleIntro() {
             onAnimationEnd={finishSpin}
           >
             <img
+              ref={imageRef}
               src="/images/hero-portrait.jpg"
               alt=""
               onLoad={handlePortraitLoad}
