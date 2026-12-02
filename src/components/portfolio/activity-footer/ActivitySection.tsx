@@ -1,25 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import ActivityTabs, { type ActivityTab } from './ActivityTabs';
 import ContributionHeatmap from './ContributionHeatmap';
 import type { ActivitySource } from '../../../lib/activity';
+import { usePrefersReducedMotion } from '../../../lib/reduced-motion';
 
 interface ActivitySectionProps {
   github: ActivitySource;
   leetcode: ActivitySource;
-}
-
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-  return reduced;
 }
 
 /**
@@ -28,7 +17,7 @@ function useReducedMotion(): boolean {
  */
 export default function ActivitySection({ github, leetcode }: ActivitySectionProps) {
   const [tab, setTab] = useState<ActivityTab>('github');
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
 
   const source = tab === 'github' ? github : leetcode;
   const noun = source.noun || (tab === 'github' ? 'contributions' : 'submissions');

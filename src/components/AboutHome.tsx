@@ -1,21 +1,19 @@
 'use client';
 import { ArrowUpRight } from 'lucide-react';
-import { useEffect, useState, type CSSProperties } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { type CSSProperties } from 'react';
+import { motion } from 'framer-motion';
 import ScrollWords from './ScrollWords';
 import CountUp from './CountUp';
 import { PortraitStackCarousel } from './ui/portrait-stack-carousel';
 import { EASE } from '../lib/motion';
+import { useHydratedReducedMotion } from '../lib/reduced-motion';
 const stats = [
     { value: 6, suffix: '+', label: 'MERGED PRs' },
     { value: 5, suffix: '+', label: 'WEB APPS BUILT & WORKED ON' },
     { value: 4, suffix: '+', label: 'ACTIVITY CERTIFICATES' },
 ];
 export default function AboutHome() {
-    const reduced = useReducedMotion();
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
-    const isReduced = mounted && !!reduced;
+    const isReduced = useHydratedReducedMotion();
     return (<section id="about" data-chapter className="relative flex flex-col overflow-hidden pb-10 pt-14 sm:pb-12 sm:pt-16">
       <div className="shell">
         <div className="v2-rise-in flex items-center justify-between border-b border-ink/10 pb-3">

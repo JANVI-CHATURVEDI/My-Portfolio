@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion, type MotionValue } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion';
+import { useHydratedReducedMotion } from '../lib/reduced-motion';
 function Word({ children, progress, range, }: {
     children: string;
     progress: MotionValue<number>;
@@ -19,10 +20,7 @@ export default function ScrollWords({ text, className = '', }: {
     className?: string;
 }) {
     const ref = useRef<HTMLParagraphElement>(null);
-    const reduced = useReducedMotion();
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
-    const isReduced = mounted && !!reduced;
+    const isReduced = useHydratedReducedMotion();
     const { scrollYProgress } = useScroll({
         target: ref,
         offset: ['start 0.85', 'end 0.55'],

@@ -2,18 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Signature from '../Signature';
-
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-  return reduced;
-}
+import { usePrefersReducedMotion } from '../../../lib/reduced-motion';
 
 /**
  * Reuses the hero `Signature` component, scoped ~120px, currentColor, no
@@ -22,7 +11,7 @@ function useReducedMotion(): boolean {
 export default function SignatureFade() {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     const el = ref.current;

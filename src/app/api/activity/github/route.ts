@@ -1,13 +1,20 @@
 import { NextResponse } from 'next/server';
+import { githubUsername } from '../../../../lib/profile';
 
 export const revalidate = 3600;
 
-const USER = 'JANVI-CHATURVEDI';
 const GH_HEADERS = { 'User-Agent': 'janvi-portfolio', Accept: 'application/vnd.github+json' };
 
 interface GhEvent {
   type: string;
   created_at: string;
+}
+
+interface GhUser {
+  login?: string;
+  public_repos?: number;
+  followers?: number;
+  created_at?: string;
 }
 
 function parseGithubContributionsHtml(html: string): { counts: Record<string, number>; total: number } | null {
@@ -50,20 +57,21 @@ function parseGithubContributionsHtml(html: string): { counts: Record<string, nu
 }
 
 export async function GET() {
+  const login = githubUsername();
   try {
     const [userRes, contribRes] = await Promise.all([
-      fetch(`https://api.github.com/users/${USER}`, {
+      fetch(`https://api.github.com/users/${login}`, {
         headers: GH_HEADERS,
         next: { revalidate: 3600 },
       }),
-      fetch(`https://github.com/users/${USER}/contributions`, {
+      fetch(`https://github.com/users/${login}/contributions`, {
         headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'text/html' },
         next: { revalidate: 3600 },
       }),
     ]);
 
     if (!userRes.ok) throw new Error(`github user ${userRes.status}`);
-    const user = await userRes.json();
+    const profile = (await userRes.json()) as GhUser;
 
     let counts: Record<string, number> = {};
     let total = 0;
@@ -79,7 +87,7 @@ export async function GET() {
 
     if (Object.keys(counts).length === 0) {
       const eventsRes = await fetch(
-        `https://api.github.com/users/${USER}/events/public?per_page=100`,
+        `https://api.github.com/users/${login}/events/public?per_page=100`,
         { headers: GH_HEADERS, next: { revalidate: 3600 } }
       );
       if (eventsRes.ok) {
@@ -100,10 +108,10 @@ export async function GET() {
 
     return NextResponse.json(
       {
-        login: user.login ?? USER,
-        publicRepos: typeof user.public_repos === 'number' ? user.public_repos : null,
-        followers: typeof user.followers === 'number' ? user.followers : null,
-        since: typeof user.created_at === 'string' ? user.created_at : null,
+        login: profile.login ?? login,
+        publicRepos: typeof profile.public_repos === 'number' ? profile.public_repos : null,
+        followers: typeof profile.followers === 'number' ? profile.followers : null,
+        since: typeof profile.created_at === 'string' ? profile.created_at : null,
         total,
         oldest,
         counts,

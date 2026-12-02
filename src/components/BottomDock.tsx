@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useRef } from 'react';
 import { Search } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
-import { openCommandPalette } from './CommandPalette';
+import { openCommandPalette } from './command-palette/events';
 
 const NAV_ITEMS = [
   { label: 'Home', href: '/' },

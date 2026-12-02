@@ -46,29 +46,39 @@ const istFormat = new Intl.DateTimeFormat('en-GB', {
     hour12: false,
 });
 
+/** Fetch a JSON endpoint once and expose `{ data, error }` without races. */
+function useActivityEndpoint<T>(url: string) {
+    const [data, setData] = useState<T | null>(null);
+    const [error, setError] = useState(false);
+
+    useEffect(() => {
+        let cancelled = false;
+        fetch(url)
+            .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+            .then((payload) => {
+                if (cancelled) return;
+                if (payload?.error) setError(true);
+                else setData(payload as T);
+            })
+            .catch(() => {
+                if (!cancelled) setError(true);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [url]);
+
+    return { data, error };
+}
+
 export default function FooterBar() {
     const pathname = usePathname();
     const { theme } = useTheme();
     const gridAccent = theme === 'dark' ? '#c9b8ff' : '#6a47f0';
     const [tab, setTab] = useState<'github' | 'leetcode'>('github');
-    const [gh, setGh] = useState<GithubActivity | null>(null);
-    const [ghError, setGhError] = useState(false);
-    const [lc, setLc] = useState<LeetcodeActivity | null>(null);
-    const [lcError, setLcError] = useState(false);
+    const { data: gh, error: ghError } = useActivityEndpoint<GithubActivity>('/api/activity/github');
+    const { data: lc, error: lcError } = useActivityEndpoint<LeetcodeActivity>('/api/activity/leetcode');
     const [time, setTime] = useState<string | null>(null);
-
-    useEffect(() => {
-        let cancelled = false;
-        fetch('/api/activity/github')
-            .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-            .then((data) => { if (cancelled) return; if (data?.error) setGhError(true); else setGh(data); })
-            .catch(() => { if (!cancelled) setGhError(true); });
-        fetch('/api/activity/leetcode')
-            .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-            .then((data) => { if (cancelled) return; if (data?.error) setLcError(true); else setLc(data); })
-            .catch(() => { if (!cancelled) setLcError(true); });
-        return () => { cancelled = true; };
-    }, []);
 
     useEffect(() => {
         const tick = () => setTime(istFormat.format(new Date()));
@@ -178,7 +188,7 @@ export default function FooterBar() {
           <div className="ft-bottom">
             <div>
               <p className="ft-loc">Kanpur, India</p>
-              <p className="ft-copy">© 2026 Janvi Chaturvedi. All rights reserved.</p>
+              <p className="ft-copy">© {new Date().getFullYear()} Janvi Chaturvedi. All rights reserved.</p>
             </div>
             <span className="ft-pill" aria-label="Current time in India Standard Time">
               <i aria-hidden="true"/>

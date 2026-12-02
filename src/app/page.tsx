@@ -1,5 +1,5 @@
 import Hero from '../components/Hero';
-import FeaturedProjects from '../components/FeaturedProjects';
+import ProjectsShowcase from '../components/ProjectsShowcase';
 import SkillsBox from '../components/SkillsBox';
 import ChapterRail from '../components/ChapterRail';
 import PortfolioHomePage from '../components/portfolio/HomePage';
@@ -28,7 +28,7 @@ export default function HomePage() {
       <ChapterRail items={HOME_CHAPTERS} />
       <main className="relative overflow-x-clip">
         <Hero />
-        <FeaturedProjects />
+        <ProjectsShowcase />
         <SkillsBox />
       </main>
     </>

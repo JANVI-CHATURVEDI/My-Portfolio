@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Blocks, BriefcaseBusiness, House, Mail, Search, UserRound } from 'lucide-react';
 import { scrollToId } from '../../utils/scroll';
-import { openCommandPalette } from '../CommandPalette';
+import { openCommandPalette } from '../command-palette/events';
 
 const NAV_ITEMS = [
   { label: 'Home', href: '/', icon: House },

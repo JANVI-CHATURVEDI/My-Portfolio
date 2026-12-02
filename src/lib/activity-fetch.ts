@@ -17,19 +17,11 @@ import {
   levelOf,
   utcDayKey,
 } from './activity';
+import { githubUsername, leetcodeUsername } from './profile';
 
 const REVALIDATE = 3600;
 const CONTRIB_NOUN = 'contributions';
 const SUBMIT_NOUN = 'submissions';
-const DEFAULT_GITHUB_USERNAME = 'JANVI-CHATURVEDI';
-const DEFAULT_LEETCODE_USERNAME = 'JANVI1010';
-
-function profileUsername(value: string | undefined, fallback: string): string {
-  const configured = value?.trim();
-  // Treat the sample values in .env.example as unset, too.
-  if (!configured || /^your[-_]/i.test(configured)) return fallback;
-  return configured;
-}
 
 interface RawDay {
   date: string;
@@ -112,7 +104,7 @@ async function fetchGithubViaGraphql(user: string, token: string): Promise<RawDa
 }
 
 export async function fetchGithubActivity(): Promise<ActivitySource> {
-  const user = profileUsername(process.env.GITHUB_USERNAME, DEFAULT_GITHUB_USERNAME);
+  const user = githubUsername();
   try {
     const token = process.env.GITHUB_TOKEN?.trim();
     let raw: RawDay[] | null = null;
@@ -135,7 +127,7 @@ const LEETCODE_QUERY = `query userCalendar($username: String!) {
 }`;
 
 export async function fetchLeetcodeActivity(): Promise<ActivitySource> {
-  const user = profileUsername(process.env.LEETCODE_USERNAME, DEFAULT_LEETCODE_USERNAME);
+  const user = leetcodeUsername();
   try {
     const res = await fetch(LEETCODE_GRAPHQL, {
       method: 'POST',

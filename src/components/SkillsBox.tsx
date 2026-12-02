@@ -1,26 +1,23 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { skillMeta, stackLayers } from '../data/content';
 import { EASE } from '../lib/motion';
+import { useHydratedReducedMotion } from '../lib/reduced-motion';
 
 const ADVANCE_MS = 2600;
 const LAYER_ACCENTS = ['var(--c1)', 'var(--c2)', 'var(--c1)', 'var(--c2)'];
 
 export default function SkillsBox({ compact = false }: { compact?: boolean }) {
   const [active, setActive] = useState(0);
-  const [mounted, setMounted] = useState(false);
-  const reduced = useReducedMotion();
-  const isReduced = mounted && !!reduced;
+  const isReduced = useHydratedReducedMotion();
 
   const listRef = useRef<HTMLOListElement>(null);
   const dotRef = useRef<HTMLElement>(null);
   const rowRefs = useRef<(HTMLLIElement | null)[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const nowRef = useRef(0);
-
-  useEffect(() => setMounted(true), []);
 
   const place = useCallback((i: number) => {
     const list = listRef.current;

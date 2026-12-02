@@ -1,14 +1,11 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { quote } from '../data/content';
 import { EASE } from '../lib/motion';
+import { useHydratedReducedMotion } from '../lib/reduced-motion';
 const interests = ['Kho-Kho medalist', 'Music', 'Open source', 'Film'];
 export default function EducationHome() {
-    const reduced = useReducedMotion();
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
-    const isReduced = mounted && !!reduced;
+    const isReduced = useHydratedReducedMotion();
     return (<section id="offclock" data-chapter className="relative flex flex-col border-t border-ink/10 py-10 sm:py-12">
       <div className="shell">
         <div className="flex items-center justify-between border-b border-ink/10 pb-3">

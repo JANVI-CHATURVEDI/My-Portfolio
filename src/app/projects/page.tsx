@@ -19,6 +19,42 @@ function statusOf(p: (typeof projects)[number]) {
   return p.status === 'completed' ? 'live' : 'building';
 }
 
+/**
+ * Observe cards in the archive list and reveal them as they scroll into view.
+ * Returns the observer so callers can disconnect it on cleanup.
+ */
+function observeCardReveal(
+  list: HTMLElement | null,
+  onReveal?: (id: number) => void
+): IntersectionObserver | null {
+  if (!list) return null;
+
+  const cards = Array.from(list.querySelectorAll<HTMLElement>('.card'));
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const card = entry.target as HTMLElement;
+        card.style.transitionDelay = `${card.dataset.d || '0'}ms`;
+        card.classList.add('in');
+        observer.unobserve(card);
+        const id = Number(card.dataset.id);
+        if (id && onReveal) onReveal(id);
+      }
+    },
+    { threshold: 0.15 }
+  );
+
+  cards
+    .filter((card) => !card.classList.contains('hide') && !card.classList.contains('in'))
+    .forEach((card, index) => {
+      card.dataset.d = String(Math.min(index, 4) * 80);
+      observer.observe(card);
+    });
+
+  return observer;
+}
+
 export default function ProjectsPage() {
   if (isNewDesign) {
     return <ProjectsArchivePage />;
@@ -45,39 +81,14 @@ function ProjectsLegacy() {
   // reveal on scroll
   useEffect(() => {
     setRevealed(new Set());
-    const list = listRef.current;
-    if (!list) return;
-    const cards = Array.from(list.querySelectorAll<HTMLElement>('.card'));
-    const io = new IntersectionObserver(
-      (es) => {
-        es.forEach((e) => {
-          if (e.isIntersecting) {
-            const t = e.target as HTMLElement;
-            const id = Number(t.dataset.id);
-            const d = t.dataset.d || '0';
-            t.style.transitionDelay = d + 'ms';
-            t.classList.add('in');
-            if (id) setRevealed((prev) => {
-              const n = new Set(prev);
-              n.add(id);
-              return n;
-            });
-            io.unobserve(t);
-          }
-        });
-      },
-      { threshold: 0.15 },
+    const observer = observeCardReveal(listRef.current, (id) =>
+      setRevealed((prev) => {
+        const next = new Set(prev);
+        next.add(id);
+        return next;
+      })
     );
-    function reveal() {
-      cards
-        .filter((c) => !c.classList.contains('hide') && !c.classList.contains('in'))
-        .forEach((c, i) => {
-          c.dataset.d = String(Math.min(i, 4) * 80);
-          io.observe(c);
-        });
-    }
-    reveal();
-    return () => io.disconnect();
+    return () => observer?.disconnect();
   }, [filter]);
 
   // progress bar
@@ -127,29 +138,7 @@ function ProjectsLegacy() {
       });
     }
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      const l = listRef.current;
-      if (!l) return;
-      const cards = Array.from(l.querySelectorAll<HTMLElement>('.card'));
-      const io = new IntersectionObserver(
-        (es) => {
-          es.forEach((e) => {
-            if (e.isIntersecting) {
-              const t = e.target as HTMLElement;
-              const d = t.dataset.d || '0';
-              t.style.transitionDelay = d + 'ms';
-              t.classList.add('in');
-              io.unobserve(t);
-            }
-          });
-        },
-        { threshold: 0.15 },
-      );
-      cards
-        .filter((c) => !c.classList.contains('hide') && !c.classList.contains('in'))
-        .forEach((c, i) => {
-          c.dataset.d = String(Math.min(i, 4) * 80);
-          io.observe(c);
-        });
+      observeCardReveal(listRef.current);
     }));
   };
 

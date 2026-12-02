@@ -37,8 +37,11 @@ async function incr(cfg: KvConfig, key: string): Promise<number | null> {
       cache: 'no-store',
     });
     if (!res.ok) return null;
-    const json = await res.json();
-    const result = json?.result ?? json;
+    const payload = (await res.json()) as { result?: unknown } | number | null;
+    const result =
+      payload && typeof payload === 'object' && 'result' in payload
+        ? payload.result
+        : payload;
     const n = Number(result);
     return Number.isFinite(n) ? n : null;
   } catch {

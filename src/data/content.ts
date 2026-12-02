@@ -268,12 +268,6 @@ export const stackLayers: {
         skills: ["Git", "GitHub", "Docker", "Vercel", "Postman", "Figma", "VS Code", "PyCharm", "Flutter", "Leaflet.js"],
     },
 ];
-export const skillCategories = ['All', ...skillGroups] as const;
-export type SkillCategory = (typeof skillCategories)[number];
-export function skillsByCategory(cat: SkillCategory): string[] {
-    const names = Object.keys(skillMeta);
-    return cat === 'All' ? names : names.filter((name) => skillMeta[name].category === cat);
-}
 export const socials: SocialLink[] = [
     { label: "GitHub", url: "https://github.com/JANVI-CHATURVEDI" },
     { label: "LinkedIn", url: "https://linkedin.com/in/janvi1010" },

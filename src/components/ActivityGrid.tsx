@@ -1,17 +1,9 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import { MONTHS, utcDayKey } from '../lib/activity';
 
 export const ACTIVITY_ACCENT = '#5b4be0';
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-function utcKey(d: Date) {
-  const y = d.getUTCFullYear();
-  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(d.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
 
 function levelOf(n: number): number {
   if (n <= 0) return 0;
@@ -51,7 +43,7 @@ export default function ActivityGrid({
     Array.from({ length: 7 }, (_, d) => {
       const date = new Date(start);
       date.setUTCDate(start.getUTCDate() + w * 7 + d);
-      const key = utcKey(date);
+      const key = utcDayKey(date);
       return {
         key,
         count: counts[key] ?? 0,
