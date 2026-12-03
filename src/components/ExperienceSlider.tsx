@@ -9,14 +9,7 @@ export default function ExperienceSlider() {
     const [open, setOpen] = useState<number | null>(0);
     return (<section id="experience" data-chapter className="relative flex flex-col border-t border-ink/10 py-10 sm:py-12">
       <div className="shell">
-        <div className="flex items-center justify-between border-b border-ink/10 pb-3">
-          <span className="micro text-ink/50">02 — Record</span>
-          <span className="micro hidden text-ink/50 sm:block">
-            Internships, open source, design
-          </span>
-        </div>
-
-        <div className="mt-9 grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4">
             <h2 className="display-lg max-w-[9ch]">
               A short <span className="serif-italic">record.</span>
