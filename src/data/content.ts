@@ -142,10 +142,10 @@ export const experience: Experience[] = [
         current: false,
         points: [
             "Engineered production REST APIs and integrated Razorpay payments and Delhivery logistics into real application workflows.",
-            "Contributed to 2+ applications and 3 backend services, building features from scratch, implementing dynamic filtering, and resolving production issues.",
-            "Developed and maintained Python/Django backend systems, debugging across application layers and shipping production-ready features through Git workflows.",
+            "Contributed to 2+ applications and 3 backend services, building features from scratch across Flutter mobile clients and Django backends, implementing dynamic filtering, and resolving production issues.",
+            "Developed and maintained Python/Django backend systems with MongoDB data models, debugging across application layers and shipping production-ready features through Git workflows.",
         ],
-        tech: ["Python", "Django", "REST APIs", "Razorpay", "Delhivery", "Git"],
+        tech: ["Python", "Django", "Django REST Framework", "Flutter", "Dart", "MongoDB", "Razorpay API", "Delhivery API", "Git"],
     },
     {
         title: "Open Source Contributor",
@@ -157,7 +157,7 @@ export const experience: Experience[] = [
             "Resolved UI/UX, access-control, and application issues through targeted code changes.",
             "Participated in structured code reviews and collaborative development during Hacktoberfest.",
         ],
-        tech: ["Python", "JavaScript", "Git", "Code Review"],
+        tech: ["Python", "Django", "JavaScript", "TypeScript", "Git", "GitHub"],
     },
     {
         title: "UI/UX Contributor",
@@ -169,7 +169,7 @@ export const experience: Experience[] = [
             "Improved usability by refining navigation flow, workflow clarity, and interface consistency.",
             "Received a Certificate of Recognition for design contribution and team collaboration.",
         ],
-        tech: ["Figma", "UI/UX", "Prototyping"],
+        tech: ["Figma", "Wireframing", "Prototyping", "User Flows"],
     },
 ];
 export const education: Education[] = [

@@ -920,6 +920,20 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
   margin-left: 6px;
 }
 
+.v2-tech-stack-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v2-tech-stack-icons .v2-tech-item,
+.v2-tech-stack-icons .v2-tech-item:first-child,
+.v2-tech-stack-icons:hover .v2-tech-item:not(:first-child),
+.v2-tech-stack-icons:focus-within .v2-tech-item:not(:first-child),
+.v2-tech-stack-icons.is-open .v2-tech-item:not(:first-child) {
+  margin-left: 0;
+}
+
 html[data-design='v2'][data-theme='dark'] .v2-tech-item:hover,
 html[data-design='v2'][data-theme='dark'] .v2-tech-item:focus-visible {
   color: var(--brand-dark, var(--v2-text-primary));

@@ -1,11 +1,13 @@
 'use client';
 
+import { Code2 } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { getTechIcon } from '../../data/techIcons';
 
 interface TechStackIconsProps {
   tech: string[];
-  layout?: 'stack' | 'row';
+  layout?: 'stack' | 'row' | 'icons';
+  iconOnlyFallback?: boolean;
 }
 
 const MAX_VISIBLE = 4;
@@ -14,12 +16,17 @@ const MAX_VISIBLE = 4;
  * Stacked 28px circular tech badges with negative overlap that fan out smoothly
  * on card/stack hover, keyboard focus-within, or touch tap.
  */
-export default function TechStackIcons({ tech, layout = 'stack' }: TechStackIconsProps) {
+export default function TechStackIcons({
+  tech,
+  layout = 'stack',
+  iconOnlyFallback = false,
+}: TechStackIconsProps) {
   const [touchOpen, setTouchOpen] = useState(false);
   const stackRef = useRef<HTMLDivElement>(null);
 
-  const visible = layout === 'row' ? tech : tech.slice(0, MAX_VISIBLE);
-  const overflow = layout === 'row' ? [] : tech.slice(MAX_VISIBLE);
+  const isExpandedLayout = layout !== 'stack';
+  const visible = isExpandedLayout ? tech : tech.slice(0, MAX_VISIBLE);
+  const overflow = isExpandedLayout ? [] : tech.slice(MAX_VISIBLE);
   const totalCount = visible.length + (overflow.length > 0 ? 1 : 0);
 
   useEffect(() => {
@@ -36,7 +43,7 @@ export default function TechStackIcons({ tech, layout = 'stack' }: TechStackIcon
   return (
     <div
       ref={stackRef}
-      className={`v2-tech-stack${layout === 'row' ? ' v2-tech-stack-row' : ''}${touchOpen ? ' is-open' : ''}`}
+      className={`v2-tech-stack${layout === 'row' ? ' v2-tech-stack-row' : ''}${layout === 'icons' ? ' v2-tech-stack-icons' : ''}${touchOpen ? ' is-open' : ''}`}
       aria-label={`Technologies: ${tech.join(', ')}`}
     >
       {visible.map((name, idx) => {
@@ -67,6 +74,8 @@ export default function TechStackIcons({ tech, layout = 'stack' }: TechStackIcon
           >
             {Icon ? (
               <Icon size={16} aria-hidden="true" />
+            ) : iconOnlyFallback ? (
+              <Code2 size={16} aria-hidden="true" />
             ) : (
               <span className="v2-tech-fallback" aria-hidden="true">
                 {name.slice(0, 2)}

@@ -3,6 +3,7 @@ import {
   SiAppwrite,
   SiBootstrap,
   SiCss,
+  SiDart,
   SiDjango,
   SiDocker,
   SiFigma,
@@ -20,6 +21,7 @@ import {
   SiPostman,
   SiPython,
   SiReact,
+  SiRazorpay,
   SiSqlite,
   SiTailwindcss,
   SiTypescript,
@@ -38,6 +40,12 @@ export interface TechIconMeta {
 export const TECH_ICONS: Record<string, TechIconMeta> = {
   Django: {
     name: 'Django',
+    icon: SiDjango,
+    colorDark: '#44B78B',
+    colorLight: '#092E20',
+  },
+  'Django REST Framework': {
+    name: 'Django REST Framework',
     icon: SiDjango,
     colorDark: '#44B78B',
     colorLight: '#092E20',
@@ -197,6 +205,36 @@ export const TECH_ICONS: Record<string, TechIconMeta> = {
     icon: SiFlutter,
     colorDark: '#54C5F8',
     colorLight: '#02569B',
+  },
+  Dart: {
+    name: 'Dart',
+    icon: SiDart,
+    colorDark: '#54C5F8',
+    colorLight: '#02569B',
+  },
+  'Razorpay API': {
+    name: 'Razorpay API',
+    icon: SiRazorpay,
+    colorDark: '#2B84EA',
+    colorLight: '#0A5AC2',
+  },
+  Wireframing: {
+    name: 'Wireframing',
+    icon: SiFigma,
+    colorDark: '#F24E1E',
+    colorLight: '#D13B0E',
+  },
+  Prototyping: {
+    name: 'Prototyping',
+    icon: SiFigma,
+    colorDark: '#F24E1E',
+    colorLight: '#D13B0E',
+  },
+  'User Flows': {
+    name: 'User Flows',
+    icon: SiFigma,
+    colorDark: '#F24E1E',
+    colorLight: '#D13B0E',
   },
 };
 

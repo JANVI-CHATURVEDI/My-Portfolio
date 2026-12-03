@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Plus } from 'lucide-react';
 import { experience } from '../data/content';
+import TechStackIcons from './portfolio/TechStackIcons';
 import { EASE } from '../lib/motion';
 export default function ExperienceSlider() {
     const [open, setOpen] = useState<number | null>(0);
@@ -75,11 +76,7 @@ export default function ExperienceSlider() {
 
                             {item.tech && (<div className="sm:col-span-4">
                                 <p className="micro-sm text-ink/35">Stack</p>
-                                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                                  {item.tech.map((tech) => (<span key={tech} className="rounded-full border border-ink/10 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.08em] text-ink/50">
-                                      {tech}
-                                    </span>))}
-                                </div>
+                                <TechStackIcons tech={item.tech} layout="icons" iconOnlyFallback />
                               </div>)}
                           </div>
                         </motion.div>)}
