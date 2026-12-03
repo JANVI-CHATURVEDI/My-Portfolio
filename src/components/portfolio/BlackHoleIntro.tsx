@@ -6,7 +6,6 @@ const TILE_COUNT = 24 * 18;
 const INTRO_SEEN_KEY = 'portfolio:blackhole-intro-seen';
 type IntroPhase = 'spinning' | 'holding' | 'revealing' | 'done';
 
-/** Black-hole portrait intro followed by a staggered pixel reveal of the home page. */
 export default function BlackHoleIntro() {
   const [visible, setVisible] = useState(true);
   const [phase, setPhase] = useState<IntroPhase>('spinning');

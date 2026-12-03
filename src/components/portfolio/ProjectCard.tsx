@@ -11,11 +11,6 @@ interface ProjectCardProps {
   index: number;
 }
 
-/**
- * Portfolio project card with a wide fitted (object-contain) image,
- * one-line truncated tagline, expanding tech icons,
- * and 40px circular accent arrow button.
- */
 export default function ProjectCard({ project, index }: ProjectCardProps) {
   const isExternal = project.href.startsWith('http');
 

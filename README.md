@@ -37,7 +37,9 @@ The `NEXT_PUBLIC_NEW_DESIGN` environment flag selects the shared site shell and 
 2. Copy `.env.example` to `.env.local` and set only the values you need.
 3. Start the app with `npm run dev`.
 
-The registry JSON is generated from `src/components/library/ForestTree.tsx` before development and production builds. The source file is the single source of truth; avoid editing `public/r/forest-tree.json` directly.
+The Quick Note composer on `/about` sends postcard images through Resend. To enable delivery, set `RESEND_API_KEY` and a Resend-verified `RESEND_FROM_EMAIL` in `.env.local` or deployment secrets. It also requires the Vercel KV or Upstash REST credentials documented in `.env.example` for rate limiting; delivery remains unavailable when either service is not configured. The recipient is the portfolio contact email in `src/data/content.ts`.
+
+The registry JSON is generated from `src/components/library/ForestTree.tsx` before development and production builds. The source file is the single source of truth; avoid editing `public/registry/forest-tree.json` directly. The former `/r/forest-tree.json` URL remains available as a compatibility alias.
 
 ## Commands
 
@@ -55,7 +57,7 @@ The registry JSON is generated from `src/components/library/ForestTree.tsx` befo
 - Portfolio copy, projects, experience, education, skills, and social links live in `src/data/content.ts`.
 - The current home-page project selection and profile copy live in `src/data/portfolio.ts`; its project cards are mapped from the shared project data.
 - The reusable Forest Tree component is exported from `src/components/library` and documented at `/components/forest-tree`.
-- The component page serves its full source in the Code tab and offers the install command `npx shadcn@latest add https://janvi-chaturvedi.me/r/forest-tree.json`.
+- The component page serves its full source in the Code tab and offers the install command `npx shadcn@latest add https://janvi-chaturvedi.me/registry/forest-tree.json`.
 - Optional API usernames and tokens are documented in `.env.example`. Keep real credentials in the ignored `.env.local` file or deployment secret settings.
 
 ## Checks

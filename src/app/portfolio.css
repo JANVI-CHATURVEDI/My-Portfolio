@@ -1,7 +1,3 @@
-/* ==========================================================================
-   V2 Minimal Profile Design System (scoped strictly under html[data-design='v2'])
-   ========================================================================== */
-
 html[data-design='v2'] {
   --v2-accent: #e5566d;
 }
@@ -110,10 +106,6 @@ html[data-design='v2'] :focus-visible {
   outline-offset: 3px;
 }
 
-/* ==========================================================================
-   Theme Toggle (Fixed Top-Right 44px Rounded-Square)
-   ========================================================================== */
-
 .v2-theme-toggle {
   position: fixed;
   top: 16px;
@@ -166,10 +158,6 @@ html[data-design='v2']:not([data-theme='dark']) .v2-icon-moon {
   display: block;
 }
 
-/* ==========================================================================
-   Main Container & Hero
-   ========================================================================== */
-
 .v2-main {
   position: relative;
   overflow-x: clip;
@@ -179,8 +167,6 @@ html[data-design='v2'][data-blackhole-intro='pending'] .v2-main .v2-container,
 html[data-design='v2'][data-blackhole-intro='pending'] .v2-af-section {
   visibility: hidden;
 }
-
-/* Black-hole opening inspired by the supplied reference page. */
 .blackhole-intro {
   position: fixed;
   inset: 0;
@@ -338,8 +324,6 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
   width: min(790px, calc(100% - 40px));
   margin-inline: auto;
 }
-
-/* About page: match the top rhythm of the other V2 sections above mobile. */
 @media (min-width: 768px) {
   html[data-design='v2'] #about {
     padding-top: clamp(54px, 8vw, 92px);
@@ -385,8 +369,6 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
   align-items: center;
   text-align: center;
 }
-
-/* Avatar */
 .v2-avatar-frame {
   position: relative;
   width: 240px;
@@ -410,7 +392,6 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
   height: 12px;
   border-radius: 9999px;
   background: var(--v2-accent);
-  /* 4-5 o'clock position (~42deg from 3 o'clock on R=120px) */
   left: calc(50% + 89.2px);
   top: calc(50% + 80.3px);
   transform: translate(-50%, -50%);
@@ -432,8 +413,6 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
   height: 220px;
   display: block;
 }
-
-/* Handwritten Signature */
 .v2-signature-wrap {
   margin-top: 24px;
   display: flex;
@@ -474,8 +453,6 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
     clip-path: inset(0 0 0 0);
   }
 }
-
-/* Tagline & Bio */
 .v2-tagline {
   margin: 10px 0 0;
   font-size: 13px;
@@ -496,8 +473,6 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
   color: var(--v2-text-secondary);
   transition: color 250ms ease;
 }
-
-/* Pill Links */
 .v2-pill-row {
   margin-top: 26px;
   display: flex;
@@ -505,9 +480,6 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
   justify-content: center;
   gap: 9px;
 }
-
-/* Desktop: tighten the vertical rhythm so the links clear the floating dock
-   without shifting the avatar down. */
 @media (min-width: 1024px) {
   .v2-signature-wrap {
     margin-top: 12px;
@@ -578,8 +550,6 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
   transform: translate(2px, -2px);
   color: var(--v2-accent);
 }
-
-/* Divider & Stats */
 .v2-hero-divider {
   width: 60%;
   height: 1px;
@@ -647,10 +617,6 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
     letter-spacing: 0.08em;
   }
 }
-
-/* ==========================================================================
-   Selected Work & Project Cards
-   ========================================================================== */
 
 .v2-work-section {
   padding-top: 20px;
@@ -761,7 +727,6 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
 .v2-card-media {
   position: relative;
   width: 100%;
-  /* Project assets are full-width website captures; match their landscape shape. */
   aspect-ratio: 2.1 / 1;
   background: var(--v2-surface-2);
   padding: 10px;
@@ -872,10 +837,6 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
   z-index: 1;
   border-radius: 20px;
 }
-
-/* ==========================================================================
-   Tech Stack Icons
-   ========================================================================== */
 
 .v2-tech-stack {
   position: relative;
@@ -988,14 +949,6 @@ html[data-design='v2']:not([data-theme='dark']) .v2-tech-item {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
-
-/* ==========================================================================
-   Footer
-   ========================================================================== */
-
-/* ==========================================================================
-   Floating Bottom Nav
-   ========================================================================== */
 
 .v2-dock-wrap {
   position: fixed;
@@ -1153,10 +1106,6 @@ html[data-design='v2']:not([data-theme='dark']) .v2-tech-item {
     display: inline;
   }
 }
-
-/* ==========================================================================
-   Ctrl+K Command Palette Modal
-   ========================================================================== */
 
 .v2-cmd-backdrop {
   position: fixed;
@@ -1433,10 +1382,6 @@ html[data-design='v2'] .v2-cmd-input:focus-visible {
   }
 }
 
-/* ==========================================================================
-   Motion: Staggered Fade-Up on Load (after signature wipe)
-   ========================================================================== */
-
 .v2-fade-up {
   opacity: 0;
   transform: translateY(12px);
@@ -1454,10 +1399,6 @@ html[data-design='v2'] .v2-cmd-input:focus-visible {
     transform: translateY(0);
   }
 }
-
-/* On-load rise for the About and Components pages. Applied in the markup so
-   it starts from the first paint — unlike a JS-added reveal class, this never
-   flashes the content visible before animating. */
 .v2-rise-in {
   animation: v2-rise-in 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--rise-delay, 0ms);
@@ -1517,10 +1458,6 @@ html[data-design='v2'] .v2-cmd-input:focus-visible {
   }
 }
 
-/* ==========================================================================
-   Puff Cloud Mascot Integration (Desktop right side, Mobile corner tucked)
-   ========================================================================== */
-
 .v2-puff-stage {
   position: absolute;
   top: 112px;
@@ -1577,10 +1514,6 @@ html[data-design='v2'] .floating-puff .dt {
   background: var(--v2-surface);
   border: 1px solid var(--v2-border);
 }
-
-/* ==========================================================================
-   /projects Archive V2 Overrides (790px width, clean v2 surface, no 2nd image)
-   ========================================================================== */
 
 html[data-design='v2'] .projects-archive .intro,
 html[data-design='v2'] .projects-archive .list {
@@ -1656,8 +1589,6 @@ html[data-design='v2'] .projects-archive .open .go {
   color: var(--v2-text-primary);
   transform: translateY(-1px);
 }
-
-/* /projects V2 card archive */
 
 .v2-projects-page {
   width: min(790px, calc(100% - 40px));
@@ -1994,10 +1925,6 @@ html[data-design='v2'] .projects-archive .open .go {
   content: '↗';
 }
 
-/* --------------------------------------------------------------------------
-   Component library
-   -------------------------------------------------------------------------- */
-
 .v2-component-library {
   width: min(790px, calc(100% - 40px));
   margin: 0 auto;
@@ -2103,8 +2030,6 @@ html[data-design='v2'] .projects-archive .open .go {
   font-size: 13px;
   line-height: 1.65;
 }
-
-/* Component documentation pages */
 .v2-component-doc-page {
   width: min(790px, calc(100% - 40px));
   margin: 0 auto;

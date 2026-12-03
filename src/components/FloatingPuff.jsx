@@ -991,8 +991,6 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                             /copy/.test(label) ? 'copy' :
                                 /github|linkedin|leetcode|\bx\b|social|resume|résumé/.test(label) ? 'social' :
                                     (el.matches('a[href^="mailto:"]') ? 'email' : null));
-            // Every fresh interactive target gets a small visual acknowledgement;
-            // spoken bubbles are paced so quick browsing stays calm.
             setMood(key === 'social' || key === 'email' ? 'love' : 'curious', 850);
             if (NOW < hoverSayAt || Q.length) {
                 if (Math.random() < 0.22)

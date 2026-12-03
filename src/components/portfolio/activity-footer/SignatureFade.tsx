@@ -4,10 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import Signature from '../Signature';
 import { usePrefersReducedMotion } from '../../../lib/reduced-motion';
 
-/**
- * Reuses the hero `Signature` component, scoped ~120px, currentColor, no
- * wipe animation — just a gentle fade-in on scroll into view.
- */
 export default function SignatureFade() {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);

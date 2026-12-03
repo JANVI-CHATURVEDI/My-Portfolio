@@ -8,11 +8,8 @@ import HalftoneAvatar from './HalftoneAvatar';
 import ProjectCard from './ProjectCard';
 import Signature from './Signature';
 import BlackHoleIntro from './BlackHoleIntro';
-import ExperienceSlider from '../ExperienceSlider';
+import ExperienceList from '../ExperienceList';
 
-/**
- * Centered portfolio home layout with an Experience record before Selected Work.
- */
 export default function HomePage() {
   return (
     <main className="v2-main">
@@ -81,7 +78,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <ExperienceSlider />
+        <ExperienceList />
 
         <section
           id="projects"

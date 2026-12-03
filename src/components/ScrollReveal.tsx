@@ -32,7 +32,6 @@ interface GridCardPosition {
   column: number;
 }
 
-/** Reveals page sections on scroll and sequences project rows after each row appears. */
 export default function ScrollReveal() {
   useEffect(() => {
     const targets = new Set<Element>();

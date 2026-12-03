@@ -8,21 +8,12 @@ const SRC_WIDTH = 72;
 const DISPLAY_SIZE = 220;
 const GRID_DOTS = 34;
 
-/** Real portrait image used in the light/white theme (no pixel/halftone). */
 const REAL_IMAGE_SRC = '/images/hero-portrait.jpg';
 
-/**
- * 220px hero avatar, framed by a 1px muted rose outer ring (10px gap) and a
- * 12px solid accent dot at the 4-5 o'clock position.
- *
- * - Dark theme: original grayscale halftone avatar reusing AVATAR_B64.
- * - White/light theme: REAL image (not pixelated / not converted to dots).
- */
 export default function HalftoneAvatar() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { theme, mounted } = useTheme();
 
-  // SSR + first hydration render as dark; light switches after mount.
   const isDark = !mounted || theme === 'dark';
 
   useEffect(() => {
@@ -77,7 +68,6 @@ export default function HalftoneAvatar() {
             className="v2-avatar-canvas"
           />
         ) : (
-          /* Real image in white/light theme — not converted to pixels. */
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={REAL_IMAGE_SRC}

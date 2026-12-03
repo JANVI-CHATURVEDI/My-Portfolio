@@ -15,10 +15,6 @@ const NAV_ITEMS = [
   { label: 'Contact', href: '#site-footer', icon: Mail },
 ];
 
-/**
- * Floating bottom navigation pill restyled with v2 tokens (surface bg,
- * 1px border, rounded-full, backdrop blur) while preserving routes & Ctrl+K.
- */
 export default function PortfolioDock() {
   const pathname = usePathname();
   if (pathname === '/puff') return null;

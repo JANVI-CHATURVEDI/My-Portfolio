@@ -12,7 +12,6 @@ export interface ForestTreeProps {
 
 type Leaf = { x: number; y: number; radius: number; tone: number; phase: number };
 
-/** A reusable, softly animated dotted tree for the component library. */
 export default function ForestTree({
   seed = 17,
   className = '',

@@ -1,6 +1,7 @@
 import './globals.css';
 import './portfolio.css';
 import '../components/portfolio/activity-footer/activity-footer.css';
+import '../components/portfolio/quick-note.css';
 import type { Metadata, Viewport } from 'next';
 import { Pinyon_Script, Space_Grotesk } from 'next/font/google';
 import PageTransition from '../components/PageTransition';

@@ -9,7 +9,7 @@ export default function EducationHome() {
     return (<section id="offclock" data-chapter className="relative flex flex-col border-t border-ink/10 py-10 sm:py-12">
       <div className="shell">
         <div className="flex items-center justify-between border-b border-ink/10 pb-3">
-          <span className="micro text-ink/50">04 — Off the clock</span>
+          <span className="micro text-ink/50">03 — Off the clock</span>
           <span className="micro hidden text-ink/50 sm:block">
             Education & everything else
           </span>

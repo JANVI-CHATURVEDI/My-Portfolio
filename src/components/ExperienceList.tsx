@@ -1,31 +1,29 @@
 'use client';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { experience } from '../data/content';
 import TechStackIcons from './portfolio/TechStackIcons';
 import { EASE } from '../lib/motion';
-export default function ExperienceSlider() {
+export default function ExperienceList() {
     const [open, setOpen] = useState<number | null>(0);
-    return (<section id="experience" data-chapter className="relative flex flex-col border-t border-ink/10 py-10 sm:py-12">
+    return (<section id="experience" data-chapter className="relative flex flex-col py-10 sm:py-12">
       <div className="shell">
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-4">
-            <h2 className="display-lg max-w-[9ch]">
+        <div className="grid gap-7">
+          <div className="grid gap-6 md:grid-cols-[max-content_minmax(0,1fr)] md:gap-12">
+            <h2 className="display-lg whitespace-nowrap">
               A short <span className="serif-italic">record.</span>
             </h2>
-            <p className="mt-5 max-w-[34ch] text-[14px] leading-[1.65] text-ink/60">
-              Production work, merged pull requests, and one design team that taught me
-              how interfaces get argued into shape.
-            </p>
-            <a href="https://drive.google.com/file/d/15Ib6Xr4-UN7ON3BZvNLy9jFr9yXYiLLq/view?usp=sharing" target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-7">
-              <span>Full résumé</span>
-              <ArrowUpRight size={14} className="btn-arrow"/>
-            </a>
+            <div>
+              <p className="text-[14px] leading-[1.65] text-ink/60">
+                Production work, merged pull requests, and one design team that taught me
+                how interfaces get argued into shape.
+              </p>
+            </div>
           </div>
 
-          <div className="lg:col-span-8">
-            <div className="border-t border-ink/10">
+          <div>
+            <div>
               {experience.map((item, i) => {
             const isOpen = open === i;
             return (<div key={item.title} className="border-b border-ink/10">

@@ -86,7 +86,6 @@ export default function ActivityTabs({ active, onChange }: ActivityTabsProps) {
     e.preventDefault();
     const id = TABS[next].id;
     onChange(id);
-    // move focus after selection
     window.requestAnimationFrame(() => focusTab(id));
   };
 

@@ -38,17 +38,13 @@ function normalize(raw: RawDay[], noun: string): ActivitySource {
   for (const d of raw) {
     if (!d || typeof d.date !== 'string') continue;
     const count = Number.isFinite(d.count) ? Math.max(0, Math.trunc(d.count)) : 0;
-    if (d.date < cutoffKey) continue; // keep roughly the last year
+    if (d.date < cutoffKey) continue;
     total += count;
     days.push({ date: d.date, count, level: levelOf(count) });
   }
   days.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   return { available: true, days, total, noun };
 }
-
-/* -------------------------------------------------------------------------- */
-/* GitHub                                                                     */
-/* -------------------------------------------------------------------------- */
 
 interface JogruberResponse {
   total?: Record<string, number>;
@@ -69,7 +65,6 @@ async function fetchGithubViaPublicApi(user: string): Promise<RawDay[] | null> {
   }));
 }
 
-/** Official GitHub GraphQL API with a read-only GITHUB_TOKEN. */
 async function fetchGithubViaGraphql(user: string, token: string): Promise<RawDay[] | null> {
   const query = `query($login:String!){
     user(login:$login){
@@ -117,10 +112,6 @@ export async function fetchGithubActivity(): Promise<ActivitySource> {
   }
 }
 
-/* -------------------------------------------------------------------------- */
-/* LeetCode                                                                   */
-/* -------------------------------------------------------------------------- */
-
 const LEETCODE_GRAPHQL = 'https://leetcode.com/graphql';
 const LEETCODE_QUERY = `query userCalendar($username: String!) {
   matchedUser(username: $username) { userCalendar { submissionCalendar } }
@@ -158,7 +149,6 @@ export async function fetchLeetcodeActivity(): Promise<ActivitySource> {
       const date = new Date(ms).toISOString().slice(0, 10);
       raw.push({ date, count: Number(n) || 0 });
     }
-    // Merge any duplicate UTC days defensively.
     const merged = new Map<string, number>();
     for (const d of raw) merged.set(d.date, (merged.get(d.date) ?? 0) + d.count);
     return normalize(

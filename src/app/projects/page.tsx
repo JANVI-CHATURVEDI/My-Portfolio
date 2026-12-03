@@ -14,10 +14,6 @@ const FILTERS: { id: ProjectFilter; label: string }[] = [
   { id: 'building', label: 'Building' },
 ];
 
-/**
- * Observe cards in the archive list and reveal them as they scroll into view.
- * Returns the observer so callers can disconnect it on cleanup.
- */
 function observeCardReveal(
   list: HTMLElement | null,
   onReveal?: (id: number) => void
@@ -70,7 +66,6 @@ function ProjectsLegacy() {
 
   const visible = filterProjects(projects, filter);
 
-  // reveal on scroll
   useEffect(() => {
     setRevealed(new Set());
     const observer = observeCardReveal(listRef.current, (id) =>
@@ -83,7 +78,6 @@ function ProjectsLegacy() {
     return () => observer?.disconnect();
   }, [filter]);
 
-  // progress bar
   useEffect(() => {
     const onScroll = () => {
       const m = document.documentElement.scrollHeight - innerHeight;
@@ -96,7 +90,6 @@ function ProjectsLegacy() {
     return () => removeEventListener('scroll', onScroll);
   }, []);
 
-  // chips pill position
   const movePill = useCallback((btn: HTMLButtonElement | null) => {
     const bar = chipsRef.current;
     const pill = pillRef.current;
@@ -134,7 +127,6 @@ function ProjectsLegacy() {
     }));
   };
 
-  // tilt + spotlight handlers attached per card via refs? We'll use inline handlers.
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>, card: HTMLElement) => {
     if (e.pointerType === 'touch') return;
     const r = card.getBoundingClientRect();
@@ -326,7 +318,6 @@ function ProjectsLegacy() {
   );
 }
 
-// color palette per project (c1, c2) - derived from project id for visual variety
 function colorFor(id: number, idx: number): string {
   const palettes: Record<number, [string, string]> = {
     6: ['#1f7a55', '#07120d'],

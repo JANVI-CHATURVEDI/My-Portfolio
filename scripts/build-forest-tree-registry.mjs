@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourcePath = path.join(root, 'src', 'components', 'library', 'ForestTree.tsx');
-const outputPath = path.join(root, 'public', 'r', 'forest-tree.json');
+const outputPath = path.join(root, 'public', 'registry', 'forest-tree.json');
 const source = (await readFile(sourcePath, 'utf8')).replace(/\r\n/g, '\n');
 
 const item = {

@@ -4,6 +4,7 @@ import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { SiLeetcode } from 'react-icons/si';
 import { FileText } from 'lucide-react';
+import Link from 'next/link';
 import SignatureFade from './SignatureFade';
 import LiveClock from './LiveClock';
 import VisitorCount from './VisitorCount';
@@ -16,11 +17,6 @@ interface FooterSectionProps {
   resumeUrl: string;
 }
 
-/**
- * FOOTER block: thanks line, signature + socials row, meta row
- * (location + live IST clock), copyright + availability row. Left-aligned in
- * the 740px column. 80px bottom padding so the floating nav never overlaps.
- */
 export default function FooterSection({ githubUrl, leetcodeUrl, linkedinUrl, xUrl, resumeUrl }: FooterSectionProps) {
   const year = new Date().getFullYear();
 
@@ -29,7 +25,12 @@ export default function FooterSection({ githubUrl, leetcodeUrl, linkedinUrl, xUr
       <p className="v2-af-thanks">thanks for stopping by.</p>
 
       <div className="v2-af-sig-row">
-        <SignatureFade />
+        <div className="v2-af-signature-block">
+          <SignatureFade />
+          <Link className="v2-af-quick-note-link" href="/about#quick-note">
+            send her a quick msg in seconds
+          </Link>
+        </div>
 
         <nav className="v2-af-socials" aria-label="Social links">
           <a

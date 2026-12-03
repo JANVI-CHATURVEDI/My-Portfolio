@@ -1,6 +1,5 @@
 import { socials } from '../data/content';
 
-/** Resolve a social link by label, falling back when it is not configured. */
 export function socialUrl(label: string, fallback: string): string {
   return socials.find((social) => social.label === label)?.url ?? fallback;
 }
@@ -11,8 +10,6 @@ export const X_URL = socialUrl('X / Twitter', 'https://x.com/janvi_0x');
 export const EMAIL_URL = socialUrl('Email', 'mailto:janvichaturvedi82@gmail.com');
 export const RESUME_URL = socialUrl('Resume', '#');
 
-/** LeetCode has no entry in the shared socials list, so keep it explicit. */
 export const LEETCODE_URL = 'https://leetcode.com/u/JANVI1010/';
 
-/** Bare address for clipboard/mailto use, derived from the same source. */
 export const CONTACT_EMAIL = EMAIL_URL.replace(/^mailto:/, '');

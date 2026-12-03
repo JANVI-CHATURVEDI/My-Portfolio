@@ -31,9 +31,7 @@ import {
 export interface TechIconMeta {
   name: string;
   icon: IconType;
-  /** Brand color used on icon hover in dark theme */
   colorDark: string;
-  /** Brand color used on icon hover in light theme (adjusted for contrast if needed) */
   colorLight: string;
 }
 

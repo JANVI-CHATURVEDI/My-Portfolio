@@ -27,19 +27,12 @@ export const profile = {
     })),
 };
 
-/**
- * Editable hero stat placeholders.
- */
 export const homeStats: PortfolioStatItem[] = [
   { value: '6+', label: 'PRs Merged' },
   { value: '2+', label: 'Years' },
   { value: String(Object.keys(skillMeta).length), label: 'Technologies' },
 ];
 
-/**
- * Four selected projects mapped from src/data/content.ts.
- * Order puts the recent 2025-2026 full-stack builds first.
- */
 const SELECTED_PROJECT_IDS = [6, 5, 7, 1];
 
 export const selectedProjects: ProjectCardData[] = SELECTED_PROJECT_IDS.map((id) =>

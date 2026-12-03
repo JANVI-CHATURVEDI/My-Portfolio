@@ -61,7 +61,6 @@ export default function ContributionHeatmap({
     return gridSum > 0 ? gridSum : source.total;
   }, [cells, source]);
 
-  // ---- tooltip ----
   const showTip = (cell: HeatCell, e: React.MouseEvent | React.FocusEvent) => {
     if (cell.future) return;
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();

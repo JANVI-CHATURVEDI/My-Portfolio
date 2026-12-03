@@ -6,7 +6,6 @@ interface PixelBackdropProps {
   src: string;
 }
 
-/** Uses sampled project-image colors for an abstract, non-reconstructive pixel field. */
 export default function PixelBackdrop({ src }: PixelBackdropProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 

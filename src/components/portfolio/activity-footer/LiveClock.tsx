@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 
 const PLACEHOLDER = '00:00:00 PM IST';
 
-/** Live IST clock pill, ticking every second. Time renders only after mount. */
 export default function LiveClock() {
   const [time, setTime] = useState<string | null>(null);
 

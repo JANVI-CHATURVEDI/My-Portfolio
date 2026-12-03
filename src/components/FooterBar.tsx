@@ -43,7 +43,6 @@ const istFormat = new Intl.DateTimeFormat('en-GB', {
     hour12: false,
 });
 
-/** Fetch a JSON endpoint once and expose `{ data, error }` without races. */
 function useActivityEndpoint<T>(url: string) {
     const [data, setData] = useState<T | null>(null);
     const [error, setError] = useState(false);
@@ -86,8 +85,8 @@ export default function FooterBar() {
 
     if (pathname === '/puff') return null;
 
-    return (<footer id="activity" className="relative border-t border-ink/10 bg-[var(--paper)] text-ink pb-20 sm:pb-24">
-      <div className="shell py-10 sm:py-12">
+    return (<footer id="activity" className="relative border-t border-ink/10 bg-[var(--paper)] text-ink pb-16 sm:pb-20">
+      <div className="shell py-8 sm:py-10">
         <div className="w-full">
 
           {pathname === '/' && (<>
@@ -155,6 +154,12 @@ export default function FooterBar() {
             <div>
               <p className="ft-thanks">thanks for stopping by.</p>
               <p className="ft-signature">Janvi</p>
+              <Link
+                href="/about#quick-note"
+                className="mt-1 inline-block text-xs text-ink/60 underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c1)] motion-reduce:transition-none"
+              >
+                send her a quick msg in seconds
+              </Link>
             </div>
             <div className="ft-socials">
               <a className="ft-social" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" data-hv="social">
@@ -191,7 +196,7 @@ export default function FooterBar() {
             </span>
           </div>
 
-          <div className="mt-12">
+          <div className="mt-10">
             <Link href="/puff" data-hv="puff" className="puff-teaser group">
               <span className="puff-teaser__visual" aria-hidden="true">
                 <Puff className="h-full w-full" label=""/>

@@ -34,12 +34,12 @@ export default function ForestTreeDocsPage() {
   const [replayKey, setReplayKey] = useState(0);
   const [copied, setCopied] = useState(false);
   const [componentSource, setComponentSource] = useState('');
-  const registryUrl = 'https://janvi-chaturvedi.me/r/forest-tree.json';
+  const registryUrl = 'https://janvi-chaturvedi.me/registry/forest-tree.json';
 
   useEffect(() => {
     if (tab !== 'code' || componentSource) return;
     let cancelled = false;
-    fetch('/r/forest-tree.json')
+    fetch('/registry/forest-tree.json')
       .then((response) => {
         if (!response.ok) throw new Error('Could not load component source.');
         return response.json() as Promise<RegistryItem>;

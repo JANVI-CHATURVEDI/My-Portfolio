@@ -11,7 +11,6 @@ interface PortfolioFooterShellProps {
   resumeUrl: string;
 }
 
-/** Shared v2 footer shell. The activity grids are rendered on the home route only. */
 export default function PortfolioFooterShell(props: PortfolioFooterShellProps) {
   const pathname = usePathname();
   if (pathname === '/puff') return null;

@@ -4,9 +4,6 @@ import { useRef } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '../ThemeProvider';
 
-/**
- * Fixed top-right 44px rounded-square theme toggle button matching v2 tokens.
- */
 export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
   const btnRef = useRef<HTMLButtonElement>(null);

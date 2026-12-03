@@ -11,10 +11,6 @@ interface ActivitySectionProps {
   today: string;
 }
 
-/**
- * ACTIVITY block: title + source toggle + heatmap. Same 740px column language
- * as Selected Work; card surface + 1px border + radius match project cards.
- */
 export default function ActivitySection({ github, leetcode, today }: ActivitySectionProps) {
   const [tab, setTab] = useState<ActivityTab>('github');
 

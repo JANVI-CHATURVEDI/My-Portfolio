@@ -40,10 +40,6 @@ export interface CommandItemOptions {
   keepOpenOnCopyEmail?: boolean;
 }
 
-/**
- * Build the palette entries shared by both designs. Only the small copy and
- * layout differences are passed in through `options`.
- */
 export function createCommandItems(
   { navigateTo, copyEmail, copied, theme, toggleTheme }: CommandItemContext,
   options: CommandItemOptions

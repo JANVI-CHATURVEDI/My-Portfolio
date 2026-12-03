@@ -1,10 +1,4 @@
-/* ==========================================================================
-   V2 Activity + Footer section — uses ONLY existing v2 theme tokens.
-   Scoped under .v2-af (inside html[data-design='v2']). No hardcoded colors.
-   ========================================================================== */
-
 .v2-af {
-  /* local aliases to existing tokens (no new colors) */
   --af-bg: var(--v2-bg);
   --af-surface: var(--v2-surface);
   --af-surface-2: var(--v2-surface-2);
@@ -15,12 +9,10 @@
   --af-text-muted: var(--v2-text-muted);
   --af-accent: var(--v2-accent);
   --af-shadow: var(--v2-card-shadow);
-  /* accent at 25/50/75/100% via color-mix on the accent token */
   --af-l1: color-mix(in srgb, var(--af-accent) 25%, transparent);
   --af-l2: color-mix(in srgb, var(--af-accent) 50%, transparent);
   --af-l3: color-mix(in srgb, var(--af-accent) 75%, transparent);
   --af-l4: var(--af-accent);
-  /* cell geometry */
   --af-cell: 11px;
   --af-cell-gap: 3px;
   --af-cell-radius: 3px;
@@ -31,7 +23,6 @@
 
 .v2-af-section {
   text-align: left;
-  /* match page rhythm */
   padding-top: 20px;
 }
 
@@ -49,8 +40,6 @@
   }
 }
 
-/* ------------------------------ ACTIVITY ------------------------------ */
-
 .v2-af-activity {
   padding: 0;
 }
@@ -63,8 +52,6 @@
   gap: 12px 16px;
   margin-bottom: 16px;
 }
-
-/* Match the portfolio section heading scale and weight. */
 .v2-af-title {
   margin: 0;
   font-size: var(--portfolio-heading-size);
@@ -73,8 +60,6 @@
   letter-spacing: -0.02em;
   color: var(--af-text-primary);
 }
-
-/* ------------------------------ TABS ------------------------------ */
 
 .v2-af-tabs {
   position: relative;
@@ -120,8 +105,6 @@
 .v2-af-tab:hover {
   color: var(--af-text-primary);
 }
-
-/* sliding 2px accent underline */
 .v2-af-tab-indicator {
   position: absolute;
   left: 0;
@@ -142,10 +125,6 @@
 .v2-af-tab-indicator.is-ready {
   opacity: 1;
 }
-
-/* ------------------------------ CARD ------------------------------ */
-
-/* same card/border/radius language as Selected Work project cards */
 .v2-af-card {
   background: var(--af-surface);
   border: 1px solid var(--af-border);
@@ -160,8 +139,6 @@
     padding: 20px;
   }
 }
-
-/* ------------------------------ HEATMAP ------------------------------ */
 
 .v2-af-heatmap {
   position: relative;
@@ -203,14 +180,7 @@
   text-align: right;
   padding-right: 4px;
   white-space: nowrap;
-  /* labels (Mon/Wed/Fri) sit on odd rows like GitHub; blanks elsewhere */
 }
-
-/* Mon/Wed/Fri only: rows 1,3,5 have text; we render text in those spans */
-/*
- * Mon/Wed/Fri sit on rows 1/3/5; the blank spans occupy rows 0/2/4/6
- * (they render no text). Text color stays text-muted, 12px.
- */
 
 .v2-af-heat-grid {
   flex: 1 1 auto;
@@ -258,8 +228,6 @@
   border: 1px solid transparent;
   transition: background-color 200ms ease, border-color 200ms ease;
 }
-
-/* level 0: surface-2 + 1px border */
 .v2-af-cell[data-level='0'] {
   background: var(--af-surface-2);
   border-color: var(--af-border);
@@ -275,8 +243,6 @@
   border-color: var(--af-border);
   opacity: 0.4;
 }
-
-/* ------------------------------ foot row ------------------------------ */
 
 .v2-af-heat-foot {
   display: flex;
@@ -325,8 +291,6 @@
   color: var(--af-text-secondary);
 }
 
-/* ------------------------------ tooltip ------------------------------ */
-
 .v2-af-tip {
   position: fixed;
   z-index: 60;
@@ -349,8 +313,6 @@
   to { opacity: 1; }
 }
 
-/* ------------------------------ DIVIDER ------------------------------ */
-
 .v2-af-divider {
   border: 0;
   border-top: 1px solid var(--af-border);
@@ -359,15 +321,13 @@
   background: transparent;
 }
 
-/* ------------------------------ FOOTER ------------------------------ */
-
 .v2-af-footer {
   text-align: left;
-  padding-bottom: 80px;
+  padding-bottom: 64px;
 }
 
 .v2-af-thanks {
-  margin: 0 0 20px;
+  margin: 0 0 12px;
   font-size: 15px;
   line-height: 1.4;
   color: var(--af-text-secondary);
@@ -379,11 +339,15 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
-/* reused hero Signature, scoped ~120px, currentColor, no wipe */
+.v2-af-signature-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
 .v2-af-signature {
   position: relative;
   left: 0;
@@ -410,12 +374,11 @@
 .v2-af-signature .v2-signature-text {
   min-width: 0;
   width: auto;
-  padding: 6px 0 20px;
+  padding: 6px 0 8px;
   font-size: 46px;
   line-height: 1.45;
   text-align: left;
   color: currentColor;
-  /* kill hero wipe animation here */
   clip-path: none;
   animation: none;
 }
@@ -423,7 +386,7 @@
 .v2-af-socials {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .v2-af-icon-btn {
@@ -448,8 +411,6 @@
   color: var(--af-accent);
   transform: translateY(-2px);
 }
-
-/* nav row */
 .v2-af-nav {
   display: flex;
   flex-wrap: wrap;
@@ -484,15 +445,13 @@
   color: var(--af-text-primary);
   font-weight: 500;
 }
-
-/* meta row */
 .v2-af-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 16px;
-  margin-bottom: 18px;
+  gap: 10px 12px;
+  margin-bottom: 14px;
 }
 
 .v2-af-location {
@@ -504,12 +463,10 @@
 .v2-af-visitor {
   color: var(--af-text-secondary);
 }
-
-/* live clock pill */
 .v2-af-clock {
   display: inline-flex;
   align-items: center;
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-radius: 9999px;
   background: var(--af-surface);
   border: 1px solid var(--af-border);
@@ -529,14 +486,12 @@
 .v2-af-clock-value.is-placeholder {
   color: var(--af-text-muted);
 }
-
-/* copyright + availability */
 .v2-af-bottom {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 16px;
+  gap: 10px 12px;
 }
 
 .v2-af-copyright {
@@ -561,8 +516,6 @@
   background: var(--af-accent);
   flex-shrink: 0;
 }
-
-/* ------------------------------ scroll to top ------------------------------ */
 
 .v2-af-totop-guard {
   position: fixed;
@@ -617,15 +570,11 @@
   color: var(--af-accent);
 }
 
-/* ------------------------------ responsive ------------------------------ */
-
 @media (max-width: 480px) {
   .v2-af-activity-header {
     align-items: flex-start;
   }
 }
-
-/* Fit every week into the available width at all screen sizes. */
 @media (max-width: 640px) {
   .v2-af-heatwrap {
     --af-wrap-gap: 4px;
@@ -658,8 +607,6 @@
     --af-weekday-w: 12px;
   }
 }
-
-/* ------------------------------ reduced motion ------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {
   .v2-af-tab,

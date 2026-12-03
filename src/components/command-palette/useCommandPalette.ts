@@ -23,11 +23,6 @@ import {
 
 const CATEGORY_ORDER: CommandCategory[] = ['Navigation', 'Actions', 'Projects'];
 
-/**
- * Shared behaviour for both command palettes: open/close shortcuts, search
- * filtering, grouped results, keyboard navigation, focus restore, and scroll
- * locking. Each design supplies its own item copy and markup.
- */
 export function useCommandPalette(buildItems: CommandItemsBuilder) {
   const router = useRouter();
   const pathname = usePathname();

@@ -12,10 +12,6 @@ interface TechStackIconsProps {
 
 const MAX_VISIBLE = 4;
 
-/**
- * Stacked 28px circular tech badges with negative overlap that fan out smoothly
- * on card/stack hover, keyboard focus-within, or touch tap.
- */
 export default function TechStackIcons({
   tech,
   layout = 'stack',
