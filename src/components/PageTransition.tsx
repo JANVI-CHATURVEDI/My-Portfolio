@@ -52,11 +52,11 @@ export default function PageTransition({
         initial={{ opacity: 0 }}
         animate={{
           opacity: 1,
-          transition: { duration: isReduced ? 0 : 0.28, ease: EASE },
+          transition: { duration: isReduced ? 0 : 0.18, ease: EASE },
         }}
         exit={{
           opacity: 0,
-          transition: { duration: isReduced ? 0 : 0.14, ease: 'easeIn' },
+          transition: { duration: isReduced ? 0 : 0.1, ease: 'easeIn' },
         }}
       >
         {children}

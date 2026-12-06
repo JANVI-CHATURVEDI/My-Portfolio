@@ -38,7 +38,7 @@ export default function BlackHoleIntro() {
     holdStarted.current = true;
     setPhase('holding');
     document.documentElement.dataset.blackholeIntro = 'active';
-    holdTimer.current = window.setTimeout(revealHero, 1000);
+    holdTimer.current = window.setTimeout(revealHero, 250);
   }
 
   function finishSpin() {
@@ -107,7 +107,7 @@ export default function BlackHoleIntro() {
       imageReady.current = true;
       finishSpin();
       if (spinFinished.current && !holdStarted.current) holdPortrait();
-    }, 9000);
+    }, 6000);
 
     return () => {
       window.removeEventListener('pagehide', resetForNextDocument);
@@ -150,7 +150,7 @@ export default function BlackHoleIntro() {
       {phase === 'revealing' && (
         <div className="blackhole-mosaic is-revealing" aria-hidden="true">
           {tiles.map((index) => (
-            <i key={index} style={{ '--tile-delay': `${index * 2}ms` } as React.CSSProperties} />
+            <i key={index} style={{ '--tile-delay': `${index}ms` } as React.CSSProperties} />
           ))}
         </div>
       )}

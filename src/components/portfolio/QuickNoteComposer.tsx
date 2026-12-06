@@ -137,6 +137,7 @@ export default function QuickNoteComposer() {
     const layerContext = layer.getContext('2d');
     if (!layerContext) return;
     layerContext.clearRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+    const portfolioFont = getComputedStyle(document.body).fontFamily || 'sans-serif';
 
     for (const mark of marks) {
       if (mark.kind === 'sticker') {
@@ -144,7 +145,7 @@ export default function QuickNoteComposer() {
         layerContext.fillStyle = mark.color;
         layerContext.textAlign = 'center';
         layerContext.textBaseline = 'middle';
-        layerContext.font = `700 ${mark.text.length > 1 ? 56 : 84}px ui-monospace, monospace`;
+        layerContext.font = `700 ${mark.text.length > 1 ? 56 : 84}px ${portfolioFont}`;
         layerContext.fillText(mark.text, mark.x, mark.y);
         continue;
       }
@@ -181,13 +182,13 @@ export default function QuickNoteComposer() {
     context.globalAlpha = 0.6;
     context.textAlign = 'left';
     context.textBaseline = 'alphabetic';
-    context.font = '500 24px ui-monospace, monospace';
+    context.font = `500 24px ${portfolioFont}`;
     context.fillText('to: janvi  ♡', 48, 62);
     context.globalAlpha = 1;
 
     if (note.trim()) {
       const fontSize = note.length > 180 ? 38 : note.length > 90 ? 46 : 56;
-      context.font = `500 ${fontSize}px 'Segoe Print', 'Bradley Hand', cursive`;
+      context.font = `500 ${fontSize}px ${portfolioFont}`;
       const lines = wrapText(context, note.trim(), CARD_WIDTH - 112);
       const lineHeight = fontSize * 1.25;
       lines.forEach((line, index) => context.fillText(line, 56, 150 + index * lineHeight));
@@ -196,7 +197,7 @@ export default function QuickNoteComposer() {
     context.drawImage(layer, 0, 0);
     if (sender.trim()) {
       context.textAlign = 'right';
-      context.font = "600 34px 'Segoe Print', 'Bradley Hand', cursive";
+      context.font = `600 34px ${portfolioFont}`;
       context.fillText(`— ${sender.trim()}`, CARD_WIDTH - 48, CARD_HEIGHT - 38);
     }
   }, [marks, note, selectedPaper, sender]);

@@ -3,7 +3,7 @@ import './portfolio.css';
 import '../components/portfolio/activity-footer/activity-footer.css';
 import '../components/portfolio/quick-note.css';
 import type { Metadata, Viewport } from 'next';
-import { Baloo_2, Bricolage_Grotesque, Chewy, IBM_Plex_Mono, Instrument_Serif, Pinyon_Script, Space_Grotesk } from 'next/font/google';
+import { Baloo_2, Bricolage_Grotesque, Chewy, Instrument_Serif, Pinyon_Script, Space_Grotesk } from 'next/font/google';
 import PageTransition from '../components/PageTransition';
 import MotionProvider from '../components/MotionProvider';
 import SmoothScroll from '../components/SmoothScroll';
@@ -18,6 +18,7 @@ import PortfolioDock from '../components/portfolio/PortfolioDock';
 import PortfolioCommandPalette from '../components/portfolio/PortfolioCommandPalette';
 import PortfolioFooter from '../components/portfolio/PortfolioFooter';
 import ScrollReveal from '../components/ScrollReveal';
+import ScrollIllumination from '../components/ScrollIllumination';
 
 const isNewDesign = process.env.NEXT_PUBLIC_NEW_DESIGN === 'true';
 
@@ -47,13 +48,6 @@ const bricolage = Bricolage_Grotesque({
     subsets: ['latin'],
     weight: 'variable',
     variable: '--font-bricolage',
-    display: 'swap',
-});
-
-const plexMono = IBM_Plex_Mono({
-    subsets: ['latin'],
-    weight: ['400', '500'],
-    variable: '--font-plex-mono',
     display: 'swap',
 });
 
@@ -140,7 +134,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             lang="en"
             data-theme="light"
             data-design="v2"
-            className={`${spaceGrotesk.variable} ${pinyonScript.variable} ${instrumentSerif.variable} ${bricolage.variable} ${plexMono.variable} ${baloo.variable} ${playful.variable}`}
+            className={`${spaceGrotesk.variable} ${pinyonScript.variable} ${instrumentSerif.variable} ${bricolage.variable} ${baloo.variable} ${playful.variable}`}
             suppressHydrationWarning
           >
             <head>
@@ -159,6 +153,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <PortfolioFooter />
                   </PageTransition>
                   <ScrollReveal />
+                  <ScrollIllumination />
                   <PortfolioDock />
                   <FloatingPuff />
                 </MotionProvider>
@@ -191,6 +186,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <FooterBar />
               </PageTransition>
               <ScrollReveal />
+              <ScrollIllumination />
               <BottomDock />
               <FloatingPuff />
             </MotionProvider>

@@ -2,7 +2,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
-import ScrollWords from './ScrollWords';
 import CountUp from './CountUp';
 import { PortraitStackCarousel } from './ui/portrait-stack-carousel';
 import { EASE } from '../lib/motion';
@@ -28,7 +27,7 @@ export default function AboutHome() {
           style={{ '--rise-delay': '140ms' } as CSSProperties}
         >
           <div className="lg:col-span-7">
-            <ScrollWords text="Most of my work is invisible. The rest is the part you can feel." className="statement max-w-[17ch] text-balance"/>
+            <p className="statement max-w-[17ch] text-balance">Most of my work is invisible. The rest is the part you can feel.</p>
 
             <div className="mt-9 grid max-w-2xl gap-6 sm:grid-cols-2">
               <p className="text-[14px] leading-[1.65] text-ink/65">

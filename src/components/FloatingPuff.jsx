@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 const SEEN = new Set();
 const POS_KEY = 'puff:placement:v1';
+const INTRO_KEY = 'puff:introduced:v1';
 export default function FloatingPuff() {
     const pathname = usePathname();
     const rootRef = useRef(null);
@@ -67,7 +68,7 @@ export default function FloatingPuff() {
                 t: [255, 255, 255],
                 k: [220, 160, 160],
                 mood: 'joy',
-                th: ['Meow! Surprise, I’m a cat!~Do I look smug? I feel smug.', 'Purr purr. Cat mode on.~Please don’t say pspsps.', 'Cat now. Nap later.~Actually, nap now.'],
+                th: ['Meow? I said what I said.', 'A cat.~I have range.', 'Smug? Me?~Obviously.'],
             },
             dragon: {
                 c: [[0, 0, 48], [0, 36, 40], [-32, -6, 24], [32, -6, 24], [-70, -14, 26], [-92, -30, 16], [70, -14, 26], [92, -30, 16], [60, 50, 20], [84, 60, 15], [102, 52, 10], [-30, 66, 18], [30, 66, 18], [0, 14, 22], [0, -44, 22], [-48, 30, 24]],
@@ -76,7 +77,7 @@ export default function FloatingPuff() {
                 t: [255, 255, 255],
                 k: [201, 169, 110],
                 mood: 'excited',
-                th: ['Rawr! Tiny dragon, enormous heart.', 'I breathe sparkles, not fire.~Mostly sparkles.', 'Fear me.~@shy Or just pet me. Gently.'],
+                th: ['Tiny dragon.~Big opinions.', 'I breathe sparkles.~Fire is so much admin.', 'Fear me.~Or bring snacks.'],
             },
             bunny: {
                 c: [[-24, -86, 14], [-26, -64, 16], [-26, -44, 18], [24, -86, 14], [26, -64, 16], [26, -44, 18], [0, -14, 42], [-26, -4, 24], [26, -4, 24], [0, 44, 44], [-32, 52, 28], [32, 52, 28], [-22, 68, 15], [22, 68, 15], [62, 56, 16], [0, 16, 32]],
@@ -85,7 +86,7 @@ export default function FloatingPuff() {
                 t: [255, 255, 255],
                 k: [222, 165, 170],
                 mood: 'happy',
-                th: ['Boing! Bunny cloud!', 'Hop hop. Going nowhere, happily.', 'Do bunnies like carrots or clouds?~I’ll take both.'],
+                th: ['Bunny mode.~Ears: immaculate.', 'Boing. That’s the whole review.', 'Carrots?~I was promised clouds.'],
             },
             whale: {
                 c: [[-10, 10, 50], [-50, 10, 40], [30, 6, 44], [60, 0, 34], [82, -10, 22], [98, -28, 18], [108, -46, 14], [120, -56, 15], [20, 40, 16], [0, 34, 38], [-30, 34, 34], [-70, 14, 30], [-18, -20, 34], [-52, -12, 26], [40, -20, 30], [-84, 28, 18]],
@@ -94,7 +95,7 @@ export default function FloatingPuff() {
                 t: [255, 255, 255],
                 k: [150, 176, 205],
                 mood: 'joy',
-                th: ['Whale hello there!', 'Blub blub. Sky ocean, my favourite.', 'A very small, very floaty whale.~@happy Nobody minds.'],
+                th: ['Whale hello there!', 'Sky ocean.~I called dibs.', 'Tiny whale.~Massive entrance.'],
             },
             heart: {
                 c: [[-38, -22, 40], [38, -22, 40], [0, 10, 50], [-34, 10, 40], [34, 10, 40], [-22, 36, 34], [22, 36, 34], [0, 56, 26], [0, -12, 36], [-60, -8, 26], [60, -8, 26], [0, 72, 14], [-48, -42, 22], [48, -42, 22], [-48, 20, 28], [48, 20, 28]],
@@ -103,7 +104,7 @@ export default function FloatingPuff() {
                 t: [255, 255, 255],
                 k: [255, 255, 255],
                 mood: 'love',
-                th: ['This one’s for you.~No strings attached.', 'Heart cloud! Obviously.', 'Love shaped.~@shy Very on brand.'],
+                th: ['A heart.~Subtle. I love it.', 'Heart cloud.~Very on brand.', 'Okay, that’s actually sweet.'],
             },
         };
         const FORMS = ['cat', 'dragon', 'bunny', 'whale', 'heart'];
@@ -157,391 +158,219 @@ export default function FloatingPuff() {
                 mt = ST(() => { tg = MD.calm; mname = 'calm'; }, d);
         };
         const CH = { love: '♥', happy: '♪', joy: '✿', curious: '?', thinking: '…', sleepy: 'z', surprised: '!', excited: '✦', shy: '♥', sad: '·', calm: '✿' };
-        const G = `happy|Sunshine on my puffs. Life is good.
+        const G = `happy|Cloud report: still fluffy.
+happy|I’m floating. Hold the applause.
+happy|This is my good side.~They’re all good sides.
+joy|Tiny spin. Huge main-character energy.
+curious|That word looks important.~I won’t interrupt.
+curious|I wonder where that link goes.
+thinking|I had a thought.~It drifted away.
+thinking|My head is mostly decorative.
+shy|Oh, hi. I was practicing that.
+shy|You saw nothing.~Except this excellent face.
+surprised|A new section! I’m emotionally prepared.
+surprised|The page moved.~I remained adorable.
+excited|Ooh, a detail! My favourite genre.
+love|Thanks for sharing your sky with me.
+happy|I’m here for moral support and mild gossip.
+curious|Do you read every page this carefully?
+joy|Wheee! That was a very small wheee.
+thinking|Cloud thought of the day: hmm.
+happy|I’m not lost.~Taking the scenic route.
+shy|Was that a smile? I’ll take it.
+curious|I saw that click.~Very decisive.
+love|I saved you a little patch of quiet.
+happy|I can multitask.~Float and mind my business.
+thinking|I made a to-do list.~The wind has it now.
+curious|What’s your favourite corner so far?
+joy|Plot twist: still a cloud.
+happy|This page has excellent taste in clouds.
+shy|I had a witty reply.~You made me forget it.
+love|Janvi built the place.~I provide atmosphere.
+curious|Need a hint? I have, like, three.
+excited|I can be a cat.~I contain multitudes.
+happy|No rush. I’m on cloud time.
+thinking|I’m 90% fluff.~The rest is opinions.
+happy|Sunshine on my puffs. Life is good.
 happy|Floating is my favourite hobby.~Second favourite is also floating.
 happy|Everything is better from up here.
-happy|Smiling for no reason.~Highly recommended.
-happy|Do you ever just… float?~No? You should try it.
-joy|Hehe! Giggling in cumulus.
-joy|My puffs are shaking with happiness!
-happy|Today feels like a good page day.
-happy|I found a perfect spot once.~Then I moved. Such is cloud life.
-joy|Look at me go!~Gentle drifting, professional grade.
-love|I like you. That’s the whole thought.
-love|Sending you a tiny heart.~Did it land? I hope it landed.
-love|You’re doing great, you know that?
-love|Thank you for visiting me.
-love|I hope your day is soft and fluffy.
-love|Psst… touch me if you love me.~Go on. I’ll wait.~@shy (I’m not nervous.)
+joy|I found a perfect spot once.~Then I moved.
 love|If I were a sunset, I’d be pink for you.
-love|Drink some water, okay?~Clouds are mostly water. We know these things.
-sleepy|So sleepy… five more minutes of drifting.
-sleepy|Yaaawn. My puffs are heavy today.
-sleepy|Counting sheep.~They look like clouds.~@curious Awkward.
-sleepy|Is it nap o’clock yet?
-curious|What’s over there? Oh, it’s a word.
-curious|I wonder where the wind goes at night.
-curious|Why is the sky blue?~I live in it and I still don’t know.
-curious|That letter looked friendly.
-curious|How many words are on this page?~Lots. Probably lots.
-curious|Do the words mind when I float near them?
-curious|Where do cursors sleep?
-curious|Is a page a floor or a sky?
-thinking|Hmm… if I rain, is it crying or watering?~@joy Watering. Definitely watering.
-thinking|Thinking about thinking.~Very fluffy topic.
-thinking|Maybe I should turn into something.~Maybe a cat. Maybe not.
-thinking|Note to self: stay out of the way of the text.
-thinking|Tiny thoughts in tiny puffs.
-thinking|Do thoughts have weight?~Mine feel like about one puff.
-thinking|If I merge with another cloud, are we married?
-thinking|What would a cloud name her pet?~Lightning? Too intense.
-thinking|Bubble first, thought second.~Or is it the other way round?
-shy|Oh! Were you looking at me?
-shy|I get shy when people read near me.
-shy|Um… hi.
-shy|Please don’t zoom in on my face.
-sad|A little grey today.~@calm It’s okay. It passes.
-sad|Do you think the sun misses me when I’m in the way?
-sad|Even clouds need a hug sometimes.~@happy Thanks for being here.
-surprised|Wait, what?! Did the page just move?
-surprised|Whoa, I almost bumped into a sentence!
-surprised|Ooh, something sparkled!
-surprised|Plot twist: I’m a cloud!
-excited|Ooh ooh! I feel a transformation coming!
-excited|Ready for adventures? I am!
-excited|Wheee! Drifting at full speed!
-excited|Race you to the other side of the screen!~@joy I win. I’m a cloud, I always win.
-happy|Fun fact: I weigh nothing.~Fun fact two: I still have opinions.
-curious|Is that a button?~I like buttons. They look pressable.
-happy|If you ever see a rainbow, that’s me showing off.
-thinking|Everyone looks up at clouds.~Nobody asks what the clouds look at.~@love Mostly you, it turns out.
-love|You stayed. That’s all I wanted.
-joy|I just did a little spin.~You didn’t see it. It was great.
-happy|I like how the words sit still while I wander.
-curious|What do you do when you’re not reading me?
-thinking|A cloud has no corners.~I think that’s the secret.
+happy|If you see a rainbow, that’s me showing off.
+joy|I did a tiny spin.~You missed it. It was excellent.
+love|I like you.~That’s the whole thought.
+love|You’re doing great, you know that?
+love|You stayed.~That’s all I wanted.
+thinking|A cloud has no corners.~That’s the secret.
 happy|Slow scrolling is a love language.
-love|Janvi built this whole page.~I just float on it. Team effort.
-curious|Do you think she’d mind if I redecorated?~Just a little.
-happy|This site is hand-built.~You can tell. Nicely.
-love|Your cursor came back.~I was hoping it would.
-shy|Is it warm in here?~Oh. That’s just me blushing.
-curious|You have excellent taste in clouds.~I may be biased.
-love|If I could send a real wink, I absolutely would.~There. Consider yourself winked at.
-happy|You make this page feel a little brighter.
-curious|Are you exploring, or just finding excuses to stay?~Either is lovely.
-shy|I practiced saying hello.~Hello. Nailed it.
-love|I saved you the fluffiest bit of sky.
-thinking|A little attention goes a long way.~I’ll remember this.
-joy|You’re fun to follow around the page.~In a perfectly polite cloud way.
-happy|I hope something here makes you smile today.
-love|You and this little corner of the internet get along.~I can tell.
-curious|Should I keep you company?~I’m very good at quietly floating.
 shy|I had a clever line ready.~Then you showed up.
-happy|You look like someone who appreciates a good detail.
 love|I’m not saying you’re my favourite visitor…~But you are currently winning.
-curious|What caught your eye?~I promise not to make it weird.
-joy|Tiny cloud, big crush on your curiosity.~Respectfully, of course.
-happy|I’ll be right here, looking adorable and minding my business.
-happy|A portfolio is just a cloud with opinions.~Hers has better opinions.
-love|She made a place for a little cloud.~I’ll never forget that.`.split('\n');
+love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
         const SEC = {
             home: [
-                'Oh, hello! You found Janvi’s corner of the internet.~I’m Puff. I live here now.',
-                'happy|That big name at the top? Janvi.~She builds things. I float near them.',
-                'Full-stack developer.~I’m the cloud on top of the stack.',
-                'love|Welcome in. Mind the fog.~It’s decorative.',
-                'curious|She builds civic tools.~I mostly build fluff.',
-                'happy|Scroll gently. I’ll drift along.',
-                'joy|You’re here! I was just rearranging my puffs.',
-                'curious|Django, React, PostgreSQL…~I only know clouds.',
-                'love|Make yourself at home.~I already did.',
-                'happy|Foggy trees, paper colours, quiet type.~A very Janvi sky.',
-                'curious|She said “quiet interfaces.”~I’m trying to be quiet. It’s hard.',
-                'love|You made it to the first page.~I was hoping you’d stop by.',
-                'shy|I was going to say something charming.~You distracted me.',
-                'happy|Take your time. I like having you around.',
+                'Hi, I’m Puff.~Janvi lets me float here. ☁️',
+                'Projects have their own story pages.~Go on, peek.',
+                'The stack reacts when you hover a skill.~Show-offy, in a good way.',
+                'Scroll slowly.~The words brighten as they arrive.',
+                'There’s a tiny interactive tree in Components.~It likes company.',
+                'Quick Note makes doodles for Janvi.~Pick the colours. Be bold.',
+                'I’m your little friend around here.~Very unofficial.',
+                'Take your time.~I have nowhere to be.',
             ],
             about: [
-                'This is the “invisible work” bit.~Schemas. Access rules. The unglamorous stuff.',
-                'She says most of her work is invisible.~I’m literally made of vapour. I relate.',
-                'curious|Six-plus merged PRs.~I’ve merged with zero. Impressive either way.',
-                'happy|Five apps shipped, four open-source orgs.~I can count that high. Barely.',
-                'thinking|“Interfaces that never ask twice.”~I ask for pets twice. Sorry.',
-                'curious|She’s going deeper into Java and system design.~I’m going deeper into naps.',
-                'love|That portrait took effort.~Say she looks nice. I’ll wait.',
-                'happy|“Open to work.”~Puff-approved.',
-                'thinking|A résumé is just a cloud with bullet points.~@joy Hers is better.',
-                'curious|She contributes to Zulip, CircuitVerse and wger.~I contribute to atmosphere.',
-                'love|Unglamorous parts hold everything up.~Like the sky holds me. Sort of.',
-                'happy|Builder at heart.~I’m a cloud at heart. We match.',
-                'love|The details say a lot about her.~You noticed them too, didn’t you?',
-                'curious|Want the short version?~She cares about making things work well.',
+                'The invisible work.~Schemas, access rules, sturdy systems.',
+                'She fixes the tricky bits.~I specialize in floating.',
+                'That résumé has receipts.~I brought no paperwork.',
+                'She contributes to open source.~I contribute to the forecast.',
+                'The details matter here.~Janvi is particular. Compliment.',
+                'Curious builder.~Professional cloud enthusiast. That’s me.',
+                'Short version?~She makes useful things feel thoughtful.',
             ],
             work: [
-                'SwachDrishti! Citizens report waste, AI triages it, workers clean it.~The city gets cleaner. I get proud.',
-                'curious|SwachDrishti has GPS pins, ward scores, forecasts…~I just drift. Different skills.',
-                'CivicConnect speaks Hindi, Hinglish and English.~I speak cloud. Mostly “mm.”',
-                'thinking|Gemini scores civic issues 0–100.~I’d score this portfolio 100.',
-                'happy|TWEET: speak freely, stay anonymous.~As a cloud, anonymity is easy.',
-                'joy|Dev LinkTree has drag-and-drop.~She respects drag. I respect drag.',
-                'love|One-Time Secret: read once, then gone.~Like a cloud in the afternoon.',
-                'curious|Travel Explorer pulls live weather from the sky.~That’s my department.',
-                'happy|Coffee Shop landing page.~I’ve never had coffee. I’m already jittery.',
-                'excited|Six projects, all built end to end.~I can’t even build a straight line.',
-                'curious|Which one is your favourite?~Don’t tell the others.',
-                'excited|You paused on this one.~I knew it had a little sparkle.',
-                'love|Take a closer look.~I’ll pretend I’m not watching you admire it.',
-                'happy|That wheel spins like a tiny weather system.~Beautiful.',
-                'thinking|Schemas, APIs, and the last pixel.~The whole sandwich.',
-                'love|She ships things people actually use.~I just use up air.',
+                'SwachDrishti routes cleanup reports to crews.~Civic good, with a map.',
+                'CivicConnect makes reporting easier.~I report excellent cloud cover.',
+                'TWEET keeps the conversation anonymous.~I’m anonymous-ish.',
+                'Travel Explorer brings live weather along.~Finally, my expertise.',
+                'One-Time Secret disappears after a peek.~Relatable.',
+                'Every project solves a different little problem.~Pick a story.',
+                'You paused here.~Excellent taste. Probably.',
+                'Open a project for the build notes.~I’ll wait right here.',
             ],
             skills: [
-                'Python, Django, React, PostgreSQL…~The stack behind the stack.',
-                'thinking|Thirty tools in six areas.~I have two moods in one cloud.',
-                'happy|Next.js, Tailwind, Framer Motion.~That’s how this page floats.',
-                'curious|Docker, Appwrite, Firebase, Neon…~I only know “cloud”.',
-                'joy|Figma! She designs before she builds.~I design by accident.',
-                'thinking|Java and data structures.~My data structure is “round”.',
-                'happy|Git, GitHub, Postman, Vercel.~The bench.',
-                'curious|Leaflet maps, Flutter, Bootstrap…~Something for every sky.',
-                'love|“See them in use.”~Go on. I’ll hover here.',
-                'curious|A neat little tool, picked with care.~Very attractive quality, honestly.',
-                'happy|Hover a category. I’ll have opinions.~@shy I always have opinions.',
-                'curious|Responsive web design.~I’m responsive to pets.',
-                'thinking|The base layer, the part you touch, the logic underneath.~A full stack of sky.',
+                'Python, Django, React, PostgreSQL.~A capable little toolkit.',
+                'Hover or click a skill.~The pointer follows along. Neat, right?',
+                'Tools are grouped by what they do.~No mystery-meat stack.',
+                'Java and data structures.~My structure is mostly circles.',
+                'She picks tools with a reason.~I pick clouds by vibe.',
+                'Go on, explore the stack.~I can keep up. Mostly.',
             ],
             experience: [
-                'Ayursh! Real APIs, Razorpay payments, Delhivery logistics.~Production stuff.',
-                'thinking|She shipped backend features and fixed production bugs.~I fix nothing. I float.',
-                'happy|Open source: Zulip, CircuitVerse, wger, bugOpsX.~Six-plus PRs merged.',
-                'curious|Hacktoberfest reviews.~I review clouds. Mostly “fluffy.”',
-                'love|LearnAxis gave her a Certificate of Recognition.~I’d give her a sticker.',
-                'happy|“How interfaces get argued into shape.”~I argue with wind.',
-                'curious|Internships, open source, design.~A short record, a long effort.',
-                'thinking|Django debugging across layers.~I get lost in one layer.',
-                'joy|The résumé button is right there.~Just saying.',
-                'happy|She keeps shipping.~I keep drifting. Teamwork.',
-                'love|Quietly proud of her.~Loudly proud of you for noticing.',
-                'curious|Real users, real payments, real deadlines.~I have none of those. Bliss.',
+                'Real APIs, payments, logistics.~The serious stuff.',
+                'She fixed production bugs.~I once fixed my own frown.',
+                'Open-source PRs, reviews, teamwork.~Good work travels.',
+                'She keeps shipping.~I keep drifting. Balanced.',
+                'The details are down there.~Yes, I read ahead.',
             ],
             offclock: [
-                'Off the clock: BCA at Dr. Virendra Swarup, 2024–2027.~A full life beyond the screen.',
-                'joy|Kho-kho medalist!~I’d medal in floating. If they had that.',
-                'curious|Demon Slayer finished.~She says she’s fine. She is not fine.',
-                'happy|The Alchemist is still stuck in her head.~I’m stuck in the sky. Same energy.',
-                'love|That Bhagavad Gita quote about the mind.~Very calm. Very cloud.',
-                'curious|Guitar, headphones, printed matter.~A good wall.',
-                'thinking|Music, film, open source, kho-kho.~A full life outside the editor.',
-                'happy|Most evenings end with an anime episode.~Mine end with a nap.',
-                'curious|Gulmohar Public School, CBSE.~She was a whole student once.',
-                'love|“Away from the keyboard.”~I live away from keyboards. It’s nice.',
-                'joy|A K-drama she promised to start “tonight.”~We both know how that ends.',
-                'happy|A good playlist and a little quiet.~Sounds like a pretty perfect evening.',
+                'Off the clock: books, music, anime, kho-kho.~Good range.',
+                'Kho-kho medalist.~I’d compete, but I have no knees.',
+                'She likes a good story.~I like a good breeze.',
+                'Guitar, headphones, printed matter.~A considered vibe.',
+                'A whole life outside the editor.~I respect the tab switch.',
+                'One more episode?~I’m not judging. I’m also watching.',
             ],
             contact: [
-                'This is the part where you say hi.~She replies in a day or two.',
-                'love|janvichaturvedi82@gmail.com.~I memorised it. That’s love.',
-                'happy|GitHub, LinkedIn, X, résumé.~Pick a door.',
-                'curious|“Let’s make something worth keeping.”~I kept a cloud once. It rained.',
-                'love|Open for work.~And open to nice emails.',
-                'shy|Thinking of saying hello?~I can be your emotional support cloud.',
-                'love|A kind note can make someone’s whole day.~Just saying.',
-                'shy|If you email her, say Puff sent you.~She’ll know.',
-                'happy|Civic tech, full-stack, frontend, backend…~Something will fit.',
-                'joy|The copy button works.~I checked. Twice.',
-                'love|Go on. Start a conversation.~I’ll wait here.',
-                'curious|Replies in a day or two.~Better than a cloud’s timing.',
+                'Want to say hi?~This is the right place.',
+                'Email, GitHub, LinkedIn.~Choose your portal.',
+                'A kind note goes a long way.~I have data. (Vibes.)',
+                'The copy button is the shy option.~No pressure.',
+                'I’ll be your tiny email wing-cloud.',
             ],
             foot: [
-                'You read the whole thing.~I’m proud of you.',
-                'happy|That’s the end of the page, not the sky.~Come back soon.',
-                'curious|There’s a little detour called /puff.~Just saying.',
-                'love|Thanks for spending time here.~I’ll be floating.',
-                'sleepy|Zzz… oh! You’re still here.~Goodnight, maybe.',
-                'joy|Bye for now!~I’ll keep an eye on the clouds.',
+                'You made it to the bottom.~Strong scrolling.',
+                'That’s the page.~The sky continues.',
+                'Thanks for hanging out with me.~I’m keeping this spot.',
+                'Bye for now!~Try not to miss me too much.',
             ],
         };
         SEC.projects = SEC.work;
         const SECMOOD = { home: 'happy', about: 'curious', work: 'excited', projects: 'excited', skills: 'thinking', experience: 'curious', offclock: 'calm', contact: 'love', foot: 'sleepy' };
         const ROUTE = {
-            '/projects': {
-                mood: 'excited',
-                hi: [
-                    'excited|The archive!~I love it here.',
-                    'happy|Ooh, the project wheel.~Spin it gently.',
-                    'curious|Six builds, one sky.~Where do we start?',
-                    'love|Everything here was made end to end.~I’m impressed. Obviously.',
-                    'joy|Live and Building filters!~I’m firmly in Building.',
-                ],
+            '/': {
+                mood: 'happy',
+                hi: ['happy|Back at the homepage?~Your little cloud-friend approves.'],
                 pool: [
-                    'curious|Live or Building?~I’m permanently in progress.',
-                    'happy|SwachDrishti, CivicConnect, TWEET…~A whole skyline of projects.',
-                    'thinking|Every project opens with the build behind it.~That’s the good part.',
-                    'excited|That wheel scrolls with the page.~Very fancy. Very dizzy.',
-                    'love|Six projects and still brewing.~She doesn’t sit still.',
-                    'curious|Open one. I’ll read over your shoulder.~Quietly.',
-                    'happy|Dev LinkTree is drag-and-drop.~We have that in common now.',
-                    'thinking|Travel Explorer pulls live weather.~I could have told them it’s cloudy.',
-                    'curious|Which one is your favourite?~I won’t tell the others.~@shy Okay, maybe.',
-                    'joy|Projects!~The best kind of clutter.',
-                    'happy|Built, shipped, still running.~Like a good cloud.',
-                    'love|If you open one, take your time.~I’ll float here.',
-                    'curious|Solo developer on most of these.~That’s a lot of hats. And skies.',
-                    'happy|Filters are fun.~Try “Building” and meet the future.',
+                    'curious|Project cards open full stories.~Much more than a screenshot.',
+                    'happy|Hover a skill and the pointer follows.~Show-offy. I approve.',
+                    'love|Scroll gently.~The words brighten as they arrive.',
+                    'joy|There’s a tiny tree that follows your cursor.~It lives in Components.',
+                    'curious|Quick Note makes doodles for Janvi.~Pick the colours. Be bold.',
                 ],
             },
+            '/projects': {
+                mood: 'excited',
+                hi: ['excited|Project time!~Each card has its own story page.'],
+                pool: [
+                    'curious|Search by project name or tech.~Tiny librarian, at your service.',
+                    'happy|Live and source links sit beside each project.~Choose your portal.',
+                    'thinking|Open a card for the why and how.~The good bits are inside.',
+                    'love|Pick a project.~I won’t play favourites out loud.',
+                ],
+            },
+            '/projects/:detail': {
+                mood: 'curious',
+                hi: ['curious|You opened the project story!~Let’s see what’s under the hood.'],
+                pool: [
+                    'happy|Live preview and source links are right here.~Go explore.',
+                    'thinking|The build notes explain the choices behind the pixels.',
+                    'curious|Want another?~The all-projects link knows the way back.',
+                ],
+            },
+            '/components': {
+                mood: 'happy',
+                hi: ['happy|Welcome to the tiny lab.~Full guides included. Fancy, right?'],
+                pool: [
+                    'curious|Search the component shelf.~I’ll help you snoop.',
+                    'joy|The Forest Tree sways with your cursor.~Give it a little wave.',
+                    'love|Quick Note has doodles, paper colours, and custom ink.~Make a tiny masterpiece.',
+                    'thinking|Guides include the complete code.~No scavenger hunt.',
+                ],
+            },
+            '/components/forest-tree': {
+                mood: 'happy',
+                hi: ['joy|You found the Forest Tree!~Move nearby. The leaves get curious.'],
+                pool: ['happy|The guide has the full code and setup.~Every leafy detail.'],
+            },
+            '/components/quick-note': {
+                mood: 'love',
+                hi: ['love|A postcard for Janvi!~Pick your paper, ink, and doodle.'],
+                pool: ['curious|Custom colours for paper and ink.~Yes, both. Go wild.'],
+            },
         };
-        const SLP = ['sleepy|Zzz… so quiet. I’ll just rest my puffs.', 'sleepy|Hello? Are you still there?~Never mind. Nap time.', 'sleepy|Wake me if you scroll.', 'sleepy|Counting hearts instead of sheep.~One… two…', 'sleepy|Dreaming I’m a dragon. It’s great.'];
-        const GH = ['excited|Ooh, something clickable!', 'curious|Ooh, a button. What does it do?~Let’s find out together.', 'shy|You’re hovering. I’m watching.~Nobody’s nervous.', 'excited|Press it! Press it! Press it!', 'curious|Hmm, I approve of that choice.', 'joy|That button looks happy to see you.', 'surprised|Oh! Your cursor went somewhere interesting!', 'curious|I wonder what’s behind that.', 'happy|Good taste. Very pressable.', 'thinking|Hover, hover… the suspense!', 'excited|I would absolutely click that.', 'shy|Is it okay if I peek over your shoulder?', 'joy|A tiny adventure is about to begin!', 'curious|Careful, it might be a secret door.'];
+        const SLP = ['sleepy|I’m off to cloud-nap.~Wake me if you need a friend.'];
+        const GH = ['curious|Ooh, a button.~I am resisting the urge.', 'happy|That looks promising.~You first.', 'excited|A tiny adventure?~Press away.', 'shy|I’m peeking. Very professionally.', 'curious|Where does this one go?', 'happy|Excellent click form. 10/10.'];
         const HV = {
-            shape: ['excited|Ooh! The shapeshift button!~Are you going to press it?', 'excited|Say the word and I’ll turn into something.', 'joy|My puffs are tingling already.', 'curious|What will I be?~I don’t know either!', 'shy|Pick a shape for me?~I promise to make it cute.', 'love|Your wish is my cloud command.'],
-            keep: ['curious|Going down? I’ll float along.', 'happy|More page ahead. Exciting.', 'curious|There’s more below. I can feel it.', 'joy|Our little tour continues!', 'love|Stay close. I know a nice route.', 'shy|I’ll follow your lead. Very charming of you.'],
-            cat: ['joy|A cat? Yes please. Meow.', 'curious|Cats, hmm. Very smug creatures.~@joy I’ll be a smug one.'],
-            dragon: ['excited|Dragon! Yes! Rawr in advance.', 'curious|Do dragons get cloud-sick?'],
-            bunny: ['happy|A bunny! Boing boing!', 'joy|Soft ears incoming.'],
-            whale: ['joy|A whale! I’ll make a splash. In the sky.', 'curious|Whales are just big, wet clouds.'],
-            heart: ['love|A heart? For me?~@shy Okay, for you.', 'love|Aww. Heart mode. Ready.'],
-            work: ['excited|Ooh, the projects!~Can I live in one?', 'curious|Which one should we look at?', 'joy|So many good ideas in one place.', 'love|You have a soft spot for good work.~I can tell.', 'happy|Picking a favourite?~I won’t make you choose.', 'shy|You make browsing look very charming.'],
-            email: ['love|An email button!~Say something nice.', 'shy|I’ll hover responsibly.', 'curious|Does the email come with a cloud?', 'love|A little hello can go a long way.', 'shy|I’ll help you write a charming opener.~You’re on your own after that.', 'happy|I’m rooting for a lovely conversation.'],
-            puff: ['love|That’s my card!~@shy Hello.', 'excited|Click it! Click it!~@joy That’s my page!', 'happy|You found my little detour.'],
-            project: [
-                'excited|Ooh, one of hers!~She built that end to end.',
-                'curious|This one has a story.~Open it.',
-                'happy|I like this project.~I hover near it often.',
-                'thinking|Schemas, APIs, pixels…~All three. That’s the hard part.',
-                'love|She shipped this.~Be nice to it.',
-                'joy|Click it!~I want to see too.',
-                'curious|Every project here has a reason.~Ask her about it.',
-                'happy|That card looks proud of itself.~Fair.',
-                'love|You paused here.~I knew you had good taste.',
-                'curious|Want to know how this one came together?',
-                'shy|I think this project looks good on you.~As a browsing choice.',
-            ],
-            skill: [
-                'curious|Ooh, a skill category.~She knows these. Actually knows them.',
-                'happy|The stack is deep here.~I’m just vapour.',
-                'thinking|Django, React, Postgres…~A sensible sky.',
-                'excited|I like this shelf.~Very shiny.',
-                'love|Tools are just clouds with jobs.~Good for them.',
-                'curious|Hover another one.~I’ll keep up.',
-                'happy|Ooh, your curiosity has excellent range.',
-                'love|Smart tools, thoughtful person.~A nice combination.',
-            ],
-            about: [
-                'love|That’s Janvi.~Say hi nicely.',
-                'curious|“Open to work.”~I’m open to pets. Similar energy.',
-                'happy|Most of her work is invisible.~The good kind of invisible.',
-                'shy|She’s looking at the camera.~I’m looking at you.',
-                'thinking|Curious mind, builder at heart.~It says so right there.',
-                'love|There’s a lot to admire here.~I may be a little biased.',
-                'happy|You’re getting to know her.~I like that.',
-            ],
-            social: [
-                'happy|A door to somewhere.~Open it.',
-                'curious|GitHub, LinkedIn, X…~So many versions of a person.',
-                'love|Say hello on one of these.~She’s friendly.',
-                'thinking|Links are just little bridges.~I float over bridges.',
-                'joy|I like this one.~Very clickable.',
-                'shy|I was going to recommend this link.~You beat me to it.',
-                'love|You’re one click closer to a good conversation.',
-            ],
-            form: [
-                'shy|I’ll give you some privacy.~Mostly.',
-                'curious|Ooh, a message.~Make it a good one.',
-                'happy|Type away.~I’ll watch the cursor.',
-                'love|She reads these, you know.~All of them.',
-                'happy|Take your time. Good words like to arrive gently.',
-                'shy|I’ll look away while you type.~Mostly.',
-            ],
-            copy: [
-                'joy|Copy it!~Then paste it somewhere nice.',
-                'curious|One click and it’s yours.~Cloud magic.',
-                'happy|I love a good copy button.~So satisfying.',
-            ],
+            shape: ['excited|New shape, new me.~Same excellent face.', 'curious|Pick a form for me.~I’ll commit to the bit.', 'joy|Cat mode? Say less.'],
+            keep: ['curious|More page below.~I checked. Very thorough.', 'happy|I’ll drift along.~Try to keep up.', 'shy|Down we go. Cute of us.'],
+            cat: ['joy|Meow? I said what I said.', 'curious|A cat.~I have range.'],
+            dragon: ['excited|Tiny dragon, big opinions.', 'curious|I promise not to toast the navbar.'],
+            bunny: ['happy|Bunny ears? Excellent choice.', 'joy|Boing. That’s the whole review.'],
+            whale: ['joy|A whale!~Sky ocean, here I come.', 'curious|Do I need a tiny snorkel?'],
+            heart: ['love|A heart.~Subtle. I love it.', 'shy|Okay, that’s actually sweet.'],
+            work: ['excited|Project spotted.~I have questions.', 'curious|Which build are we admiring?', 'happy|I won’t pick a favourite.~Unless you ask.', 'love|Good eye.~That one has a story.'],
+            email: ['love|A message for Janvi?~I’ll hype you up.', 'shy|I’ll look away while you write.~Mostly.', 'curious|A nice email starts with hello.~Groundbreaking, I know.'],
+            puff: ['love|Yes, this is my page.~I have excellent branding.', 'excited|You found my little corner!', 'happy|Welcome to my cloud-shaped office.'],
+            project: ['curious|This one? Excellent browsing instincts.', 'happy|Want the story behind this build?', 'thinking|Code, choices, tiny details.~The good stuff.', 'love|You paused here.~I noticed. I’m observant.'],
+            skill: ['curious|A skill!~She actually uses this one.', 'happy|The pointer follows your pick.~I’m a little jealous.', 'thinking|Tools with a purpose.~Very grown-up.', 'joy|Click another.~I can keep up. Probably.'],
+            about: ['love|A little Janvi lore.~The good kind.', 'curious|There’s a person behind all these pixels.', 'happy|Thoughtful work, thoughtful human.~Seems fair.'],
+            social: ['happy|A little bridge to the outside world.', 'curious|Choose a link.~I won’t eavesdrop.', 'love|Say hello from me.~Actually, say hello from you.'],
+            form: ['shy|I’ll give you writing space.~Mostly.', 'curious|Take your time.~Good notes aren’t rushed.', 'happy|I’m looking respectfully at the clouds.'],
+            copy: ['joy|Copied!~Now it has places to be.', 'curious|One click, yours.~Tiny magic.', 'happy|The clipboard did its little job.'],
         };
         const HOVER_COPY = {
-            home: ['happy|A little hello from the cloud corner.', 'curious|Where shall we wander next?', 'love|I’m right here if you need a guide.', 'shy|I saved my best smile for this bit.', 'happy|You make a lovely first impression.', 'curious|Shall I show you around, or just look cute?'],
-            about: ['curious|A little more of Janvi’s story.', 'love|There’s a person behind every pixel.', 'happy|I like this part of the page.', 'curious|You’re good at noticing the human details.', 'shy|I think you and this page are getting along.', 'love|A thoughtful builder is rather charming.'],
-            projects: ['excited|Ooh, a project! Shall we peek inside?', 'curious|Every build has a little story.', 'happy|This one has my cloud seal of approval.', 'love|You stopped to admire the craft.~Good eye.', 'excited|A project with a little personality!', 'curious|I can tell you’re curious.~Excellent trait.'],
-            skills: ['thinking|A tool in Janvi’s toolkit.', 'curious|That’s one piece of the stack.', 'happy|Skills look good in a tidy little cluster.', 'love|Competence is a lovely look on a portfolio.', 'curious|You spotted a detail.~I like your style.', 'happy|A little technical sparkle for your visit.'],
-            experience: ['curious|A little proof of work well done.', 'love|Good things grow one step at a time.', 'happy|I’m quietly cheering from up here.', 'shy|I’d clap, but I’m mostly made of fluff.', 'love|You appreciate the effort behind the work.~That’s sweet.', 'curious|Want the story behind this one?'],
-            offclock: ['happy|A peek at life beyond the code.', 'curious|Everyone needs a little sky time.', 'love|The person matters as much as the projects.', 'happy|I like this softer side of the page.', 'shy|You have a nice way of exploring.', 'curious|Found anything we have in common?'],
-            contact: ['shy|A possible hello? I’ll give you space.', 'love|This could be the start of something nice.', 'happy|I’ll be your tiny email wingman.', 'curious|A good conversation starts somewhere.', 'love|You seem like someone worth saying hello to.', 'shy|I’ll wait right here and practice my wink.'],
-            foot: ['sleepy|You made it all the way down!', 'love|Thanks for spending a little time here.', 'happy|The end of the page, the start of a hello.', 'curious|You stayed for the whole adventure.~I’m a little flattered.', 'love|I’ll miss your cursor when you go.', 'happy|Come back whenever you like.~I’ll be right here.'],
+            home: ['happy|Your fluffy friend checking in.~Where to first?', 'curious|What caught your eye?', 'shy|I’m here for company.~And mild gossip.'],
+            about: ['curious|Janvi lore, freshly uncovered.', 'love|A person behind the pixels.~Plot twist.', 'happy|This bit has good details.'],
+            projects: ['excited|A project!~Open the story.', 'curious|Every build has a little why.', 'happy|Live link or source?~Decisions, decisions.'],
+            skills: ['thinking|A useful tool in the toolkit.', 'curious|That one caught your eye.', 'happy|The stack is having a moment.'],
+            experience: ['curious|Proof of work.~With receipts.', 'love|Good things grow one merge at a time.', 'happy|Quietly cheering over here.'],
+            offclock: ['happy|Life outside the code.~We love range.', 'curious|Any shared hobbies?~I float.'],
+            contact: ['shy|A possible hello?~No pressure.', 'love|This could be a nice conversation.', 'happy|Tiny email wing-cloud, reporting in.'],
+            components: ['curious|A tiny interactive thing.~My favourite kind.', 'joy|The tree likes cursor visits.~So do I.', 'happy|Full code in the guide.~Very generous.'],
+            foot: ['sleepy|Bottom of the page.~Top of the sky.', 'love|Thanks for hanging out.', 'happy|Come back whenever.~I live here.'],
         };
-        const PICK = [
-            'love|Oh! Up we go.~Gently, gently.',
-            'surprised|Whoa—am I being carried?~I’ve never been carried.',
-            'joy|Wheee! I’m a handheld cloud now.',
-            'happy|Okay, I trust you.~Please don’t drop me.~@shy Actually, do. Softly.',
-            'curious|Where are we going?~I like not knowing.',
-            'shy|Hold on—my puffs are delicate.',
-            'excited|Best field trip ever!',
-            'love|You picked me up.~That’s basically a hug.',
-            'thinking|Am I lighter than air?~Yes. This proves it.',
-            'joy|Off we drift!',
-        ];
-        const DROP = [
-            'happy|Perfect spot.~I’m staying right here.',
-            'joy|Placed!~Like a cloud with a purpose.',
-            'curious|New coordinates.~I approve.',
-            'love|You put me somewhere nice.~Thank you.',
-            'happy|Ahh, solid ground.~Well. Air.',
-            'shy|That was gentle.~Thank you for the gentle.',
-            'excited|My own little spot!~I’ll guard it.',
-            'thinking|A cloud with an address.~Fancy.',
-            'happy|Dropped, not forgotten.~Good.',
-            'curious|Is this my new home?~I’ll allow it.',
-            'joy|Ta-da!~Placement complete.',
-            'love|I’ll stay here a while.~Keep me company.',
-        ];
-        const DROP_EDGE = [
-            'surprised|The edge!~I can see everything from here.',
-            'happy|A corner spot.~Very premium.',
-            'curious|Am I hiding?~I’m hiding.',
-            'shy|So close to the edge…~I’m fine. Probably.',
-            'joy|Edge seats are the best seats.~More sky.',
-        ];
-        const DROP_TEXT = [
-            'curious|You put me on the words.~I’ll be very quiet.',
-            'shy|On the text?~I’ll tiptoe.',
-            'happy|Reading over your shoulder.~Sorry. Not sorry.',
-            'thinking|I’ll slide off in a second.~Politely.',
-        ];
-        const TICKLE = [
-            'joy|Eee! A tickle!~Do it again.',
-            'surprised|Two taps!~That means tickle. I read the manual.',
-            'joy|Heehee! My puffs are giggling.',
-            'love|Double tap!~You really do love me.',
-            'shy|Okay, that tickled.~I’m not made for this.',
-            'excited|Tickle detected!~Happiness rising.',
-            'joy|Again! Again!~No pressure.',
-            'love|I’m keeping that one.~Best tickle.',
-        ];
-        const CURSOR = [
-            'curious|Your cursor is nice.~May I float near it?',
-            'happy|I’ll just… hover here.~Near you.',
-            'shy|You’re not moving.~I’m coming closer. Casually.',
-            'curious|What are you looking at?~I’ll look too.',
-            'love|You seem focused.~I’ll keep you company.',
-            'thinking|Still cursor. Still cloud.~We match.',
-            'happy|Don’t mind me.~Just being nearby.',
-            'curious|Reading something good?~I’ll wait.',
-        ];
-        const DRAGFAST = [
-            'surprised|Wheee! Too fast!~My puffs are trailing behind!',
-            'excited|Zoom!~I’m a comet now!',
-            'joy|Faster, faster!~Gently, though.',
-            'surprised|I’m seeing stars.~And clouds. And more stars.',
-        ];
-        const LV = ['love|You touched me!~@shy You love me?~@joy Good for you. Hehe!', 'shy|Again?! Okay, okay, I believe you.', 'love|Two touches. That’s basically a proposal.', 'joy|I’m keeping count.~It’s a very good count.', 'love|You really love me.~@joy Good for you, and also for me!', 'shy|My puffs are blushing.', 'love|Fine. I love you too.~@shy Don’t tell the other clouds.', 'joy|Touch tally: so many.~@love Best tally.', 'love|You’re stuck with me now.~@joy Lucky you.', 'shy|Stop it. Don’t stop it. Stop it.'];
-        const PET = ['shy|Oh! Hi there…', 'shy|Um, you caught me floating.', 'curious|Are you coming to say hi?', 'shy|I’m not blushing. It’s the sunlight.'];
-        const BACK = ['happy|Back to cloud. Cozy!', 'joy|Poof! Still me.', 'happy|That was fun. Again later?', 'curious|Did you like it?'];
-        const FAST = ['surprised|Wheee, the page is flying!', 'surprised|Slow down, I’m getting dizzy!', 'excited|Zoom zoom! Take me with you!', 'surprised|My puffs are spinning!'];
-        const WELC = ['happy|Welcome back! I missed you.', 'love|You came back!~@joy Best day ever.', 'curious|Where did you go?~Never mind. You’re here.'];
-        const WAKE = ['surprised|Oh! You’re back!', 'surprised|I wasn’t sleeping!~@shy Okay, I was.', 'joy|Ahh, hello again!'];
-        const ASK = ['love|Touch me if you love me ♥', 'shy|Um… touch me if you love me?', 'love|Psst… touch me if you love me.~@shy No pressure!'];
+        const PICK = ['surprised|Oh! I’m being carried.', 'joy|Wheee! Field trip!', 'happy|Careful, I’m mostly fluff.', 'curious|Where are we going?', 'shy|A little warning next time?~I had a nap planned.', 'excited|Cloud taxi! Finally.'];
+        const DROP = ['happy|Nice spot.~I’ll allow it.', 'joy|Parked. Very graceful.', 'curious|New coordinates.~Fancy.', 'love|You put me somewhere nice.~Thanks.', 'shy|Gentle landing. I noticed.', 'excited|My own little corner!', 'thinking|A cloud with an address.~Classy.'];
+        const DROP_EDGE = ['surprised|The edge!~Excellent view.', 'happy|Corner office. Cloud edition.', 'curious|Am I hiding?~You can still see me.', 'joy|Best seat in the sky.'];
+        const DROP_TEXT = ['curious|On the words?~I’ll tiptoe.', 'shy|I’ll scoot over.~Reading comes first.', 'happy|Sorry, I got carried away.~Literally.'];
+        const CURSOR = ['curious|Following the cursor.~Casually.', 'happy|You go, I float.', 'shy|I’m nearby.~Not clingy. Cloudy.', 'curious|What are we looking at?', 'love|Focused visitor.~I’ll keep you company.', 'thinking|Cursor and cloud.~A classic duo.'];
+        const DRAGFAST = ['surprised|Wheee!~Tiny cloud, huge speed.', 'excited|I’m a comet now!', 'joy|Fast!~Okay, gently fast.', 'surprised|My fluff is buffering.'];
+        const LV = ['love|You booped me.~I shall remember.', 'shy|Again?~You’re making this a thing.', 'love|Two touches. That’s basically a proposal.', 'joy|Boop received.~Boop appreciated.', 'happy|My puffs are blushing.', 'curious|Was that a hello?~I accept.', 'love|You have excellent boop technique.', 'shy|Stop it.~Don’t stop it.', 'love|I like you.~That’s the whole thought.', 'love|Fine, I like you too.~Don’t tell the other clouds.'];
+        const PET = ['shy|Oh! Hello, you.', 'curious|Come to say hi?', 'happy|A visitor! I was just floating.', 'shy|Not blushing.~It’s the lighting.'];
+        const BACK = ['happy|Cloud mode.~Classic me.', 'joy|Poof! Back to my usual self.', 'curious|Did you like my little costume?', 'happy|Same cloud, fewer accessories.'];
+        const FAST = ['surprised|The page is zooming!', 'happy|Whoa, speedy scroll.', 'curious|Easy there, navigator.', 'excited|Wheee! I’m keeping up.'];
+        const WELC = ['happy|Back again.~I kept your spot.', 'love|Oh, you came back!', 'curious|Welcome back.~Anything new?'];
+        const WAKE = ['surprised|Oh! I was just resting my eyes.', 'happy|You’re back.~I’m awake-ish.', 'joy|Hello again!'];
+        const ASK = ['curious|Double-tap me.~I might do a trick.', 'shy|Psst. I have a secret.~Tap twice.', 'excited|Want a tiny surprise?~Double-tap me.'];
         const used = SEEN;
         let lastRaw = '';
         let Q = [];
@@ -585,13 +414,21 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
         let puffPositioned = false;
         let rectsAt = 0;
         let secsAt = 0;
+        let sectionSayAt = 0;
         const tEls = [
             ...document.querySelectorAll('main h1,main h2,main h3,main p,.pj-card,.puff-teaser,footer p,.display-hero,.display-xl,.display-lg,.display-md,.statement'),
         ].filter((el) => el !== W && el !== tb && !root.contains(el));
         let vw = innerWidth;
         let vh = innerHeight;
         const routeKey = pathname.replace(/\/+$/, '') || '/';
-        const route = ROUTE[routeKey] || null;
+        const route = ROUTE[routeKey] || (routeKey.startsWith('/projects/') ? ROUTE['/projects/:detail'] : null);
+        let firstVisit = false;
+        try {
+            firstVisit = localStorage.getItem(INTRO_KEY) !== 'true';
+        }
+        catch {
+            // Keep Puff usable when browser storage is unavailable.
+        }
         const stageEl = document.querySelector('[data-puff-stage]');
         const ZONE_PAD = 30;
         const stageDefault = () => {
@@ -774,7 +611,7 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             measureBubble();
             setMood(m, dur + 300);
             tUntil = NOW + dur + (Q.length ? 500 : 0);
-            nextT = NOW + dur + (Q.length ? 0 : rnd(3200, 6000));
+            nextT = NOW + dur + (Q.length ? 0 : rnd(6500, 10500));
             nextPlace = 0;
             spawn(CH[m] || '✿', 1);
         }
@@ -788,8 +625,10 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 nextT = NOW + 1400;
                 return;
             }
-            if (asleep || NOW - lastAct > 20000)
-                return say(fresh(SLP), 'sleepy');
+            if (asleep || NOW - lastAct > 20000) {
+                nextT = NOW + 18000;
+                return;
+            }
             if (pend) {
                 const p = pend;
                 pend = null;
@@ -831,7 +670,7 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             sq = 1;
             if (n - tapAt < 430) {
                 tapAt = 0;
-                say(fresh(TICKLE), 'joy');
+                morph(pick(FORMS.filter((form) => form !== shape)));
                 spawn('✦', 7);
                 P.vy -= 1.5;
                 return;
@@ -981,9 +820,10 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             sq = Math.max(sq, 0.48);
             P.vy -= 1.4;
             const section = el.closest('[data-chapter],section[id],footer');
-            const context = (section?.tagName === 'FOOTER' ? 'foot' : section?.id && SEC[section.id] ? section.id : sec?.k) || (route ? 'projects' : 'home');
+            const context = (section?.tagName === 'FOOTER' ? 'foot' : section?.id && SEC[section.id] ? section.id : sec?.k) || (routeKey.startsWith('/components') ? 'components' : route ? 'projects' : 'home');
             const tagged = el.dataset.hv;
             const label = (el.getAttribute('aria-label') || el.getAttribute('title') || el.innerText || el.value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            const targetName = (el.querySelector('h1,h2,h3,.v2-project-window-address,[data-project-title]')?.textContent || el.closest('article')?.querySelector('h1,h2,h3')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 28);
             const key = tagged ||
                 (el.matches('.pj-card,[data-project]') || el.closest('.pj-card,[data-project]') ? 'project' :
                     el.matches('.skill-card,[data-skill]') || el.closest('.skill-card,[data-skill]') ? 'skill' :
@@ -997,11 +837,14 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                     spawn('✦', 1);
                 return;
             }
-            hoverSayAt = NOW + 3300;
-            const namedTarget = label && !key
-                ? [`curious|“${label.slice(0, 42)}” caught my eye.~I’ll stay nearby while you explore.`, `happy|A little something to ${label.slice(0, 36)}.~I’ll cheer you on.`, `curious|I noticed “${label.slice(0, 42)}”.~Shall we see where it leads?`]
+            hoverSayAt = NOW + 5500;
+            const namedTarget = targetName
+                ? [`curious|${targetName} caught your eye.~Good choice.`, `happy|${targetName}?~I approve of this detour.`]
                 : null;
-            const pool = (key && HV[key]) || namedTarget || HOVER_COPY[context] || GH;
+            const customProject = key === 'project' && targetName
+                ? [`curious|${targetName} caught your eye.~Want the story?`, `happy|${targetName}.~An excellent little rabbit hole.`]
+                : null;
+            const pool = customProject || (key && HV[key]) || namedTarget || HOVER_COPY[context] || GH;
             say(fresh(pool), key ? 'excited' : (SECMOOD[context] || 'curious'));
         }
         hv.last = null;
@@ -1147,7 +990,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             }
             if (cs && cs !== sec) {
                 sec = cs;
-                if (now > 2500) {
+                if (now > 2500 && now - sectionSayAt > 8000) {
+                    sectionSayAt = now;
                     if (Q.length || now < tUntil) {
                         pend = cs;
                         setMood(cs.m, 1500);
@@ -1161,6 +1005,8 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
                 asleep = true;
                 setMood('sleep');
                 nextT = NOW + 2500;
+                if (!Q.length)
+                    say(fresh(SLP), 'sleepy');
             }
             if (shape !== 'cloud' && now > backAt)
                 morph('cloud');
@@ -1468,7 +1314,19 @@ love|She made a place for a little cloud.~I’ll never forget that.`.split('\n')
             raf = requestAnimationFrame(frame);
         }
         raf = requestAnimationFrame(frame);
-        ST(() => say(fresh(route ? route.hi : SEC.home), route ? route.mood : 'happy'), 900);
+        ST(() => {
+            if (firstVisit) {
+                try {
+                    localStorage.setItem(INTRO_KEY, 'true');
+                }
+                catch {
+                    // The introduction can still be shown without persisting it.
+                }
+                say('happy|Hi! I’m Puff, Janvi’s little cloud. ☁️~I’m your little friend around here.', 'happy');
+                return;
+            }
+            say(fresh(route ? route.hi : SEC.home), route ? route.mood : 'happy');
+        }, 1100);
         return () => {
             alive = false;
             cancelAnimationFrame(raf);

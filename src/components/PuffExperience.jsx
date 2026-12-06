@@ -16,7 +16,7 @@ const SH = {
         t: [255, 255, 255],
         k: [220, 160, 160],
         mood: 'joy',
-        th: ['Meow! Surprise, I’m a cat!~Do I look smug? I feel smug.', 'Purr purr. Cat mode on.~Please don’t say pspsps.', 'Cat now. Nap later.~Actually, nap now.'],
+        th: ['Meow? I said what I said.', 'A cat.~I have range.', 'Smug? Me?~Obviously.'],
     },
     dragon: {
         c: [[0, 0, 48], [0, 36, 40], [-32, -6, 24], [32, -6, 24], [-70, -14, 26], [-92, -30, 16], [70, -14, 26], [92, -30, 16], [60, 50, 20], [84, 60, 15], [102, 52, 10], [-30, 66, 18], [30, 66, 18], [0, 14, 22], [0, -44, 22], [-48, 30, 24]],
@@ -25,7 +25,7 @@ const SH = {
         t: [255, 255, 255],
         k: [201, 169, 110],
         mood: 'excited',
-        th: ['Rawr! Tiny dragon, enormous heart.', 'I breathe sparkles, not fire.~Mostly sparkles.', 'Fear me.~@shy Or just pet me. Gently.'],
+        th: ['Tiny dragon.~Big opinions.', 'I breathe sparkles.~Fire is so much admin.', 'Fear me.~Or bring snacks.'],
     },
     bunny: {
         c: [[-24, -86, 14], [-26, -64, 16], [-26, -44, 18], [24, -86, 14], [26, -64, 16], [26, -44, 18], [0, -14, 42], [-26, -4, 24], [26, -4, 24], [0, 44, 44], [-32, 52, 28], [32, 52, 28], [-22, 68, 15], [22, 68, 15], [62, 56, 16], [0, 16, 32]],
@@ -34,7 +34,7 @@ const SH = {
         t: [255, 255, 255],
         k: [222, 165, 170],
         mood: 'happy',
-        th: ['Boing! Bunny cloud!', 'Hop hop. Going nowhere, happily.', 'Do bunnies like carrots or clouds?~I’ll take both.'],
+        th: ['Bunny mode.~Ears: immaculate.', 'Boing. That’s the whole review.', 'Carrots?~I was promised clouds.'],
     },
     whale: {
         c: [[-10, 10, 50], [-50, 10, 40], [30, 6, 44], [60, 0, 34], [82, -10, 22], [98, -28, 18], [108, -46, 14], [120, -56, 15], [20, 40, 16], [0, 34, 38], [-30, 34, 34], [-70, 14, 30], [-18, -20, 34], [-52, -12, 26], [40, -20, 30], [-84, 28, 18]],
@@ -43,7 +43,7 @@ const SH = {
         t: [255, 255, 255],
         k: [150, 176, 205],
         mood: 'joy',
-        th: ['Whale hello there!', 'Blub blub. Sky ocean, my favourite.', 'A very small, very floaty whale.~@happy Nobody minds.'],
+        th: ['Whale hello there!', 'Sky ocean.~I called dibs.', 'Tiny whale.~Massive entrance.'],
     },
     heart: {
         c: [[-38, -22, 40], [38, -22, 40], [0, 10, 50], [-34, 10, 40], [34, 10, 40], [-22, 36, 34], [22, 36, 34], [0, 56, 26], [0, -12, 36], [-60, -8, 26], [60, -8, 26], [0, 72, 14], [-48, -42, 22], [48, -42, 22], [-48, 20, 28], [48, 20, 28]],
@@ -52,7 +52,7 @@ const SH = {
         t: [255, 255, 255],
         k: [255, 255, 255],
         mood: 'love',
-        th: ['This one’s for you.~No strings attached.', 'Heart cloud! Obviously.', 'Love shaped.~@shy Very on brand.'],
+        th: ['A heart.~Subtle. I love it.', 'Heart cloud.~Very on brand.', 'Okay, that’s actually sweet.'],
     },
 };
 function PuffShapePreview({ form }) {
@@ -184,98 +184,54 @@ export default function PuffExperience() {
                 mt = ST(() => { tg = MD.calm; mname = 'calm'; }, d);
         };
         const CH = { love: '♥', happy: '♪', joy: '✿', curious: '?', thinking: '…', sleepy: 'z', surprised: '!', excited: '✦', shy: '♥', sad: '·', calm: '✿' };
-        const G = `happy|Sunshine on my puffs. Life is good.
-happy|Floating is my favourite hobby.~Second favourite is also floating.
-happy|Everything is better from up here.
-happy|Smiling for no reason.~Highly recommended.
-happy|Do you ever just… float?~No? You should try it.
-joy|Hehe! Giggling in cumulus.
-joy|My puffs are shaking with happiness!
-happy|Today feels like a good page day.
-happy|I found a perfect spot once.~Then I moved. Such is cloud life.
-joy|Look at me go!~Gentle drifting, professional grade.
-love|I like you. That’s the whole thought.
-love|Sending you a tiny heart.~Did it land? I hope it landed.
-love|You’re doing great, you know that?
-love|Thank you for visiting me.
-love|I hope your day is soft and fluffy.
-love|Psst… touch me if you love me.~Go on. I’ll wait.~@shy (I’m not nervous.)
-love|If I were a sunset, I’d be pink for you.
-love|Drink some water, okay?~Clouds are mostly water. We know these things.
-sleepy|So sleepy… five more minutes of drifting.
-sleepy|Yaaawn. My puffs are heavy today.
-sleepy|Counting sheep.~They look like clouds.~@curious Awkward.
-sleepy|Is it nap o’clock yet?
-curious|What’s over there? Oh, it’s a word.
-curious|I wonder where the wind goes at night.
-curious|Why is the sky blue?~I live in it and I still don’t know.
-curious|That letter looked friendly.
-curious|How many words are on this page?~Lots. Probably lots.
-curious|Do the words mind when I float near them?
-curious|Where do cursors sleep?
-curious|Is a page a floor or a sky?
-thinking|Hmm… if I rain, is it crying or watering?~@joy Watering. Definitely watering.
-thinking|Thinking about thinking.~Very fluffy topic.
-thinking|Maybe I should turn into something.~Maybe a cat. Maybe not.
-thinking|Note to self: stay out of the way of the text.
-thinking|Tiny thoughts in tiny puffs.
-thinking|Do thoughts have weight?~Mine feel like about one puff.
-thinking|If I merge with another cloud, are we married?
-thinking|What would a cloud name her pet?~Lightning? Too intense.
-thinking|Bubble first, thought second.~Or is it the other way round?
-shy|Oh! Were you looking at me?
-shy|I get shy when people read near me.
-shy|Um… hi.
-shy|Please don’t zoom in on my face.
-sad|A little grey today.~@calm It’s okay. It passes.
-sad|Do you think the sun misses me when I’m in the way?
-sad|Even clouds need a hug sometimes.~@happy Thanks for being here.
-surprised|Wait, what?! Did the page just move?
-surprised|Whoa, I almost bumped into a sentence!
-surprised|Ooh, something sparkled!
-surprised|Plot twist: I’m a cloud!
-excited|Ooh ooh! I feel a transformation coming!
-excited|Ready for adventures? I am!
-excited|Wheee! Drifting at full speed!
-excited|Race you to the other side of the screen!~@joy I win. I’m a cloud, I always win.
-happy|Fun fact: I weigh nothing.~Fun fact two: I still have opinions.
-curious|Is that a button?~I like buttons. They look pressable.
-happy|If you ever see a rainbow, that’s me showing off.
-thinking|Everyone looks up at clouds.~Nobody asks what the clouds look at.~@love Mostly you, it turns out.
-love|You stayed. That’s all I wanted.
-joy|I just did a little spin.~You didn’t see it. It was great.
-happy|I like how the words sit still while I wander.
-curious|What do you do when you’re not reading me?
-thinking|A cloud has no corners.~I think that’s the secret.
-happy|Slow scrolling is a love language.`.split('\n');
+        const G = `happy|Cloud report: still fluffy.
+happy|I’m floating. Hold the applause.
+happy|This is my good side.~They’re all good sides.
+joy|Tiny spin. Huge main-character energy.
+curious|That word looks important.~I won’t interrupt.
+thinking|I had a thought.~It drifted away.
+shy|Oh, hi. I was practicing that.
+surprised|The page moved.~I remained adorable.
+excited|Ooh, a detail! My favourite genre.
+love|Thanks for sharing your sky with me.
+happy|I’m here for moral support and mild gossip.
+joy|Wheee! That was a very small wheee.
+thinking|Cloud thought of the day: hmm.
+happy|I’m not lost.~Taking the scenic route.
+curious|Need a hint? I have, like, three.
+excited|I can be a cat.~I contain multitudes.
+happy|No rush. I’m on cloud time.
+love|I like you.~That’s the whole thought.
+love|You stayed.~That’s all I wanted.
+love|If I were a sunset, I’d be pink for you.`.split('\n');
         const SEC = {
-            hero: ['Oh, hello! I live up here.~Make yourself at home.', 'You found my little corner of the page.', 'Welcome! Don’t mind me, I’m just drifting.', 'A new visitor! Let me fluff my puffs.~@joy There. Perfect.', 'This is my page.~It’s also yours now.', 'love|Hi. I’m really glad you’re here.'],
-            how: ['Is this a good spot? I’ll keep looking.', 'I always check for words before I float over.', 'Careful, careful. No stepping on sentences.', 'Ooh, a gap! Perfect for a nap.', 'I wonder how many words fit in a cloud.', 'When words come my way, I step aside.~They’re very polite about it.'],
-            think: ['So many thoughts, so few puffs.~@joy Somehow they all fit.', 'I think in short lines.~Like this.~And this.', 'This section is about me thinking.~How meta.', 'Long thoughts come in a series.~I like finishing what I start.', 'I try never to say the same thing twice.~@shy Until I run out.', 'curious|Do you ever lose a thought halfway?~I keep mine in bubbles.'],
-            shape: ['Ooh, this is the shapeshifting part!', 'I could be a cat. Or a dragon. Or a bunny.~Decisions, decisions.', 'Pick one of the buttons!~I’m ready.', 'Poof is my favourite word.', 'Dragons are just clouds with ambition.'],
-            love: ['This is the sweet part.~I wrote it myself. Sort of.', 'I’m made of sixteen circles and a lot of feelings.', 'No library. No audio. Just me.~@shy And a goo filter.', 'Touch me if you love me.~@shy No pressure!', 'Thank you for scrolling this far.'],
-            foot: ['Zzz… oh! I wasn’t sleeping.', 'You read the whole thing.~I’m proud of you.', 'The end. Time for a nap.~Goodnight, little page.', 'Come back any time.~I’ll be floating.'],
+            hero: ['Hi, I’m Puff.~I’m your little cloud-friend. ☁️', 'Drag me around.~I promise to land softly.', 'Double-tap for a surprise.~I’m very tap-able.', 'Pick a shape for me.~I have range.'],
+            how: ['I check for words before I float over.~Manners.', 'A gap!~My new favourite spot.', 'I dodge the text.~You’re welcome.', 'I follow the cursor, not the rules.'],
+            think: ['I think in short lines.~Obviously.', 'One thought at a time.~They’re very small.', 'What’s a cloud thinking?~Mostly snacks.', 'I tried to focus.~Then I floated.'],
+            shape: ['New shape, new me.~Same excellent face.', 'Cat, dragon, bunny, whale, or heart?~Choose wisely.', 'Pick a shape.~I’ll commit to the bit.', 'Poof is my favourite special effect.'],
+            love: ['I’m made of sixteen circles and confidence.', 'No library. No audio.~Just premium fluff.', 'Double-tap me.~It’s a tiny cloud-boop.', 'I like you.~That’s the whole thought.', 'You stayed.~That’s all I wanted.', 'Thanks for visiting my tiny corner.'],
+            foot: ['You read the whole thing.~Strong focus.', 'The end.~Time for a tiny nap.', 'Come back any time.~I live here now.'],
         };
-        const SLP = ['sleepy|Zzz… so quiet. I’ll just rest my puffs.', 'sleepy|Hello? Are you still there?~Never mind. Nap time.', 'sleepy|Wake me if you scroll.', 'sleepy|Counting hearts instead of sheep.~One… two…', 'sleepy|Dreaming I’m a dragon. It’s great.'];
-        const GH = ['excited|Ooh, something clickable!', 'curious|Ooh, a button. What does it do?~Let’s find out together.', 'shy|You’re hovering. I’m watching.~Nobody’s nervous.', 'excited|Press it! Press it! Press it!', 'curious|Hmm, I approve of that choice.', 'joy|That button looks happy to see you.', 'surprised|Oh! Your cursor went somewhere interesting!', 'curious|I wonder what’s behind that.', 'happy|Good taste. Very pressable.', 'thinking|Hover, hover… the suspense!', 'excited|I would absolutely click that.', 'shy|Is it okay if I peek over your shoulder?', 'joy|A tiny adventure is about to begin!', 'curious|Careful, it might be a secret door.'];
+        const SLP = ['sleepy|Cloud-nap time.~Wake me if you need me.'];
+        const GH = ['curious|Ooh, a button.~I am resisting the urge.', 'happy|That looks promising.~You first.', 'excited|A tiny adventure?~Press away.', 'shy|I’m peeking. Very professionally.', 'curious|Where does this one go?', 'happy|Excellent click form. 10/10.'];
         const HV = {
-            shape: ['excited|Ooh! The shapeshift button!~Are you going to press it?', 'excited|Say the word and I’ll turn into something.', 'joy|My puffs are tingling already.', 'curious|What will I be?~I don’t know either!'],
-            keep: ['curious|Going down? I’ll float along.', 'happy|More page ahead. Exciting.', 'curious|There’s more below. I can feel it.'],
-            cat: ['joy|A cat? Yes please. Meow.', 'curious|Cats, hmm. Very smug creatures.~@joy I’ll be a smug one.'],
-            dragon: ['excited|Dragon! Yes! Rawr in advance.', 'curious|Do dragons get cloud-sick?'],
-            bunny: ['happy|A bunny! Boing boing!', 'joy|Soft ears incoming.'],
-            whale: ['joy|A whale! I’ll make a splash. In the sky.', 'curious|Whales are just big, wet clouds.'],
-            heart: ['love|A heart? For me?~@shy Okay, for you.', 'love|Aww. Heart mode. Ready.'],
+            shape: ['excited|New shape, new me.~Same excellent face.', 'curious|Pick a form for me.~I’ll commit to the bit.', 'joy|Cat mode? Say less.'],
+            keep: ['curious|More page below.~I checked. Very thorough.', 'happy|I’ll drift along.~Try to keep up.'],
+            cat: ['joy|Meow? I said what I said.', 'curious|A cat.~I have range.'],
+            dragon: ['excited|Tiny dragon, big opinions.', 'curious|I won’t toast the navbar.'],
+            bunny: ['happy|Bunny ears? Excellent choice.', 'joy|Boing. That’s the whole review.'],
+            whale: ['joy|Sky ocean, here I come.', 'curious|Do I need a tiny snorkel?'],
+            heart: ['love|A heart.~Subtle. I love it.', 'shy|Okay, that’s actually sweet.'],
         };
-        const LV = ['love|You touched me!~@shy You love me?~@joy Good for you. Hehe!', 'shy|Again?! Okay, okay, I believe you.', 'love|Two touches. That’s basically a proposal.', 'joy|I’m keeping count.~It’s a very good count.', 'love|You really love me.~@joy Good for you, and also for me!', 'shy|My puffs are blushing.', 'love|Fine. I love you too.~@shy Don’t tell the other clouds.', 'joy|Touch tally: so many.~@love Best tally.', 'love|You’re stuck with me now.~@joy Lucky you.', 'shy|Stop it. Don’t stop it. Stop it.'];
-        const PICK = ['love|Oh! Up we go.~Gently, gently.', 'surprised|Whoa—am I being carried?~I’ve never been carried.', 'joy|Wheee! I’m a handheld cloud now.', 'happy|Okay, I trust you.~Please don’t drop me.~@shy Actually, do. Softly.', 'curious|Where are we going?~I like not knowing.', 'shy|Hold on—my puffs are delicate.', 'excited|Best field trip ever!', 'love|You picked me up.~That’s basically a hug.', 'thinking|Am I lighter than air?~Yes. This proves it.', 'joy|Off we drift!'];
-        const DROP = ['happy|Perfect spot.~I’m staying right here.', 'joy|Placed!~Like a cloud with a purpose.', 'curious|New coordinates.~I approve.', 'love|You put me somewhere nice.~Thank you.', 'happy|Ahh, solid ground.~Well. Air.', 'shy|That was gentle.~Thank you for the gentle.', 'excited|My own little spot!~I’ll guard it.', 'thinking|A cloud with an address.~Fancy.', 'happy|Dropped, not forgotten.~Good.', 'curious|Is this my new home?~I’ll allow it.', 'joy|Ta-da!~Placement complete.', 'love|I’ll stay here a while.~Keep me company.'];
-        const PET = ['shy|Oh! Hi there…', 'shy|Um, you caught me floating.', 'curious|Are you coming to say hi?', 'shy|I’m not blushing. It’s the sunlight.'];
-        const BACK = ['happy|Back to cloud. Cozy!', 'joy|Poof! Still me.', 'happy|That was fun. Again later?', 'curious|Did you like it?'];
-        const FAST = ['surprised|Wheee, the page is flying!', 'surprised|Slow down, I’m getting dizzy!', 'excited|Zoom zoom! Take me with you!', 'surprised|My puffs are spinning!'];
-        const WELC = ['happy|Welcome back! I missed you.', 'love|You came back!~@joy Best day ever.', 'curious|Where did you go?~Never mind. You’re here.'];
-        const WAKE = ['surprised|Oh! You’re back!', 'surprised|I wasn’t sleeping!~@shy Okay, I was.', 'joy|Ahh, hello again!'];
-        const ASK = ['love|Touch me if you love me ♥', 'shy|Um… touch me if you love me?', 'love|Psst… touch me if you love me.~@shy No pressure!'];
+        const LV = ['love|You booped me.~I shall remember.', 'shy|Again?~You’re making this a thing.', 'love|Two touches. That’s basically a proposal.', 'joy|Boop received.~Boop appreciated.', 'happy|My puffs are blushing.', 'curious|Was that a hello?~I accept.', 'shy|Stop it.~Don’t stop it.', 'love|I like you.~That’s the whole thought.'];
+        const PICK = ['surprised|Oh! I’m being carried.', 'joy|Wheee! Field trip!', 'happy|Careful, I’m mostly fluff.', 'curious|Where are we going?', 'shy|A little warning?~I had a nap planned.', 'excited|Cloud taxi! Finally.'];
+        const DROP = ['happy|Nice spot.~I’ll allow it.', 'joy|Parked. Very graceful.', 'curious|New coordinates.~Fancy.', 'love|You put me somewhere nice.~Thanks.', 'shy|Gentle landing. I noticed.', 'excited|My own little corner!'];
+        const PET = ['shy|Oh! Hello, you.', 'curious|Come to say hi?', 'happy|A visitor! I was just floating.', 'shy|Not blushing.~It’s the lighting.'];
+        const BACK = ['happy|Cloud mode.~Classic me.', 'joy|Poof! Back to my usual self.', 'curious|Did you like my little costume?'];
+        const FAST = ['surprised|The page is zooming!', 'happy|Whoa, speedy scroll.', 'curious|Easy there, navigator.'];
+        const WELC = ['happy|Back again.~I kept your spot.', 'love|Oh, you came back!', 'curious|Welcome back.~Anything new?'];
+        const WAKE = ['surprised|I was resting my eyes.', 'happy|You’re back.~I’m awake-ish.', 'joy|Hello again!'];
+        const ASK = ['curious|Double-tap me.~I might do a trick.', 'shy|Psst. I have a secret.~Tap twice.', 'excited|Want a tiny surprise?~Double-tap me.'];
         const used = new Set();
         let lastRaw = '';
         let Q = [];
@@ -361,6 +317,7 @@ happy|Slow scrolling is a love language.`.split('\n');
         let tUntil = 0;
         let nextT = NOW + 1500;
         let sec = null;
+        let sectionSayAt = 0;
         let pend = null;
         let lastAct = NOW;
         let asleep = false;
@@ -368,6 +325,7 @@ happy|Slow scrolling is a love language.`.split('\n');
         let cool = 0;
         let off = { x: 0, y: -130 };
         let loves = 0;
+        let tapAt = 0;
         let look = { x: 0, y: 0, u: 0 };
         let drag = null;
         let restUntil = 0;
@@ -399,7 +357,7 @@ happy|Slow scrolling is a love language.`.split('\n');
             dots.forEach((x) => x.classList.add('on'));
             setMood(m, dur + 300);
             tUntil = NOW + dur + (Q.length ? 500 : 0);
-            nextT = NOW + dur + (Q.length ? 0 : rnd(1400, 3000));
+            nextT = NOW + dur + (Q.length ? 0 : rnd(6500, 10500));
             nextPlace = 0;
             spawn(CH[m] || '✿', 1);
         }
@@ -409,8 +367,10 @@ happy|Slow scrolling is a love language.`.split('\n');
             line();
         }
         function start() {
-            if (asleep || NOW - lastAct > 20000)
-                return say(fresh(SLP), 'sleepy');
+            if (asleep || NOW - lastAct > 20000) {
+                nextT = NOW + 18000;
+                return;
+            }
             if (pend) {
                 const p = pend;
                 pend = null;
@@ -454,8 +414,17 @@ happy|Slow scrolling is a love language.`.split('\n');
         });
         const keepBtn = $('[data-hv=keep]');
         if (keepBtn)
-            keepBtn.addEventListener('click', () => say(fresh(['excited|Wheee, off we go!', 'joy|Scrolling together!']), 'excited'));
+            keepBtn.addEventListener('click', () => say(fresh(['excited|Off we go.~I hope you stretched.', 'joy|Scrolling together.~Try to keep up.']), 'excited'));
         function touch() {
+            const now = performance.now();
+            if (now - tapAt < 430) {
+                tapAt = 0;
+                morph(pick(FORMS.filter((form) => form !== shape)));
+                spawn('✦', 7);
+                P.vy -= 1.5;
+                return;
+            }
+            tapAt = now;
             loves++;
             say(fresh(LV), 'love');
             spawn('♥', 8);
@@ -696,7 +665,8 @@ happy|Slow scrolling is a love language.`.split('\n');
             });
             if (cs && cs !== sec) {
                 sec = cs;
-                if (now > 2500) {
+                if (now > 2500 && now - sectionSayAt > 8000) {
+                    sectionSayAt = now;
                     if (Q.length || now < tUntil) {
                         pend = cs;
                         setMood(cs.m, 1500);
@@ -710,6 +680,8 @@ happy|Slow scrolling is a love language.`.split('\n');
                 asleep = true;
                 setMood('sleep');
                 nextT = NOW + 2500;
+                if (!Q.length)
+                    say(fresh(SLP), 'sleepy');
             }
             if (shape !== 'cloud' && now > backAt)
                 morph('cloud');

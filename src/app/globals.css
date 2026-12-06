@@ -139,6 +139,18 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+.scroll-illumination-target {
+  opacity: var(--scroll-illumination, 1);
+  transition: opacity 70ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-illumination-target {
+    opacity: 1 !important;
+    transition: none;
+  }
+}
+
 .text-ink\/30,
 .text-ink\/35,
 .text-ink\/40,
@@ -206,7 +218,7 @@ img {
 }
 
 .font-mono {
-  font-family: var(--font-mono), var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 .handwritten {
@@ -214,7 +226,7 @@ img {
 }
 
 .micro {
-  font-family: var(--font-mono), var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
@@ -223,7 +235,7 @@ img {
 }
 
 .micro-sm {
-  font-family: var(--font-mono), var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
@@ -2943,7 +2955,7 @@ img {
 .projects-archive a{color:inherit}
 .projects-archive button{font:inherit;color:inherit}
 .projects-archive :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:10px}
-.projects-archive .mono{font-family:var(--font-mono),ui-monospace,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.projects-archive .mono{font-family:var(--font-mono),var(--font-sans),system-ui,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 
 .projects-archive .bar{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--ink);z-index:50}
 
