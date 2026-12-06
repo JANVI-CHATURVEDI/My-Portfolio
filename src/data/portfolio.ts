@@ -5,7 +5,9 @@ export interface ProjectCardData {
   title: string;
   tagline: string;
   image: string;
-  href: string;
+  detailHref: string;
+  live?: string;
+  github?: string;
   tech: string[];
 }
 
@@ -15,8 +17,8 @@ export interface PortfolioStatItem {
 }
 
 export const profile = {
-  tagline: 'SOFTWARE ENGINEER · PIPELINES · MOTION',
-  bio: 'From the database to the last pixel, I like things that just work. Currently based in Kanpur, India.',
+  tagline: 'Software Engineer · Developer · Dreamer',
+  bio: 'I turn messy problems into thoughtful software—with sturdy systems underneath and a little personality on the surface.',
   pills: ['GitHub', 'LinkedIn', 'Email']
     .map((label) => socials.find((s) => s.label === label))
     .filter((s): s is NonNullable<typeof s> => Boolean(s))
@@ -44,6 +46,8 @@ export const selectedProjects: ProjectCardData[] = SELECTED_PROJECT_IDS.map((id)
     title: p.name,
     tagline: p.description,
     image: p.image,
-    href: p.link || p.github || '/projects',
+    detailHref: `/projects/${p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}`,
+    live: p.link,
+    github: p.github,
     tech: p.tags,
   }));

@@ -7,6 +7,7 @@ import TechStackIcons from './portfolio/TechStackIcons';
 import { EASE } from '../lib/motion';
 export default function ExperienceList() {
     const [open, setOpen] = useState<number | null>(0);
+    const orderedExperience = [...experience].sort((a, b) => Number(b.title === 'Open Source Contributor') - Number(a.title === 'Open Source Contributor'));
     return (<section id="experience" data-chapter className="relative flex flex-col py-10 sm:py-12">
       <div className="shell">
         <div className="grid gap-7">
@@ -23,18 +24,17 @@ export default function ExperienceList() {
           </div>
 
           <div>
-            <div>
-              {experience.map((item, i) => {
+            <div className="v2-experience-list">
+              <span className="v2-experience-spine" aria-hidden="true" />
+              {orderedExperience.map((item, i) => {
             const isOpen = open === i;
-            return (<div key={item.title} className="border-b border-ink/10">
-                    <button type="button" onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen} aria-controls={`record-${i}`} className="group grid w-full grid-cols-[auto_1fr_auto] items-start gap-4 py-6 text-left sm:gap-6">
-                      <span className="micro-sm pt-1.5 text-ink/35">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
+            return (<div key={item.title} className="v2-experience-item">
+                    <button type="button" onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen} aria-controls={`record-${i}`} className="group grid w-full grid-cols-[16px_1fr_auto] items-start gap-4 py-6 text-left sm:gap-6">
+                      <span className="v2-experience-marker" aria-hidden="true"><i /></span>
 
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                          <span className="text-[clamp(1.2rem,2.2vw,1.7rem)] leading-tight tracking-[-0.025em] transition-transform duration-500 group-hover:translate-x-1">
+                          <span className="v2-record-title text-[clamp(1.2rem,2.2vw,1.7rem)] leading-tight tracking-[-0.025em] transition-transform duration-500 group-hover:translate-x-1">
                             {item.title}
                           </span>
                           {item.current && (<span className="micro-sm flex items-center gap-1.5 text-ink/45">
@@ -80,3 +80,4 @@ export default function ExperienceList() {
       </div>
     </section>);
 }
+

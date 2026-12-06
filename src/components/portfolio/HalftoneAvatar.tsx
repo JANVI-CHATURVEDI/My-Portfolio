@@ -1,92 +1,34 @@
-'use client';
-
-import { useEffect, useRef } from 'react';
-import { AVATAR_B64 } from '../../lib/forest-avatar';
-import { useTheme } from '../ThemeProvider';
-
-const SRC_WIDTH = 72;
 const DISPLAY_SIZE = 220;
-const GRID_DOTS = 34;
-
 const REAL_IMAGE_SRC = '/images/hero-portrait.jpg';
 
 export default function HalftoneAvatar() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { theme, mounted } = useTheme();
-
-  const isDark = !mounted || theme === 'dark';
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const raw = Uint8Array.from(atob(AVATAR_B64), (c) => c.charCodeAt(0));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = DISPLAY_SIZE * dpr;
-    canvas.height = DISPLAY_SIZE * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
-
-    const dark =
-      document.documentElement.dataset.theme === 'dark' || theme === 'dark';
-    ctx.fillStyle = dark ? '#f2f2f2' : '#0a0a0a';
-
-    const cell = DISPLAY_SIZE / GRID_DOTS;
-    for (let y = 0; y < GRID_DOTS; y++) {
-      for (let x = 0; x < GRID_DOTS; x++) {
-        const sx = Math.floor((x + 0.5) * (SRC_WIDTH / GRID_DOTS));
-        const sy = Math.floor((y + 0.5) * (SRC_WIDTH / GRID_DOTS));
-        const v = raw[sy * SRC_WIDTH + sx] / 255;
-        const norm = dark ? v : 1 - v;
-        const a = Math.pow(norm, 1.8);
-        const r = cell * 0.62 * (0.08 + 0.92 * a);
-        if (r < 0.35) continue;
-        ctx.beginPath();
-        ctx.arc((x + 0.5) * cell, (y + 0.5) * cell, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }, [theme, mounted, isDark]);
-
   return (
-    <div
-      className="v2-avatar-frame"
-      role="img"
-      aria-label={isDark ? 'Halftone portrait of Janvi' : 'Portrait of Janvi'}
-    >
-      <div className="v2-avatar-ring" aria-hidden="true">
-        <span className="v2-avatar-dot" />
-      </div>
+    <div className="v2-avatar-frame" role="img" aria-label="Portrait of Janvi">
       <div className="v2-avatar-circle">
-        {isDark ? (
-          <canvas
-            ref={canvasRef}
-            width={DISPLAY_SIZE}
-            height={DISPLAY_SIZE}
-            className="v2-avatar-canvas"
-          />
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={REAL_IMAGE_SRC}
-            alt="Janvi"
-            width={DISPLAY_SIZE}
-            height={DISPLAY_SIZE}
-            className="v2-avatar-img"
-            draggable={false}
-            style={{
-              width: DISPLAY_SIZE,
-              height: DISPLAY_SIZE,
-              objectFit: 'cover',
-              objectPosition: 'center',
-              display: 'block',
-              borderRadius: 'inherit',
-            }}
-          />
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={REAL_IMAGE_SRC}
+          alt=""
+          width={DISPLAY_SIZE}
+          height={DISPLAY_SIZE}
+          className="v2-avatar-img"
+          draggable={false}
+        />
       </div>
+      <svg className="v2-avatar-orbit" viewBox="0 0 300 260" aria-hidden="true">
+        <ellipse
+          className="v2-avatar-orbit-line"
+          cx="150"
+          cy="130"
+          rx="143"
+          ry="58"
+          transform="rotate(-17 150 130)"
+          pathLength={1}
+        />
+      </svg>
+      <svg className="v2-avatar-sparkle" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M6 0.8c.6 3.1 1.5 4 4.8 5.2-3.3.8-4.2 1.9-4.8 5.2C5.4 7.9 4.5 6.8 1.2 6 4.5 4.8 5.4 3.9 6 .8Z" />
+      </svg>
     </div>
   );
 }

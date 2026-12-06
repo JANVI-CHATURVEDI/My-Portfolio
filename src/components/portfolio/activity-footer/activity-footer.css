@@ -7,7 +7,7 @@
   --af-text-primary: var(--v2-text-primary);
   --af-text-secondary: var(--v2-text-secondary);
   --af-text-muted: var(--v2-text-muted);
-  --af-accent: var(--v2-accent);
+  --af-accent: #b77aff;
   --af-shadow: var(--v2-card-shadow);
   --af-l1: color-mix(in srgb, var(--af-accent) 25%, transparent);
   --af-l2: color-mix(in srgb, var(--af-accent) 50%, transparent);
@@ -379,6 +379,9 @@
   line-height: 1.45;
   text-align: left;
   color: currentColor;
+  font-family: var(--font-signature), 'Pinyon Script', cursive;
+  font-style: normal;
+  font-weight: 400;
   clip-path: none;
   animation: none;
 }
@@ -587,11 +590,11 @@
     --af-months-h: 10px;
   }
   .v2-af-weekdays {
-    font-size: 7px;
+    font-size: 12px;
     line-height: var(--af-cell);
   }
   .v2-af-months {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: -0.02em;
   }
   .v2-af-wd {

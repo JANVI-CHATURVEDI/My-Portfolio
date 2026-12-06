@@ -17,7 +17,7 @@ export default function AboutHome() {
     return (<section id="about" data-chapter className="relative flex flex-col overflow-hidden pb-10 pt-14 sm:pb-12 sm:pt-16">
       <div className="shell">
         <div className="v2-rise-in flex items-center justify-between border-b border-ink/10 pb-3">
-          <span className="micro text-ink/50">01 — Profile</span>
+          <span className="micro text-ink/50">Profile</span>
           <span className="micro hidden text-ink/50 sm:block">
             Curious mind, builder at heart
           </span>

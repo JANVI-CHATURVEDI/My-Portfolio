@@ -3,7 +3,7 @@ import './portfolio.css';
 import '../components/portfolio/activity-footer/activity-footer.css';
 import '../components/portfolio/quick-note.css';
 import type { Metadata, Viewport } from 'next';
-import { Pinyon_Script, Space_Grotesk } from 'next/font/google';
+import { Baloo_2, Bricolage_Grotesque, Chewy, IBM_Plex_Mono, Instrument_Serif, Pinyon_Script, Space_Grotesk } from 'next/font/google';
 import PageTransition from '../components/PageTransition';
 import MotionProvider from '../components/MotionProvider';
 import SmoothScroll from '../components/SmoothScroll';
@@ -32,6 +32,42 @@ const pinyonScript = Pinyon_Script({
     subsets: ['latin'],
     weight: '400',
     variable: '--font-signature',
+    display: 'swap',
+});
+
+const instrumentSerif = Instrument_Serif({
+    subsets: ['latin'],
+    weight: '400',
+    style: ['normal', 'italic'],
+    variable: '--font-instrument',
+    display: 'swap',
+});
+
+const bricolage = Bricolage_Grotesque({
+    subsets: ['latin'],
+    weight: 'variable',
+    variable: '--font-bricolage',
+    display: 'swap',
+});
+
+const plexMono = IBM_Plex_Mono({
+    subsets: ['latin'],
+    weight: ['400', '500'],
+    variable: '--font-plex-mono',
+    display: 'swap',
+});
+
+const baloo = Baloo_2({
+    subsets: ['latin'],
+    weight: ['400', '500', '600'],
+    variable: '--font-friendly',
+    display: 'swap',
+});
+
+const playful = Chewy({
+    subsets: ['latin'],
+    weight: '400',
+    variable: '--font-playful',
     display: 'swap',
 });
 
@@ -88,7 +124,7 @@ const themeInitScript = `
     var saved = localStorage.getItem('portfolio:theme');
     var theme = (saved === 'light' || saved === 'dark')
       ? saved
-      : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      : 'light';
     root.dataset.theme = theme;
     if (theme === 'dark') root.classList.add('dark');
     else root.classList.remove('dark');
@@ -102,9 +138,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         return (
           <html
             lang="en"
-            data-theme="dark"
+            data-theme="light"
             data-design="v2"
-            className={`dark ${spaceGrotesk.variable} ${pinyonScript.variable}`}
+            className={`${spaceGrotesk.variable} ${pinyonScript.variable} ${instrumentSerif.variable} ${bricolage.variable} ${plexMono.variable} ${baloo.variable} ${playful.variable}`}
             suppressHydrationWarning
           >
             <head>
@@ -133,7 +169,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     }
 
     return (
-      <html lang="en" data-theme="dark" className="dark" suppressHydrationWarning>
+      <html lang="en" data-theme="light" suppressHydrationWarning>
         <head>
           <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />

@@ -39,7 +39,7 @@ export default function SignatureFade() {
       ref={ref}
       className={`v2-af-signature${visible || reduced ? ' is-visible' : ''}`}
     >
-      <Signature />
+      <Signature variant="footer" />
     </div>
   );
 }

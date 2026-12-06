@@ -1,18 +1,28 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { motion, useScroll } from 'framer-motion';
+import { Layers3, Mail, Sparkles, UserRound } from 'lucide-react';
 import { scrollToId } from '../utils/scroll';
+
+export type ChapterIconName = 'profile' | 'stack' | 'sparkle' | 'mail';
 
 export interface ChapterItem {
   id: string;
   label: string;
-  num: string;
+  icon: ChapterIconName;
 }
 
+const CHAPTER_ICONS = {
+  profile: UserRound,
+  stack: Layers3,
+  sparkle: Sparkles,
+  mail: Mail,
+} as const;
+
 const DEFAULT_CHAPTERS: ChapterItem[] = [
-  { id: 'home', label: 'Index', num: '01' },
-  { id: 'projects', label: 'Work', num: '02' },
-  { id: 'skills', label: 'Stack', num: '03' },
+  { id: 'home', label: 'Index', icon: 'stack' },
+  { id: 'projects', label: 'Work', icon: 'sparkle' },
+  { id: 'skills', label: 'Stack', icon: 'stack' },
 ];
 
 export default function ChapterRail({ items = DEFAULT_CHAPTERS }: { items?: ChapterItem[] }) {
@@ -76,6 +86,7 @@ export default function ChapterRail({ items = DEFAULT_CHAPTERS }: { items?: Chap
 
       {items.map((chapter) => {
         const isActive = active === chapter.id;
+        const Icon = CHAPTER_ICONS[chapter.icon];
         return (
           <button
             key={chapter.id}
@@ -101,11 +112,12 @@ export default function ChapterRail({ items = DEFAULT_CHAPTERS }: { items?: Chap
               }`}
             />
             <span
-              className={`micro-sm w-4 text-right transition-colors duration-500 ${
+              aria-hidden="true"
+              className={`grid h-4 w-4 place-items-center transition-colors duration-500 ${
                 isActive ? 'text-ink' : 'text-ink/35'
               }`}
             >
-              {chapter.num}
+              <Icon size={13} strokeWidth={isActive ? 1.9 : 1.5} />
             </span>
           </button>
         );

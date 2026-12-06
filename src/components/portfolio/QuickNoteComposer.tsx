@@ -7,19 +7,34 @@ const CARD_WIDTH = 900;
 const CARD_HEIGHT = 600;
 const MAX_NOTE_LENGTH = 280;
 const MAX_SENDER_LENGTH = 40;
-const INKS = ['#17141c', '#f7f5f2', '#d84f68', '#6c7587'];
+const INKS = [
+  { name: 'Cloud', color: '#f7f5f2' },
+  { name: 'Charcoal', color: '#17141c' },
+  { name: 'Amethyst', color: '#b77aff' },
+  { name: 'Peony', color: '#f05b91' },
+  { name: 'Lagoon', color: '#43c6ac' },
+  { name: 'Periwinkle', color: '#4c9eff' },
+  { name: 'Marigold', color: '#f3ae4c' },
+];
 const STICKERS = ['♡', '✦', '★', ':)', '{ }', '</>'];
-const PAPER_CHOICES: { id: PaperChoice; label: string }[] = [
-  { id: 'auto', label: 'Match theme' },
+const PAPER_CHOICES: { id: Exclude<PaperChoice, 'auto'>; label: string }[] = [
   { id: 'light', label: 'Ivory paper' },
-  { id: 'dark', label: 'Night paper' },
-  { id: 'rose', label: 'Rose paper' },
+  { id: 'dark', label: 'Midnight paper' },
+  { id: 'lavender', label: 'Lavender paper' },
+  { id: 'rose', label: 'Blush paper' },
+  { id: 'mint', label: 'Mint paper' },
+  { id: 'sky', label: 'Sky paper' },
+  { id: 'butter', label: 'Butter paper' },
 ];
 
 const PAPERS = {
-  light: { color: '#f7f5f2', ink: '#17141c', dots: 'rgba(23,20,28,.12)' },
-  dark: { color: '#17141c', ink: '#f7f5f2', dots: 'rgba(247,245,242,.12)' },
-  rose: { color: '#d84f68', ink: '#ffffff', dots: 'rgba(255,255,255,.2)' },
+  light: { color: '#fbf8f1', ink: '#211d29', dots: 'rgba(33,29,41,.10)' },
+  dark: { color: '#08080b', ink: '#ffffff', dots: 'rgba(255,255,255,.12)' },
+  lavender: { color: '#eee4ff', ink: '#282039', dots: 'rgba(40,32,57,.10)' },
+  rose: { color: '#fce4ec', ink: '#38202b', dots: 'rgba(56,32,43,.10)' },
+  mint: { color: '#ddf5e8', ink: '#183428', dots: 'rgba(24,52,40,.10)' },
+  sky: { color: '#dff1ff', ink: '#192c40', dots: 'rgba(25,44,64,.10)' },
+  butter: { color: '#fff0c2', ink: '#3a2c0e', dots: 'rgba(58,44,14,.10)' },
 } as const;
 
 type PaperChoice = 'auto' | keyof typeof PAPERS;
@@ -61,11 +76,32 @@ function wrapText(context: CanvasRenderingContext2D, value: string, width: numbe
   return lines.slice(0, 6);
 }
 
+function paperForColor(color: string) {
+  const value = Number.parseInt(color.slice(1), 16);
+  const red = (value >> 16) & 255;
+  const green = (value >> 8) & 255;
+  const blue = value & 255;
+  const linearize = (channel: number) => {
+    const normalized = channel / 255;
+    return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = linearize(red) * 0.2126 + linearize(green) * 0.7152 + linearize(blue) * 0.0722;
+  const darkInk = (luminance + 0.05) / 0.05;
+  const lightInk = 1.05 / (luminance + 0.05);
+  const isLight = darkInk >= lightInk;
+  return {
+    color,
+    ink: isLight ? '#17141c' : '#f7f5f2',
+    dots: isLight ? 'rgba(23,20,28,.10)' : 'rgba(247,245,242,.12)',
+  };
+}
+
 export default function QuickNoteComposer() {
   const { theme } = useTheme();
   const [mode, setMode] = useState<'write' | 'doodle'>('doodle');
   const [paperChoice, setPaperChoice] = useState<PaperChoice>('auto');
-  const [ink, setInk] = useState(INKS[0]);
+  const [customPaper, setCustomPaper] = useState<string | null>(null);
+  const [ink, setInk] = useState<string | null>(null);
   const [size, setSize] = useState(7);
   const [tool, setTool] = useState<Tool>('pen');
   const [sticker, setSticker] = useState(STICKERS[0]);
@@ -79,8 +115,15 @@ export default function QuickNoteComposer() {
   const layerRef = useRef<HTMLCanvasElement | null>(null);
   const activeStrokeRef = useRef<Stroke | null>(null);
 
-  const selectedPaper =
-    paperChoice === 'auto' ? (theme === 'dark' ? PAPERS.dark : PAPERS.light) : PAPERS[paperChoice];
+  const selectedPaper = customPaper
+    ? paperForColor(customPaper)
+    : paperChoice === 'auto'
+      ? theme === 'dark'
+        ? PAPERS.dark
+        : PAPERS.light
+      : PAPERS[paperChoice];
+  const activeInk = ink ?? selectedPaper.ink;
+  const activePaperChoice = paperChoice === 'auto' ? (theme === 'dark' ? 'dark' : 'light') : paperChoice;
 
   const paintCard = useCallback(() => {
     const canvas = canvasRef.current;
@@ -174,14 +217,14 @@ export default function QuickNoteComposer() {
     if (mode !== 'doodle' || status === 'sending' || status === 'sent') return;
     const [x, y] = positionFromEvent(event);
     if (tool === 'sticker') {
-      setMarks((current) => [...current, { kind: 'sticker', color: ink, text: sticker, x, y }]);
+      setMarks((current) => [...current, { kind: 'sticker', color: activeInk, text: sticker, x, y }]);
       return;
     }
 
     event.currentTarget.setPointerCapture(event.pointerId);
     const stroke: Stroke = {
       kind: 'stroke',
-      color: ink,
+      color: activeInk,
       size,
       erase: tool === 'eraser',
       points: [[x, y]],
@@ -259,8 +302,8 @@ export default function QuickNoteComposer() {
     <section id="quick-note" data-chapter className="relative border-t border-ink/10 py-10 sm:py-12">
       <div className="shell">
         <div className="flex items-center justify-between border-b border-ink/10 pb-3">
-          <span className="micro text-ink/50">04 — Quick note</span>
-          <span className="micro hidden text-ink/50 sm:block">A small hello, sent your way</span>
+          <span className="micro text-ink/50">Quick note</span>
+          <span className="micro hidden text-ink/50 sm:block">A small hello, sent my way</span>
         </div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
@@ -365,19 +408,30 @@ export default function QuickNoteComposer() {
                     ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-2" role="group" aria-label="Ink color">
-                    {INKS.map((color) => (
+                  <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Pen color">
+                    <span className="micro-sm mr-1 text-ink/50">Ink</span>
+                    {INKS.map(({ name, color }) => (
                       <button
                         key={color}
                         type="button"
-                        aria-label={`Use ${color} ink`}
-                        aria-pressed={ink === color}
+                        aria-label={`Use ${name} ink`}
+                        aria-pressed={activeInk === color}
                         onClick={() => setInk(color)}
                         disabled={status === 'sending' || status === 'sent'}
-                        className={`h-7 w-7 rounded-full border border-ink/20 ${ink === color ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : ''}`}
+                        className={`quick-note-swatch h-7 w-7 rounded-full border border-ink/20 ${activeInk === color ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : ''}`}
                         style={{ backgroundColor: color }}
                       />
                     ))}
+                    <label className="quick-note-color-picker" title="Choose a custom ink color">
+                      <input
+                        type="color"
+                        value={activeInk}
+                        aria-label="Choose a custom ink color"
+                        onChange={(event) => setInk(event.target.value)}
+                        disabled={status === 'sending' || status === 'sent'}
+                      />
+                      <span aria-hidden="true" style={{ backgroundColor: activeInk }}>+</span>
+                    </label>
                   </div>
                   <button
                     type="button"
@@ -398,20 +452,26 @@ export default function QuickNoteComposer() {
                   key={choice.id}
                   type="button"
                   aria-label={choice.label}
-                  aria-pressed={paperChoice === choice.id}
-                  onClick={() => setPaperChoice(choice.id)}
-                  disabled={status === 'sending' || status === 'sent'}
-                  className={`h-7 w-7 rounded-full border border-ink/20 ${paperChoice === choice.id ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : ''}`}
-                  style={{
-                    backgroundColor:
-                      choice.id === 'auto'
-                        ? theme === 'dark'
-                          ? PAPERS.dark.color
-                          : PAPERS.light.color
-                        : PAPERS[choice.id].color,
+                  aria-pressed={!customPaper && activePaperChoice === choice.id}
+                  onClick={() => {
+                    setCustomPaper(null);
+                    setPaperChoice(choice.id);
                   }}
+                  disabled={status === 'sending' || status === 'sent'}
+                  className={`quick-note-swatch h-7 w-7 rounded-full border border-ink/20 ${!customPaper && activePaperChoice === choice.id ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : ''}`}
+                  style={{ backgroundColor: PAPERS[choice.id].color }}
                 />
               ))}
+              <label className="quick-note-color-picker" title="Choose a custom paper color">
+                <input
+                  type="color"
+                  value={customPaper ?? selectedPaper.color}
+                  aria-label="Choose a custom paper color"
+                  onChange={(event) => setCustomPaper(event.target.value)}
+                  disabled={status === 'sending' || status === 'sent'}
+                />
+                <span aria-hidden="true" style={{ backgroundColor: customPaper ?? selectedPaper.color }}>+</span>
+              </label>
             </div>
 
             <div className="mt-4 grid gap-2">

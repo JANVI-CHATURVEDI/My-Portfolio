@@ -7,7 +7,7 @@ import { EASE } from '../lib/motion';
 import { useHydratedReducedMotion } from '../lib/reduced-motion';
 
 const ADVANCE_MS = 2600;
-const LAYER_ACCENTS = ['var(--c1)', 'var(--c2)', 'var(--c1)', 'var(--c2)'];
+const LAYER_ACCENTS = ['#b77aff', '#b77aff', '#b77aff', '#b77aff'];
 
 export default function SkillsBox({ compact = false }: { compact?: boolean }) {
   const [active, setActive] = useState(0);
@@ -112,16 +112,16 @@ export default function SkillsBox({ compact = false }: { compact?: boolean }) {
                     delay: isReduced ? 0 : i * 0.06,
                     ease: EASE,
                   }}
+                  onClick={() => pick(i)}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === 'mouse') pick(i);
+                  }}
                   className={i === active ? 'on' : ''}
                   style={{ '--a': accent } as CSSProperties}
                 >
                   <button
                     type="button"
                     aria-pressed={i === active}
-                    onClick={() => pick(i)}
-                    onPointerEnter={(e) => {
-                      if (e.pointerType === 'mouse') pick(i);
-                    }}
                   >
                     {layer.title}
                     <small>{layer.note}</small>

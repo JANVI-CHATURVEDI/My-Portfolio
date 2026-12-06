@@ -1,16 +1,16 @@
 import Hero from '../components/Hero';
 import ProjectsShowcase from '../components/ProjectsShowcase';
 import SkillsBox from '../components/SkillsBox';
-import ChapterRail from '../components/ChapterRail';
+import ChapterRail, { type ChapterItem } from '../components/ChapterRail';
 import PortfolioHomePage from '../components/portfolio/HomePage';
 import HomeActivitySection from '../components/portfolio/HomeActivitySection';
 
 const isNewDesign = process.env.NEXT_PUBLIC_NEW_DESIGN === 'true';
 
-const HOME_CHAPTERS = [
-  { id: 'home', label: 'Index', num: '01' },
-  { id: 'projects', label: 'Work', num: '02' },
-  { id: 'skills', label: 'Stack', num: '03' },
+const HOME_CHAPTERS: ChapterItem[] = [
+  { id: 'home', label: 'Index', icon: 'stack' },
+  { id: 'projects', label: 'Work', icon: 'sparkle' },
+  { id: 'skills', label: 'Stack', icon: 'stack' },
 ];
 
 export default function HomePage() {
