@@ -1,39 +1,57 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, ChevronRight, Copy, ExternalLink, Heart, PenLine } from 'lucide-react';
+import { Check, ChevronRight, Copy, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
+import QuickNotePreviewStack from './QuickNotePreviewStack';
 
-const USAGE_CODE = `import QuickNoteComposer from '@/components/portfolio/QuickNoteComposer';
+const USAGE_CODE = `import QuickNoteShelf from '@/components/portfolio/QuickNoteShelf';
 
-export default function ContactPage() {
+export default function HomePage() {
   return (
-    <section aria-labelledby="quick-note-title">
-      <h2 id="quick-note-title">Send a note</h2>
-      <QuickNoteComposer />
-    </section>
+    <QuickNoteShelf />
   );
 }`;
 
-type SourceKey = 'composer' | 'styles' | 'api';
+type SourceKey = 'shelf' | 'composer' | 'collection' | 'styles' | 'api' | 'publicApi' | 'database' | 'schema' | 'admin' | 'adminApi' | 'adminSession';
 type Sources = Record<SourceKey, string>;
 const SOURCE_FILES: { key: SourceKey; label: string }[] = [
+  { key: 'shelf', label: 'QuickNoteShelf.tsx' },
   { key: 'composer', label: 'QuickNoteComposer.tsx' },
+  { key: 'collection', label: 'NotesKeptCollection.tsx' },
   { key: 'styles', label: 'quick-note.css' },
-  { key: 'api', label: 'route.ts · API' },
+  { key: 'api', label: 'route.ts · submit' },
+  { key: 'publicApi', label: 'route.ts · public list' },
+  { key: 'database', label: 'notes-database.ts' },
+  { key: 'schema', label: 'notes-schema.sql' },
+  { key: 'admin', label: 'NotesAdmin.tsx' },
+  { key: 'adminApi', label: 'route.ts · admin' },
+  { key: 'adminSession', label: 'route.ts · session' },
 ];
 
-const SETUP_CODE = `src/components/portfolio/QuickNoteComposer.tsx
+const SETUP_CODE = `src/components/portfolio/QuickNoteShelf.tsx
+src/components/portfolio/QuickNoteComposer.tsx
+src/components/portfolio/NotesKeptCollection.tsx
 src/components/portfolio/quick-note.css
-src/app/api/quick-note/route.ts`;
+src/app/api/quick-note/route.ts
+src/app/api/notes/route.ts
+src/lib/notes-database.ts
+supabase/notes-schema.sql
+src/components/portfolio/NotesAdmin.tsx
+src/app/api/admin/notes/route.ts
+src/app/api/admin/notes/session/route.ts`;
 
 const LAYOUT_CODE = `// src/app/layout.tsx
 import '../components/portfolio/quick-note.css';`;
 
-const ENV_CODE = `RESEND_API_KEY=your_resend_api_key
-RESEND_FROM_EMAIL=verified_sender@your-domain.com
-KV_REST_API_URL=your_upstash_or_vercel_kv_url
-KV_REST_API_TOKEN=your_upstash_or_vercel_kv_token`;
+const ENV_CODE = `SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SECRET_KEY=sb_secret_server_only_key
+NOTES_ADMIN_PASSWORD=long_unique_password
+NOTES_ADMIN_SECRET=random_session_signing_secret
+
+# Optional email notification
+RESEND_API_KEY=re_your_api_key
+RESEND_FROM_EMAIL=verified_sender@your-domain.com`;
 
 export default function QuickNoteDocsPage({ sources }: { sources: Sources }) {
   const [tab, setTab] = useState<'preview' | 'code'>('preview');
@@ -59,7 +77,7 @@ export default function QuickNoteDocsPage({ sources }: { sources: Sources }) {
           <span>Quick note</span>
         </div>
         <h1>Quick note</h1>
-        <p>A postcard-style message composer for a personal site. Visitors can write or doodle a note, then send it as an image to your inbox.</p>
+        <p>A paper picker that opens a postcard composer overlay. Notes are stored privately, with optional consent and admin approval before public display.</p>
       </header>
 
       <div className="v2-component-doc-layout">
@@ -70,20 +88,13 @@ export default function QuickNoteDocsPage({ sources }: { sources: Sources }) {
                 <button type="button" role="tab" aria-selected={tab === 'preview'} onClick={() => setTab('preview')}>Preview</button>
                 <button type="button" role="tab" aria-selected={tab === 'code'} onClick={() => setTab('code')}>Full source</button>
               </div>
-              <Link className="v2-component-icon-button" href="/about#quick-note"><ExternalLink size={13} /> Try it live</Link>
+              <Link className="v2-component-icon-button" href="/#quick-note"><ExternalLink size={13} /> Try it live</Link>
             </div>
 
             {tab === 'preview' ? (
               <div className="v2-component-live-preview">
-                <div className="v2-quick-note-doc-stage">
-                  <div className="v2-quick-note-doc-card">
-                    <div className="v2-quick-note-doc-topline"><span>TO: JANVI</span><Heart size={14} /></div>
-                    <p>Just a little hello…</p>
-                    <span className="v2-quick-note-doc-signature">from someone who stopped by</span>
-                    <div className="v2-quick-note-doc-tools"><PenLine size={14} /> Write · doodle · send</div>
-                  </div>
-                </div>
-                <p className="v2-quick-note-doc-caption">A small hello, sent my way. The live composer adapts its paper and ink to the selected colors.</p>
+                <div className="v2-quick-note-doc-stage"><QuickNotePreviewStack /></div>
+                <p className="v2-quick-note-doc-caption">Choose a paper, then write or doodle in the overlay. Notes stay private unless the sender opts in and you approve them.</p>
               </div>
             ) : (
               <div className="v2-component-code-panel">
@@ -103,7 +114,7 @@ export default function QuickNoteDocsPage({ sources }: { sources: Sources }) {
           <section className="v2-component-doc-section" id="installation">
             <p className="v2-component-index">GETTING STARTED</p>
             <h2>What to add</h2>
-            <p className="v2-component-section-copy">This is a small app component rather than a published package. The Full source tab above contains the complete composer, stylesheet, and API route. Add the stylesheet import to your root layout, then place the composer on a page.</p>
+            <p className="v2-component-section-copy">The source tabs include the paper picker, composer, public collection, admin review, API routes, database helper, and schema. Add the stylesheet import to your root layout, then place the picker where it belongs on the home page.</p>
             <div className="v2-component-code-panel v2-component-install-code">
               <div className="v2-component-code-topline"><span>Files</span><button type="button" onClick={() => void copyCode(SETUP_CODE)}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? 'Copied' : 'Copy paths'}</button></div>
               <pre><code>{SETUP_CODE}</code></pre>
@@ -118,22 +129,22 @@ export default function QuickNoteDocsPage({ sources }: { sources: Sources }) {
           <section className="v2-component-doc-section" id="usage">
             <p className="v2-component-index">ADD IT TO A PAGE</p>
             <h2>Usage</h2>
-            <p className="v2-component-section-copy">Import the stylesheet once in your root layout and render the composer wherever you want the postcard form to appear. The component manages drawing, paper and ink colors, validation, and the send state.</p>
+            <p className="v2-component-section-copy">Render the paper picker below your projects. Visitors choose a design, and the writing and doodling tools open in an overlay.</p>
             <div className="v2-component-code-panel">
-              <div className="v2-component-code-topline"><span>ContactPage.tsx · Embed</span><button type="button" onClick={() => void copyCode(USAGE_CODE)}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? 'Copied' : 'Copy'}</button></div>
+              <div className="v2-component-code-topline"><span>HomePage.tsx · Embed</span><button type="button" onClick={() => void copyCode(USAGE_CODE)}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? 'Copied' : 'Copy'}</button></div>
               <pre><code>{USAGE_CODE}</code></pre>
             </div>
           </section>
 
           <section className="v2-component-doc-section" id="delivery">
             <p className="v2-component-index">SERVER &amp; DELIVERY</p>
-            <h2>Configure note delivery</h2>
-            <p className="v2-component-section-copy">The form sends a PNG and message to <code>/api/quick-note</code>. The route validates the image, applies a per-IP rate limit, and emails the postcard through Resend. Add these variables to your local <code>.env.local</code> and deployment settings:</p>
+            <h2>Configure note storage</h2>
+            <p className="v2-component-section-copy">The form stores postcards privately in Supabase. Run <code>supabase/notes-schema.sql</code> in its SQL Editor. Add the Supabase and admin values to your server environment; optional Resend values send an email notification after a note is saved.</p>
             <div className="v2-component-code-panel v2-component-install-code">
               <div className="v2-component-code-topline"><span>.env.local · names only</span><button type="button" onClick={() => void copyCode(ENV_CODE)}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? 'Copied' : 'Copy names'}</button></div>
               <pre><code>{ENV_CODE}</code></pre>
             </div>
-            <p className="v2-component-reduced-motion-note">Use a verified Resend sender and a REST-compatible Upstash or Vercel KV database. Keep the real credentials private; the route also expects a valid client IP header from your host. The route imports <code>CONTACT_EMAIL</code> from this portfolio&apos;s socials config; change that import or set your own recipient when adapting the file.</p>
+            <p className="v2-component-reduced-motion-note">Keep the Supabase secret key server-only. Notes appear in “Notes I&apos;ve Kept” only when the sender opted in, you approved them, and the collection is switched on at <code>/admin/notes</code>. Submissions are limited to four per IP hash per hour.</p>
           </section>
         </div>
 
@@ -143,8 +154,8 @@ export default function QuickNoteDocsPage({ sources }: { sources: Sources }) {
           <a href="#preview-code">Full source</a>
           <a href="#installation">What to add</a>
           <a href="#usage">Usage</a>
-          <a href="#delivery">Delivery setup</a>
-          <div className="v2-component-source-link">Composer · styles · API route</div>
+          <a href="#delivery">Storage &amp; email</a>
+          <div className="v2-component-source-link">Picker · composer · moderation · storage</div>
         </aside>
       </div>
     </main>

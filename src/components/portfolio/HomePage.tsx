@@ -9,6 +9,8 @@ import ProjectCard from './ProjectCard';
 import Signature from './Signature';
 import BlackHoleIntro from './BlackHoleIntro';
 import ExperienceList from '../ExperienceList';
+import QuickNoteShelf from './QuickNoteShelf';
+import NotesKeptCollection from './NotesKeptCollection';
 
 export default function HomePage() {
   return (
@@ -108,6 +110,9 @@ export default function HomePage() {
             ))}
           </div>
         </section>
+
+        <QuickNoteShelf />
+        <NotesKeptCollection />
       </div>
     </main>
   );

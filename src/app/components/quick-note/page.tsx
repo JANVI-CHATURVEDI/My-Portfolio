@@ -4,11 +4,19 @@ import QuickNoteDocsPage from '../../../components/library/QuickNoteDocsPage';
 
 export default async function QuickNoteComponentPage() {
   const root = process.cwd();
-  const [composer, styles, api] = await Promise.all([
+  const [shelf, composer, collection, styles, api, publicApi, database, schema, admin, adminApi, adminSession] = await Promise.all([
+    readFile(path.join(root, 'src/components/portfolio/QuickNoteShelf.tsx'), 'utf8'),
     readFile(path.join(root, 'src/components/portfolio/QuickNoteComposer.tsx'), 'utf8'),
+    readFile(path.join(root, 'src/components/portfolio/NotesKeptCollection.tsx'), 'utf8'),
     readFile(path.join(root, 'src/components/portfolio/quick-note.css'), 'utf8'),
     readFile(path.join(root, 'src/app/api/quick-note/route.ts'), 'utf8'),
+    readFile(path.join(root, 'src/app/api/notes/route.ts'), 'utf8'),
+    readFile(path.join(root, 'src/lib/notes-database.ts'), 'utf8'),
+    readFile(path.join(root, 'supabase/notes-schema.sql'), 'utf8'),
+    readFile(path.join(root, 'src/components/portfolio/NotesAdmin.tsx'), 'utf8'),
+    readFile(path.join(root, 'src/app/api/admin/notes/route.ts'), 'utf8'),
+    readFile(path.join(root, 'src/app/api/admin/notes/session/route.ts'), 'utf8'),
   ]);
 
-  return <QuickNoteDocsPage sources={{ composer, styles, api }} />;
+  return <QuickNoteDocsPage sources={{ shelf, composer, collection, styles, api, publicApi, database, schema, admin, adminApi, adminSession }} />;
 }

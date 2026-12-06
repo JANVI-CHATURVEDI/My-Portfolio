@@ -63,13 +63,32 @@ function wrapText(context: CanvasRenderingContext2D, value: string, width: numbe
   for (const paragraph of value.split(/\r?\n/)) {
     let line = '';
     for (const word of paragraph.split(/\s+/).filter(Boolean)) {
-      const next = line ? `${line} ${word}` : word;
-      if (line && context.measureText(next).width > width) {
-        lines.push(line);
-        line = word;
-      } else {
-        line = next;
+      const pieces: string[] = [];
+      let piece = '';
+      for (const character of Array.from(word)) {
+        const candidate = piece + character;
+        if (piece && context.measureText(candidate).width > width) {
+          pieces.push(piece);
+          piece = character;
+        } else {
+          piece = candidate;
+        }
       }
+      if (piece) pieces.push(piece);
+
+      pieces.forEach((part, index) => {
+        const next = line ? `${line} ${part}` : part;
+        if (line && context.measureText(next).width > width) {
+          lines.push(line);
+          line = part;
+        } else {
+          line = next;
+        }
+        if (index < pieces.length - 1) {
+          lines.push(line);
+          line = '';
+        }
+      });
     }
     if (line) lines.push(line);
   }
@@ -96,10 +115,10 @@ function paperForColor(color: string) {
   };
 }
 
-export default function QuickNoteComposer() {
+export default function QuickNoteComposer({ initialPaper = 'light' }: { initialPaper?: Exclude<PaperChoice, 'auto'> }) {
   const { theme } = useTheme();
   const [mode, setMode] = useState<'write' | 'doodle'>('doodle');
-  const [paperChoice, setPaperChoice] = useState<PaperChoice>('auto');
+  const [paperChoice, setPaperChoice] = useState<PaperChoice>(initialPaper);
   const [customPaper, setCustomPaper] = useState<string | null>(null);
   const [ink, setInk] = useState<string | null>(null);
   const [size, setSize] = useState(7);
@@ -108,6 +127,7 @@ export default function QuickNoteComposer() {
   const [marks, setMarks] = useState<Mark[]>([]);
   const [note, setNote] = useState('');
   const [sender, setSender] = useState('');
+  const [consentPublic, setConsentPublic] = useState(false);
   const [website, setWebsite] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -253,6 +273,7 @@ export default function QuickNoteComposer() {
     setMarks([]);
     setNote('');
     setSender('');
+    setConsentPublic(false);
     setStatus('idle');
     setErrorMessage('');
   };
@@ -274,6 +295,7 @@ export default function QuickNoteComposer() {
       payload.append('card', image, 'quick-note.png');
       payload.append('from', sender.trim());
       payload.append('message', note.trim());
+      payload.append('consentPublic', String(consentPublic));
       payload.append('website', website);
 
       const response = await fetch('/api/quick-note', { method: 'POST', body: payload });
@@ -300,25 +322,19 @@ export default function QuickNoteComposer() {
     }`;
 
   return (
-    <section id="quick-note" data-chapter className="relative border-t border-ink/10 py-10 sm:py-12">
+    <section id="quick-note-composer" className="relative py-1">
       <div className="shell">
-        <div className="flex items-center justify-between border-b border-ink/10 pb-3">
-          <span className="micro text-ink/50">Quick note</span>
-          <span className="micro hidden text-ink/50 sm:block">A small hello, sent my way</span>
-        </div>
-
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
-          <div>
-            <h2 className="display-lg">Send a note.</h2>
-            <p className="mt-4 max-w-[38ch] text-[14px] leading-[1.65] text-ink/60">
-              Write a few words or doodle on a little postcard. It will land in my inbox as an image.
-            </p>
-          </div>
-
-          <form
-            onSubmit={sendNote}
-            className="quick-note-card min-w-0 rounded-xl border border-ink/10 bg-paper-soft p-4 shadow-[var(--shadow-card)] sm:p-5"
-          >
+        <form
+          onSubmit={sendNote}
+          className="quick-note-card quick-note-composer-layout min-w-0 rounded-xl border border-ink/10 bg-paper-soft p-4 shadow-[var(--shadow-card)] sm:p-5"
+        >
+          <div className="quick-note-tools">
+            <div className="quick-note-tools-intro">
+              <h2 className="display-lg">Send a note.</h2>
+              <p className="mt-2 text-[13px] leading-[1.55] text-ink/60">
+                Write a few words or doodle on a little postcard.
+              </p>
+            </div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex gap-2" role="group" aria-label="Note creation mode">
                 <button type="button" className={controlClass(mode === 'write')} aria-pressed={mode === 'write'} onClick={() => setMode('write')}>
@@ -329,24 +345,6 @@ export default function QuickNoteComposer() {
                 </button>
               </div>
             </div>
-
-            <div className="overflow-hidden rounded-lg border border-ink/10 bg-paper">
-              <canvas
-                ref={canvasRef}
-                width={CARD_WIDTH}
-                height={CARD_HEIGHT}
-                aria-label="Preview of your postcard"
-                aria-describedby="quick-note-canvas-help"
-                className={`block aspect-[3/2] w-full ${mode === 'doodle' ? 'touch-none cursor-crosshair' : ''}`}
-                onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerUp={stopDrawing}
-                onPointerCancel={stopDrawing}
-              />
-            </div>
-            <p id="quick-note-canvas-help" className="sr-only">
-              The postcard preview updates as you write or doodle. Use Write for keyboard input.
-            </p>
 
             {mode === 'write' ? (
               <label className="mt-4 block">
@@ -488,6 +486,17 @@ export default function QuickNoteComposer() {
               />
             </div>
 
+            <label className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-ink/60">
+              <input
+                type="checkbox"
+                checked={consentPublic}
+                onChange={(event) => setConsentPublic(event.target.checked)}
+                disabled={status === 'sending' || status === 'sent'}
+                className="mt-0.5 accent-[var(--c1)]"
+              />
+              <span>May I share this note in the public collection?</span>
+            </label>
+
             <label aria-hidden="true" className="quick-note-honeypot">
               Leave this field empty
               <input
@@ -526,8 +535,25 @@ export default function QuickNoteComposer() {
                 </button>
               </div>
             </div>
-          </form>
-        </div>
+          </div>
+          <div className="quick-note-preview overflow-hidden rounded-lg border border-ink/10 bg-paper">
+            <canvas
+              ref={canvasRef}
+              width={CARD_WIDTH}
+              height={CARD_HEIGHT}
+              aria-label="Preview of your postcard"
+              aria-describedby="quick-note-canvas-help"
+              className={`block aspect-[3/2] w-full ${mode === 'doodle' ? 'touch-none cursor-crosshair' : ''}`}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={stopDrawing}
+              onPointerCancel={stopDrawing}
+            />
+            <p id="quick-note-canvas-help" className="sr-only">
+              The postcard preview updates as you write or doodle. Use Write for keyboard input.
+            </p>
+          </div>
+        </form>
       </div>
     </section>
   );

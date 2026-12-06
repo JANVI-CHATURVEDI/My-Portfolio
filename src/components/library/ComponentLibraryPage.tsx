@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { ArrowUpRight, BookOpen, Heart, Leaf, PenLine, Search, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Leaf, Search, X } from 'lucide-react';
 import { ForestTree } from './index';
+import QuickNotePreviewStack from './QuickNotePreviewStack';
 
 export default function ComponentLibraryPage() {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -72,13 +73,8 @@ export default function ComponentLibraryPage() {
         className="v2-component-library-card v2-rise-in"
         style={{ '--rise-delay': '220ms' } as CSSProperties}
       >
-        <div className="v2-component-library-preview v2-quick-note-library-preview" aria-hidden="true">
-          <div className="v2-quick-note-preview-paper">
-            <span>TO: JANVI <Heart size={14} /></span>
-            <p>Just a little hello…</p>
-            <i />
-          </div>
-          <span><PenLine size={13} /> Postcard composer</span>
+        <div className="v2-component-library-preview v2-quick-note-library-preview">
+          <QuickNotePreviewStack />
         </div>
         <div className="v2-component-library-card-info">
           <p className="v2-component-index">QUICK NOTE</p>
@@ -86,7 +82,7 @@ export default function ComponentLibraryPage() {
             <h2>Send a note</h2>
             <ArrowUpRight size={18} aria-hidden="true" />
           </div>
-          <p className="v2-component-library-description">A small hello, sent my way.</p>
+          <p className="v2-component-library-description">Choose a paper, then write or doodle in the overlay.</p>
           <span className="v2-component-library-card-cta"><BookOpen size={14} /> View component guide</span>
         </div>
       </Link>}

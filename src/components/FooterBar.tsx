@@ -155,7 +155,7 @@ export default function FooterBar() {
               <p className="ft-thanks">thanks for stopping by.</p>
               <p className="ft-signature">Janvi</p>
               <Link
-                href="/about#quick-note"
+                href="/#quick-note"
                 className="mt-1 inline-block text-xs text-ink/60 underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c1)] motion-reduce:transition-none"
               >
                 send her a quick msg in seconds

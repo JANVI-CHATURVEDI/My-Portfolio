@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { useTheme } from './ThemeProvider';
 
@@ -18,9 +19,25 @@ export default function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const [mode, setMode] = useState<Mode>('default');
   const [localDark, setLocalDark] = useState(false);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
 
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
+
+  useEffect(() => {
+    const returnToPage = () => setPortalTarget(document.body);
+    const moveIntoDialog = (event: Event) => {
+      const dialog = (event as CustomEvent<HTMLElement>).detail;
+      setPortalTarget(dialog ?? document.body);
+    };
+    setPortalTarget(document.body);
+    window.addEventListener('quick-note-dialog-open', moveIntoDialog);
+    window.addEventListener('quick-note-dialog-close', returnToPage);
+    return () => {
+      window.removeEventListener('quick-note-dialog-open', moveIntoDialog);
+      window.removeEventListener('quick-note-dialog-close', returnToPage);
+    };
+  }, []);
 
   useEffect(() => {
     if (reduced) return;
@@ -65,7 +82,7 @@ export default function CustomCursor() {
   const onDark = theme === 'dark' || localDark;
   const big = mode === 'view' || mode === 'drag';
 
-  return (
+  const cursor = (
     <div aria-hidden className="custom-cursor-root pointer-events-none fixed inset-0 z-[190]">
       <motion.span
         style={{ x, y, translateX: '-50%', translateY: '-50%', willChange: 'transform' }}
@@ -107,4 +124,6 @@ export default function CustomCursor() {
       </motion.span>
     </div>
   );
+
+  return portalTarget ? createPortal(cursor, portalTarget) : null;
 }

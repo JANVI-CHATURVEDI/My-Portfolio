@@ -79,6 +79,13 @@ export default function ScrollReveal() {
 
           if (entry.isIntersecting) {
             state.intersecting.add(element);
+            const earlierRowActive = state.rows
+              .slice(0, position.row)
+              .some((row, rowIndex) =>
+                state.startedRows.has(rowIndex) || row.some((card) => state.intersecting.has(card)),
+              );
+            if (!earlierRowActive) state.allowedRows.add(position.row);
+
             if (state.allowedRows.has(position.row)) {
               state.pending.delete(element);
               element.dataset.scrollRevealDone = 'false';

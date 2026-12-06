@@ -4,6 +4,8 @@ import SkillsBox from '../components/SkillsBox';
 import ChapterRail, { type ChapterItem } from '../components/ChapterRail';
 import PortfolioHomePage from '../components/portfolio/HomePage';
 import HomeActivitySection from '../components/portfolio/HomeActivitySection';
+import QuickNoteShelf from '../components/portfolio/QuickNoteShelf';
+import NotesKeptCollection from '../components/portfolio/NotesKeptCollection';
 
 const isNewDesign = process.env.NEXT_PUBLIC_NEW_DESIGN === 'true';
 
@@ -29,6 +31,8 @@ export default function HomePage() {
       <main className="relative overflow-x-clip">
         <Hero />
         <ProjectsShowcase />
+        <QuickNoteShelf />
+        <NotesKeptCollection />
         <SkillsBox />
       </main>
     </>

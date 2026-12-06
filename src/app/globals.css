@@ -3068,3 +3068,5 @@ img {
 .projects-archive .ttl h3{font-size:clamp(1.35rem,2.6vw,1.95rem)}
 
 @media(prefers-reduced-motion:reduce){.projects-archive *{animation:none!important;transition:none!important}.projects-archive .card{opacity:1;transform:none;filter:none}.projects-archive .intro h1 .ln span{transform:none}}
+
+

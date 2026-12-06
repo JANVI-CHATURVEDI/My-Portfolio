@@ -485,7 +485,7 @@ html[data-design='v2'][data-blackhole-intro='seen'] .blackhole-mosaic {
 .v2-hero-inner > .v2-signature-wrap .v2-signature-text {
   padding: 2px 3px 5px;
   color: color-mix(in srgb, var(--v2-text-primary), var(--v2-hero-blush) 13%);
-  font-size: 23px;
+  font-size: clamp(34px, 4.4vw, 48px);
   font-weight: 500;
   letter-spacing: -.035em;
   transform: none;
@@ -496,7 +496,7 @@ html[data-design='v2']:not([data-theme='dark']) .v2-hero-inner > .v2-signature-w
   --v2-hero-blush: #8552bb;
 }
 @media (max-width: 520px) {
-  .v2-hero-inner > .v2-signature-wrap .v2-signature-text { font-size: 21px; }
+  .v2-hero-inner > .v2-signature-wrap .v2-signature-text { font-size: clamp(30px, 8vw, 34px); }
 }
 
 .v2-signature-text {
@@ -504,7 +504,7 @@ html[data-design='v2']:not([data-theme='dark']) .v2-hero-inner > .v2-signature-w
   font-family: var(--font-cute), sans-serif;
   font-weight: 500;
   font-style: normal;
-  font-size: clamp(26px, 3.8vw, 38px);
+  font-size: clamp(29px, 3.8vw, 41px);
   line-height: 1.12;
   min-width: 0;
   padding: 4px 12px 10px;
@@ -519,7 +519,7 @@ html[data-design='v2']:not([data-theme='dark']) .v2-hero-inner > .v2-signature-w
 
 @media (min-width: 640px) {
   .v2-signature-text {
-    font-size: clamp(30px, 3.2vw, 40px);
+    font-size: clamp(33px, 3.2vw, 43px);
     min-width: 0;
     padding: 4px 12px 10px;
   }
@@ -2531,6 +2531,15 @@ html[data-design='v2'][data-theme='dark'] .v2-quick-note-library-preview {
     var(--v2-bg, var(--paper));
 }
 
+.v2-quick-note-preview-stack { position: relative; display: grid; width: 100%; min-height: 250px; place-items: center; }
+.v2-quick-note-preview-sheet { position: absolute; display: flex; width: min(62%, 330px); min-height: 142px; flex-direction: column; justify-content: space-between; padding: 15px 17px; border: 1px solid color-mix(in srgb, var(--preview-ink) 18%, transparent); border-radius: 6px 13px 7px 11px; background-color: var(--preview-paper); background-image: radial-gradient(color-mix(in srgb, var(--preview-ink) 13%, transparent) .65px, transparent .65px); background-position: 7px 7px; background-size: 15px 15px; box-shadow: 0 14px 32px rgba(20, 15, 30, .16); color: var(--preview-ink); }
+.v2-quick-note-preview-sheet.is-sheet-1 { transform: translate(-18%, 1%) rotate(-12deg); }
+.v2-quick-note-preview-sheet.is-sheet-2 { z-index: 1; transform: translate(0, -3%) rotate(-2deg); }
+.v2-quick-note-preview-sheet.is-sheet-3 { transform: translate(18%, 1%) rotate(10deg); }
+.v2-quick-note-preview-sheet > span { display: flex; align-items: center; justify-content: space-between; font-size: 9px; letter-spacing: .1em; }
+.v2-quick-note-preview-sheet > p { max-width: 18ch; margin: auto 0 0; font: 20px/1.2 var(--font-display), Georgia, serif; }
+.v2-quick-note-preview-cue { position: absolute; right: 12px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid var(--v2-border, var(--line)); border-radius: 999px; background: var(--v2-surface, var(--paper-soft)); color: var(--v2-text-secondary, var(--ink-70)); font-size: 10px; }
+
 .v2-quick-note-doc-card {
   display: flex;
   width: min(100%, 390px);
@@ -3161,3 +3170,5 @@ html[data-design='v2'] .serif-italic {
 .v2-experience-marker { display: grid; width: 16px; height: 16px; margin-top: 6px; place-items: center; border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 50%; background: var(--paper); }
 .v2-experience-marker i { width: 4px; height: 4px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 55%, transparent); }
 .v2-experience-item:hover .v2-experience-marker { border-color: var(--ink); }
+
+

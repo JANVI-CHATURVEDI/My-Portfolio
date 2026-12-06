@@ -27,7 +27,7 @@ export default function FooterSection({ githubUrl, leetcodeUrl, linkedinUrl, xUr
       <div className="v2-af-sig-row">
         <div className="v2-af-signature-block">
           <SignatureFade />
-          <Link className="v2-af-quick-note-link" href="/about#quick-note">
+          <Link className="v2-af-quick-note-link" href="/#quick-note">
             send her a quick msg in seconds
           </Link>
         </div>
