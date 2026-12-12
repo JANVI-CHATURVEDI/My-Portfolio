@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { lockScroll, scrollToId } from '../../utils/scroll';
-import { CONTACT_EMAIL } from '../../lib/socials';
+import { CONTACT_EMAIL, EMAIL_URL } from '../../lib/socials';
 import { useTheme } from '../ThemeProvider';
 import { COMMAND_PALETTE_OPEN_EVENT } from './events';
 import {
@@ -70,7 +70,7 @@ export function useCommandPalette(buildItems: CommandItemsBuilder) {
         setOpen(false);
       }, 900);
     } catch {
-      window.location.href = `mailto:${CONTACT_EMAIL}`;
+      window.open(EMAIL_URL, '_blank', 'noopener,noreferrer');
       setOpen(false);
     }
   }, []);

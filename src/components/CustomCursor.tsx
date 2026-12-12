@@ -1,43 +1,26 @@
 'use client';
+
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, useMotionValue, useReducedMotion } from 'framer-motion';
-import { useTheme } from './ThemeProvider';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { Flower } from './cute/Flower';
 
-type Mode = 'default' | 'link' | 'view' | 'drag';
+type Mode = 'default' | 'link' | 'view';
 
-const LABELS: Record<Mode, string> = {
-  default: '',
-  link: '',
-  view: 'View',
-  drag: 'Drag',
-};
-
+/** A soft dot + flower ring. Desktop only, and skipped for reduced motion. */
 export default function CustomCursor() {
   const reduced = useReducedMotion();
-  const { theme } = useTheme();
   const [enabled, setEnabled] = useState(false);
   const [mode, setMode] = useState<Mode>('default');
-  const [localDark, setLocalDark] = useState(false);
+  const [pressed, setPressed] = useState(false);
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
 
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
+  const ringX = useSpring(x, { stiffness: 380, damping: 30, mass: 0.4 });
+  const ringY = useSpring(y, { stiffness: 380, damping: 30, mass: 0.4 });
 
-  useEffect(() => {
-    const returnToPage = () => setPortalTarget(document.body);
-    const moveIntoDialog = (event: Event) => {
-      const dialog = (event as CustomEvent<HTMLElement>).detail;
-      setPortalTarget(dialog ?? document.body);
-    };
-    setPortalTarget(document.body);
-    window.addEventListener('quick-note-dialog-open', moveIntoDialog);
-    window.addEventListener('quick-note-dialog-close', returnToPage);
-    return () => {
-      window.removeEventListener('quick-note-dialog-open', moveIntoDialog);
-      window.removeEventListener('quick-note-dialog-close', returnToPage);
-    };
-  }, []);
+  useEffect(() => setPortalTarget(document.body), []);
 
   useEffect(() => {
     if (reduced) return;
@@ -46,84 +29,73 @@ export default function CustomCursor() {
 
     setEnabled(true);
     document.documentElement.classList.add('custom-cursor');
-    let current: Mode = 'default';
-    let currentDark = false;
 
-    const move = (e: PointerEvent) => {
-      x.set(e.clientX);
-      y.set(e.clientY);
-      const target = e.target as HTMLElement | null;
+    const move = (event: PointerEvent) => {
+      if (Number.isFinite(event.clientX)) x.set(event.clientX);
+      if (Number.isFinite(event.clientY)) y.set(event.clientY);
+      const target = event.target as HTMLElement | null;
       const marker = target?.closest?.('[data-cursor]') as HTMLElement | null;
       const next: Mode = marker
-        ? (marker.dataset.cursor as Mode) || 'link'
-        : target?.closest?.('a, button, [role="button"], input, textarea, select')
+        ? marker.dataset.cursor === 'view'
+          ? 'view'
+          : 'link'
+        : target?.closest?.('a, button, [role="button"], input, textarea, select, label')
           ? 'link'
           : 'default';
-      if (next !== current) {
-        current = next;
-        setMode(next);
-      }
-      const dark = Boolean(target?.closest?.('[data-dark]'));
-      if (dark !== currentDark) {
-        currentDark = dark;
-        setLocalDark(dark);
-      }
+      setMode((current) => (current === next ? current : next));
     };
 
+    const down = () => setPressed(true);
+    const up = () => setPressed(false);
+
     window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', down, { passive: true });
+    window.addEventListener('pointerup', up, { passive: true });
     return () => {
       window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointerup', up);
       document.documentElement.classList.remove('custom-cursor');
     };
   }, [reduced, x, y]);
 
-  if (!enabled) return null;
+  if (!enabled || !portalTarget) return null;
 
-  const onDark = theme === 'dark' || localDark;
-  const big = mode === 'view' || mode === 'drag';
+  const big = mode === 'view';
 
-  const cursor = (
-    <div aria-hidden className="custom-cursor-root pointer-events-none fixed inset-0 z-[190]">
+  return createPortal(
+    <div className="ct-cursor-root" aria-hidden="true">
       <motion.span
-        style={{ x, y, translateX: '-50%', translateY: '-50%', willChange: 'transform' }}
-        animate={{ opacity: big ? 0 : 1, scale: big ? 0 : 1 }}
-        transition={{ duration: 0.2 }}
-        className={`absolute left-0 top-0 block h-[5px] w-[5px] rounded-full ${
-          onDark ? 'bg-[#ece6da]' : 'bg-[#17141c]'
-        }`}
+        className="ct-cursor-dot"
+        style={{ x, y, translateX: '-50%', translateY: '-50%' }}
+        animate={{ scale: pressed ? 0.6 : 1, opacity: big ? 0 : 1 }}
+        transition={{ duration: 0.18 }}
       />
       <motion.span
-        style={{ x, y, translateX: '-50%', translateY: '-50%', willChange: 'transform' }}
+        className="ct-cursor-ring"
+        style={{ x: ringX, y: ringY, translateX: '-50%', translateY: '-50%' }}
         animate={{
-          width: big ? 84 : mode === 'link' ? 46 : 32,
-          height: big ? 84 : mode === 'link' ? 46 : 32,
-          backgroundColor:
-            mode === 'link' && !big
-              ? onDark
-                ? 'rgba(236, 230, 218, 0.09)'
-                : 'rgba(23, 20, 28, 0.06)'
-              : 'rgba(255, 255, 255, 0)',
-          borderColor: big
-            ? onDark
-              ? 'rgba(236, 230, 218, 0.9)'
-              : 'rgba(23, 20, 28, 0.9)'
-            : onDark
-              ? 'rgba(236, 230, 218, 0.42)'
-              : 'rgba(23, 20, 28, 0.35)',
+          width: big ? 58 : mode === 'link' ? 42 : 28,
+          height: big ? 58 : mode === 'link' ? 42 : 28,
+          scale: pressed ? 0.88 : 1,
+          rotate: mode === 'link' ? -4 : 0,
         }}
-        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute left-0 top-0 flex items-center justify-center rounded-full border"
+        transition={{ type: 'spring', stiffness: 380, damping: 26, mass: 0.5 }}
       >
         <motion.span
-          animate={{ opacity: big ? 1 : 0 }}
+          className="ct-cursor-flower"
+          animate={{ opacity: mode === 'default' ? 0 : 1, scale: mode === 'default' ? 0.5 : 1 }}
           transition={{ duration: 0.18 }}
-          className={`micro-sm whitespace-nowrap ${onDark ? 'text-[#ece6da]' : 'text-[#17141c]'}`}
         >
-          {LABELS[mode]}
+          <Flower
+            variant="sakura"
+            size={big ? 19 : 15}
+            rotate={-8}
+          />
         </motion.span>
+        {big ? <span className="ct-cursor-label">peek</span> : null}
       </motion.span>
-    </div>
+    </div>,
+    portalTarget
   );
-
-  return portalTarget ? createPortal(cursor, portalTarget) : null;
 }

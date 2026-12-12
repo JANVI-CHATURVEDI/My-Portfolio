@@ -1,4 +1,4 @@
-import { projects, skillMeta, socials } from './content';
+import { projects, skillMeta, socials, type Project } from './content';
 
 export interface ProjectCardData {
   id: number;
@@ -9,11 +9,34 @@ export interface ProjectCardData {
   live?: string;
   github?: string;
   tech: string[];
+  year?: string;
+  status?: Project['status'];
 }
 
 export interface PortfolioStatItem {
   value: string;
   label: string;
+}
+
+export const loginSlug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
+export function toProjectCard(project: Project): ProjectCardData {
+  return {
+    id: project.id,
+    title: project.name,
+    tagline: project.description,
+    image: project.image,
+    detailHref: `/projects/${loginSlug(project.name)}`,
+    live: project.link,
+    github: project.github,
+    tech: project.tags,
+    year: project.year,
+    status: project.status,
+  };
 }
 
 export const profile = {
@@ -37,17 +60,12 @@ export const homeStats: PortfolioStatItem[] = [
 
 const SELECTED_PROJECT_IDS = [6, 5, 7, 1];
 
+export const allProjectCards: ProjectCardData[] = [...projects]
+  .sort((a, b) => Number(b.year ?? 0) - Number(a.year ?? 0))
+  .map(toProjectCard);
+
 export const selectedProjects: ProjectCardData[] = SELECTED_PROJECT_IDS.map((id) =>
   projects.find((p) => p.id === id)
 )
   .filter((p): p is NonNullable<typeof p> => Boolean(p))
-  .map((p) => ({
-    id: p.id,
-    title: p.name,
-    tagline: p.description,
-    image: p.image,
-    detailHref: `/projects/${p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}`,
-    live: p.link,
-    github: p.github,
-    tech: p.tags,
-  }));
+  .map(toProjectCard);

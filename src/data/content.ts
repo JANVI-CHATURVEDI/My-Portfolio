@@ -19,6 +19,10 @@ export interface Experience {
     current?: boolean;
     points: string[];
     tech?: string[];
+    certificate?: {
+        label: string;
+        href: string;
+    };
 }
 export interface Education {
     degree: string;
@@ -31,6 +35,21 @@ export interface Quote {
     text: string;
     source: string;
     lang?: string;
+}
+export type RecognitionKind =
+    | "trophy"
+    | "finalist"
+    | "bronze"
+    | "code"
+    | "award"
+    | "internship";
+export interface Certification {
+    title: string;
+    issuer: string;
+    year?: string;
+    note: string;
+    href?: string;
+    kind?: RecognitionKind;
 }
 interface SocialLink {
     label: string;
@@ -146,6 +165,10 @@ export const experience: Experience[] = [
             "Developed and maintained Python/Django backend systems with MongoDB data models, debugging across application layers and shipping production-ready features through Git workflows.",
         ],
         tech: ["Python", "Django", "Django REST Framework", "Flutter", "Dart", "MongoDB", "Razorpay API", "Delhivery API", "Git"],
+        certificate: {
+            label: "Internship completion certificate",
+            href: "https://drive.google.com/file/d/1jiVn1nX5lSUzv_uAagApr5WJXjRGqrZl/view?usp=sharing",
+        },
     },
     {
         title: "Open Source Contributor",
@@ -170,8 +193,60 @@ export const experience: Experience[] = [
             "Received a Certificate of Recognition for design contribution and team collaboration.",
         ],
         tech: ["Figma", "Wireframing", "Prototyping", "User Flows"],
+        certificate: {
+            label: "Certificate of Recognition",
+            href: "https://drive.google.com/file/d/1tusDSMUl5PJI6SNy8hq49Dh_1HUZsjCT/view?usp=sharing",
+        },
     },
 ];
+export const certifications: Certification[] = [
+    {
+        title: "Runner-Up",
+        issuer: "RE: Engineer Reality",
+        note: "Second place at the RE: Engineer Reality challenge.",
+        href: "https://drive.google.com/file/d/17zV3DjWvIXXNbhj6HyTQ3TTF7IUne0-E/view?usp=sharing",
+        kind: "trophy",
+    },
+    {
+        title: "Finalist",
+        issuer: "TNX-CODATHON 2K26",
+        year: "2026",
+        note: "Made the finals at TNX-CODATHON 2K26.",
+        href: "https://drive.google.com/file/d/1UxkX-Hu-4RWdrfXbnWY9atHvLexYQuKX/view?usp=sharing",
+        kind: "finalist",
+    },
+    {
+        title: "Bronze Medal",
+        issuer: "Inter-Branch Kho-Kho",
+        note: "Third place in the inter-branch kho-kho tournament.",
+        kind: "bronze",
+    },
+    {
+        title: "Hacktoberfest 2025 Contributor",
+        issuer: "bugOpsX",
+        year: "2025",
+        note: "Shipped a pull request to py-libs during Hacktoberfest.",
+        href: "https://github.com/bugOpsX/py-libs/pull/47",
+        kind: "code",
+    },
+    {
+        title: "Certificate of Recognition",
+        issuer: "LearnAxis",
+        year: "2025",
+        note: "UI/UX flows and interface consistency for a school management system.",
+        href: "https://drive.google.com/file/d/1tusDSMUl5PJI6SNy8hq49Dh_1HUZsjCT/view?usp=sharing",
+        kind: "award",
+    },
+    {
+        title: "Internship Completion",
+        issuer: "Ayursh",
+        year: "2026",
+        note: "Software development internship across Django, REST APIs and Flutter.",
+        href: "https://drive.google.com/file/d/1jiVn1nX5lSUzv_uAagApr5WJXjRGqrZl/view?usp=sharing",
+        kind: "internship",
+    },
+];
+
 export const education: Education[] = [
     {
         degree: "Bachelor of Computer Applications (BCA)",

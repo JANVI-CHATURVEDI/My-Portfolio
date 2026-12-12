@@ -21,6 +21,7 @@ import {
 import { projects } from '../../data/content';
 import {
   CONTACT_EMAIL,
+  EMAIL_URL,
   GITHUB_URL,
   LEETCODE_URL,
   LINKEDIN_URL,
@@ -159,13 +160,13 @@ export function createCommandItems(
       id: 'act-send-email',
       category: 'Actions',
       label: 'Send an Email',
-      subtitle: 'Open default mail client',
-      keywords: ['contact', 'message', 'mailto'],
+      subtitle: 'Open Gmail compose',
+      keywords: ['contact', 'message', 'email', 'gmail'],
       icon: <Mail size={15} />,
       shortcuts: ['E'],
       external: true,
       onSelect: () => {
-        window.location.href = `mailto:${CONTACT_EMAIL}?subject=Hello%20Janvi`;
+        window.open(`${EMAIL_URL}&su=${encodeURIComponent('Hello Janvi')}`, '_blank', 'noopener,noreferrer');
       },
     },
     {

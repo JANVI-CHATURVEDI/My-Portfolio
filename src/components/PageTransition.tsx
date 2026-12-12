@@ -1,16 +1,12 @@
 'use client';
+
 import { useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import { scrollToId } from '../utils/scroll';
-import { EASE } from '../lib/motion';
 import { useHydratedReducedMotion } from '../lib/reduced-motion';
 
-export default function PageTransition({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isReduced = useHydratedReducedMotion();
 
@@ -26,6 +22,7 @@ export default function PageTransition({
       try {
         hash = decodeURIComponent(rawHash);
       } catch {
+        /* keep the raw hash */
       }
 
       window.cancelAnimationFrame(frame);
@@ -45,22 +42,24 @@ export default function PageTransition({
     };
   }, [pathname, isReduced]);
 
+  // No exit animation / AnimatePresence wait mode: the previous page stays
+  // fully visible until the new route is ready, then swaps in with a quick
+  // fade. (The old wait-mode exit could leave a blank, stuck-at-opacity-0
+  // page if an animation was interrupted.)
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={pathname}
-        initial={{ opacity: 0 }}
-        animate={{
-          opacity: 1,
-          transition: { duration: isReduced ? 0 : 0.18, ease: EASE },
-        }}
-        exit={{
-          opacity: 0,
-          transition: { duration: isReduced ? 0 : 0.1, ease: 'easeIn' },
-        }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={pathname}
+      className="ct-page-transition"
+      initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+      animate={{
+        opacity: 1,
+        y: 0,
+        transition: isReduced
+          ? { duration: 0 }
+          : { duration: 0.18, ease: 'easeOut' },
+      }}
+    >
+      {children}
+    </motion.div>
   );
 }

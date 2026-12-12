@@ -135,7 +135,7 @@ export default function CommandPalette() {
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: reduced ? 0 : 0.24, ease: EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[min(78vh,540px)] w-full max-w-[580px] flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#121118]/95 text-[#ece6da] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.04)]"
+            className="flex max-h-[min(78vh,540px)] w-full max-w-[580px] flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#000000]/95 text-[#ffffff] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.04)]"
           >
             <div className="flex items-center gap-3 border-b border-white/[0.09] px-4 py-3.5">
               <Search size={17} className="shrink-0 text-[#9a93a6]" aria-hidden="true" />

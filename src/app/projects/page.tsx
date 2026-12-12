@@ -1,5 +1,5 @@
-import ProjectsArchivePage from '../../components/portfolio/ProjectsPage';
+import CuteProjectsPage from '../../components/cute/CuteProjectsPage';
 
 export default function ProjectsPage() {
-  return <ProjectsArchivePage />;
+  return <CuteProjectsPage />;
 }

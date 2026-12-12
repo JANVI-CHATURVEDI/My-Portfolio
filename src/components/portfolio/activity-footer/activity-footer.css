@@ -7,7 +7,7 @@
   --af-text-primary: var(--v2-text-primary);
   --af-text-secondary: var(--v2-text-secondary);
   --af-text-muted: var(--v2-text-muted);
-  --af-accent: #b77aff;
+  --af-accent: #22c55e;
   --af-shadow: var(--v2-card-shadow);
   --af-l1: color-mix(in srgb, var(--af-accent) 25%, transparent);
   --af-l2: color-mix(in srgb, var(--af-accent) 50%, transparent);
@@ -225,7 +225,7 @@
   height: var(--af-cell);
   border-radius: var(--af-cell-radius);
   background: var(--af-surface-2);
-  border: 1px solid transparent;
+  border: 1px dashed transparent;
   transition: background-color 200ms ease, border-color 200ms ease;
 }
 .v2-af-cell[data-level='0'] {
