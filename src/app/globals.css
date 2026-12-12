@@ -1934,7 +1934,7 @@ img {
     backdrop-filter: blur(10px) saturate(120%);
   }
 
-  #home:not(.v2-hero) {
+  #home:not(.v2-hero):not(.ct-hero) {
     height: 100svh !important;
     min-height: 100svh !important;
     max-height: 100svh !important;
@@ -1992,14 +1992,14 @@ img {
     padding-bottom: 20px !important;
   }
 
-  #experience {
+  #experience:not(.ct-experience) {
     margin-top: 24px !important;
     padding-top: 32px !important;
     padding-bottom: 32px !important;
     border-top: 0 !important;
   }
 
-  #offclock,
+  #offclock:not(.ct-offclock),
   #contact {
     padding-top: 32px !important;
     padding-bottom: 32px !important;
