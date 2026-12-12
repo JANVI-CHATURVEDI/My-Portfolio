@@ -83,7 +83,7 @@ export default function CuteProjectsPage() {
         <RuleFlowers position="top" />
 
         {visible.length ? (
-          <ProjectsList projects={visible} showHint={false} defaultView="cards" />
+          <ProjectsList projects={visible} defaultView="cards" />
         ) : (
           <div className="ct-empty">
             <Flower

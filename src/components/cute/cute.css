@@ -386,7 +386,7 @@ html[data-design='cute'] body::after {
 
 .ct-section {
   position: relative;
-  padding: 44px 30px 52px;
+  padding: 36px 30px 36px;
 }
 
 .ct-section::before {
@@ -1034,11 +1034,6 @@ html[data-design='cute']:not([data-theme='dark']) .ct-theme-moon {
 /* --------------------------------------------------------------------------
    Hero
    -------------------------------------------------------------------------- */
-
-.ct-hero {
-  padding-top: 38px;
-  padding-bottom: 44px;
-}
 
 @keyframes ct-hero-rise {
   from {
@@ -1746,18 +1741,24 @@ html.dark[data-design='cute'] .ct-btn--primary {
 /* Same column as every other portfolio page. */
 html[data-design='cute'] .v2-component-library {
   width: 100%;
-  padding: 30px 30px 30px;
+  padding: 36px 30px 36px;
 }
 
+/* Docs sections carry their own bottom padding, so the page ends flush
+   after the last section's gap. */
 html[data-design='cute'] .v2-component-doc-page {
   width: 100%;
-  padding: 30px 30px 30px;
+  padding: 36px 30px 0;
 }
 
 @media (max-width: 767px) {
   html[data-design='cute'] .v2-component-library,
   html[data-design='cute'] .v2-component-doc-page {
-    padding: 22px 18px 22px;
+    padding: 24px 18px 24px;
+  }
+
+  html[data-design='cute'] .v2-component-doc-page {
+    padding-bottom: 0;
   }
 }
 
@@ -1879,6 +1880,11 @@ html[data-design='cute'] .v2-component-library-card {
     transform 320ms cubic-bezier(0.34, 1.4, 0.5, 1),
     border-color 200ms ease,
     box-shadow 320ms ease;
+}
+
+/* The "On this page" rail starts level with the preview toolbar. */
+html[data-design='cute'] .v2-component-toc {
+  padding-top: 36px;
 }
 
 html[data-design='cute'] .v2-component-library-card:hover {
@@ -2253,13 +2259,8 @@ html[data-design='cute'] .v2-component-library-card-title h2 {
    Certifications
    -------------------------------------------------------------------------- */
 
-.ct-certifications {
-  padding-top: 30px;
-  padding-bottom: 34px;
-}
-
 .ct-certifications .ct-section-head {
-  margin-bottom: 12px;
+  margin-bottom: 20px;
 }
 
 .ct-cert-list {
@@ -2526,40 +2527,12 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
    Project list
    -------------------------------------------------------------------------- */
 
-.ct-peek-hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: -8px 0 12px;
-  color: var(--ct-ink-faint);
-  font-size: 0.68rem;
-}
-
-.ct-peek-flower {
-  transform-origin: center;
-  animation: ct-peek-bob 3.6s ease-in-out infinite;
-}
-
-@keyframes ct-peek-bob {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-4deg);
-  }
-  50% {
-    transform: translateY(-2px) rotate(9deg);
-  }
-}
-
 .ct-project-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
-}
-
-.ct-project-toolbar .ct-peek-hint {
-  margin: 0;
 }
 
 .ct-view-toggle {
@@ -3270,7 +3243,7 @@ html.dark[data-design='cute'] .ct-hang-card {
 .v2-component-intro {
   position: relative;
   margin-bottom: 0;
-  padding-bottom: 26px;
+  padding-bottom: 36px;
 }
 
 .v2-component-doc-header::after,
@@ -3287,7 +3260,7 @@ html.dark[data-design='cute'] .ct-hang-card {
 
 .v2-component-doc-section {
   position: relative;
-  padding-top: 30px;
+  padding: 36px 0;
 }
 
 .v2-component-doc-section::before {
@@ -3311,15 +3284,15 @@ html.dark[data-design='cute'] .ct-hang-card {
    the first card would sit flush on the line — give the space back
    below the line instead. */
 .v2-component-library-card {
-  margin-top: 30px;
+  margin-top: 36px;
 }
 
 .v2-component-library-card + .v2-component-library-card {
-  margin-top: 22px;
+  margin-top: 36px;
 }
 
 .v2-component-library > .ct-lib-desc {
-  margin-top: 30px;
+  margin-top: 36px;
 }
 
 /* Rule flowers belong where the horizontal rule crosses the shell's
@@ -3344,6 +3317,21 @@ html.dark[data-design='cute'] .ct-hang-card {
 
 @media (max-width: 767px) {
   /* Page padding drops to 18px here; the blooms follow it out. */
+  .v2-component-intro,
+  .v2-component-doc-header {
+    padding-bottom: 24px;
+  }
+
+  .v2-component-doc-section {
+    padding: 24px 0;
+  }
+
+  .v2-component-library-card,
+  .v2-component-library-card + .v2-component-library-card,
+  .v2-component-library > .ct-lib-desc {
+    margin-top: 24px;
+  }
+
   .v2-component-intro .ct-rule-flower--left,
   .v2-component-doc-header .ct-rule-flower--left,
   .v2-component-doc-section .ct-rule-flower--left {
@@ -3367,7 +3355,11 @@ html.dark[data-design='cute'] .ct-hang-card {
 
   .v2-component-library-card,
   .v2-component-library > .ct-lib-desc {
-    margin-top: 22px;
+    margin-top: 24px;
+  }
+
+  .v2-component-library-card + .v2-component-library-card {
+    margin-top: 24px;
   }
 
   /* Single-column docs layout: no sidebar to cross. */
@@ -3379,15 +3371,6 @@ html.dark[data-design='cute'] .ct-hang-card {
 /* --------------------------------------------------------------------------
    Archive page
    -------------------------------------------------------------------------- */
-
-.ct-archive-intro {
-  padding-top: 32px;
-  padding-bottom: 28px;
-}
-
-.ct-archive-list {
-  padding-top: 24px;
-}
 
 .ct-archive-head {
   display: grid;
@@ -3473,7 +3456,7 @@ html.dark[data-design='cute'] .ct-hang-card {
   display: grid;
   place-items: center;
   gap: 12px;
-  padding: 38px 18px;
+  padding: 36px 30px;
   color: var(--ct-ink-soft);
   font-size: 0.84rem;
   text-align: center;
@@ -3995,7 +3978,7 @@ html.dark[data-design='cute'] .ct-hang-card {
 
 .ct-footer {
   position: relative;
-  padding: 26px 30px 0;
+  padding: 36px 30px 0;
 }
 
 /* Full-width rule cutting across the whole portfolio above the footer. */
@@ -4340,7 +4323,11 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
   }
 
   .ct-section {
-    padding: 26px 16px 32px;
+    padding: 24px 18px 24px;
+  }
+
+  .ct-empty {
+    padding: 24px 18px;
   }
 
   .ct-section-title {
@@ -4433,11 +4420,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
     padding: 18px 16px;
   }
 
-  .ct-hero {
-    padding-top: 30px;
-    padding-bottom: 36px;
-  }
-
   .ct-hero-top {
     grid-template-columns: 84px minmax(0, 1fr);
     gap: 15px;
@@ -4475,7 +4457,7 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
   }
 
   .ct-footer {
-    padding: 18px 18px 0;
+    padding: 24px 18px 0;
   }
 
   .ct-footer-video {
@@ -4747,7 +4729,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
   .ct-portrait-scatter svg,
   .ct-scatter-petal,
   .ct-open-dot,
-  .ct-peek-flower,
   .ct-footer-heart,
   .ct-loading-flower,
   .ct-hang-sway,

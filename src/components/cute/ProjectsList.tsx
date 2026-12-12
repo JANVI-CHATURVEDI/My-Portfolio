@@ -15,17 +15,14 @@ import {
 import type { ProjectCardData } from '../../data/portfolio';
 import HangingProjectPreview from './HangingProjectPreview';
 import TechStackIcons from '../portfolio/TechStackIcons';
-import { Flower } from './Flower';
 
 type ViewMode = 'list' | 'cards';
 
 export default function ProjectsList({
   projects,
-  showHint = true,
   defaultView = 'list',
 }: {
   projects: ProjectCardData[];
-  showHint?: boolean;
   defaultView?: ViewMode;
 }) {
   const [active, setActive] = useState<ProjectCardData | null>(null);
@@ -114,19 +111,7 @@ export default function ProjectsList({
   return (
     <>
       <div className="ct-project-toolbar">
-        {showHint ? (
-          <p className="ct-peek-hint">
-            <Flower
-              className="ct-peek-flower"
-              variant="sakura"
-              size={15}
-              rotate={8}
-            />
-            {canHover ? 'hover a project to peek' : 'tap the eye to peek'}
-          </p>
-        ) : (
-          <span />
-        )}
+        <span aria-hidden="true" />
 
         <div className="ct-view-toggle" role="group" aria-label="Project layout">
           <button
