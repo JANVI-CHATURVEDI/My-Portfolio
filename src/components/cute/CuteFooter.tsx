@@ -5,6 +5,7 @@ import { FaXTwitter } from 'react-icons/fa6';
 import { SiLeetcode } from 'react-icons/si';
 import { FileText, MapPin } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   GITHUB_URL,
   LEETCODE_URL,
@@ -12,7 +13,6 @@ import {
   RESUME_URL,
   X_URL,
 } from '../../lib/socials';
-import Signature from '../portfolio/Signature';
 import VisitorCount from '../portfolio/activity-footer/VisitorCount';
 import { RuleFlowers } from './Flower';
 import LocalTime from './LocalTime';
@@ -36,7 +36,13 @@ export default function CuteFooter() {
         <div className="ct-footer-note">
           <p className="ct-footer-thanks">thanks for stopping by.</p>
           <div className="ct-footer-signature">
-            <Signature variant="footer" />
+            <Image
+              src="/images/signature.png"
+              alt="Janvi"
+              width={390}
+              height={267}
+              className="ct-footer-signature-img"
+            />
           </div>
           <Link href="/#quick-note" className="ct-footer-note-link">
             send her a quick msg in seconds

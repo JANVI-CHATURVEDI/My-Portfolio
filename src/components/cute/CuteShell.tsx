@@ -13,12 +13,11 @@ export default function CuteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const chromeless =
     pathname === '/puff' || pathname.startsWith('/admin') || pathname.startsWith('/api');
-  const wide = pathname.startsWith('/components');
 
   if (chromeless) return <>{children}</>;
 
   return (
-    <div className={`ct-shell${wide ? ' ct-shell--wide' : ''}`}>
+    <div className="ct-shell">
       <CuteHeader />
       <PageTransition>{children}</PageTransition>
       <CuteFooter />

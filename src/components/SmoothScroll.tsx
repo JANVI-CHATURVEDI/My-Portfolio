@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
-import { getLenis, setLenis } from '../utils/scroll';
+import { getLenis, setLenis } from '../lib/scroll';
 
 export default function SmoothScroll() {
   const pathname = usePathname();

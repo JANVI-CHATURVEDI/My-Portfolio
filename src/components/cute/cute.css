@@ -439,12 +439,14 @@ html[data-design='cute'] body::after {
 }
 
 .ct-section:hover > .ct-rule-flowers .ct-rule-flower--left,
-.ct-footer:hover > .ct-rule-flowers .ct-rule-flower--left {
+.ct-footer:hover > .ct-rule-flowers .ct-rule-flower--left,
+.ct-header:hover > .ct-rule-flowers .ct-rule-flower--left {
   transform: translateY(-50%) rotate(-14deg) scale(1.14);
 }
 
 .ct-section:hover > .ct-rule-flowers .ct-rule-flower--right,
-.ct-footer:hover > .ct-rule-flowers .ct-rule-flower--right {
+.ct-footer:hover > .ct-rule-flowers .ct-rule-flower--right,
+.ct-header:hover > .ct-rule-flowers .ct-rule-flower--right {
   transform: translateY(-50%) rotate(13deg) scale(1.14);
 }
 
@@ -554,6 +556,22 @@ html[data-design='cute'] body::after {
   position: relative;
   z-index: 20;
   background: color-mix(in srgb, var(--ct-bg) 70%, transparent);
+}
+
+/* Full-width dashed rule below the nav row — the same rule that opens
+   every section, now owned by the header so it appears on every page
+   (including the components docs, whose first section has no rule of
+   its own). Its flowers come from <RuleFlowers position="bottom" />. */
+.ct-header::after {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 3;
+  width: 100vw;
+  border-top: 1px dashed var(--ct-divider);
+  content: '';
+  pointer-events: none;
+  transform: translateX(-50%);
 }
 
 .ct-header-dots {
@@ -1719,6 +1737,178 @@ html.dark[data-design='cute'] .ct-btn--primary {
   color: var(--ct-ink);
   font-size: 0.9rem;
   cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   Components library
+   -------------------------------------------------------------------------- */
+
+/* Same column as every other portfolio page. */
+html[data-design='cute'] .v2-component-library {
+  width: 100%;
+  padding: 30px 30px 30px;
+}
+
+html[data-design='cute'] .v2-component-doc-page {
+  width: 100%;
+  padding: 30px 30px 30px;
+}
+
+@media (max-width: 767px) {
+  html[data-design='cute'] .v2-component-library,
+  html[data-design='cute'] .v2-component-doc-page {
+    padding: 22px 18px 22px;
+  }
+}
+
+/* Text follows the portfolio's own voice: small labels, display heading,
+   soft body copy. */
+html[data-design='cute'] .v2-component-intro h1 {
+  color: var(--ct-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4.5vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+html[data-design='cute'] .ct-lib-kicker {
+  margin: 0 0 10px;
+  color: var(--ct-ink-faint);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+html[data-design='cute'] .ct-lib-index {
+  margin: 0 0 10px;
+  color: var(--ct-ink-faint);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+html[data-design='cute'] .ct-lib-desc {
+  margin: 0;
+  color: var(--ct-ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+html[data-design='cute'] .ct-lib-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--ct-ink-soft);
+  font-size: 0.74rem;
+  text-decoration: underline dashed;
+  text-decoration-color: var(--ct-line-strong);
+  text-underline-offset: 4px;
+}
+
+html[data-design='cute'] .ct-lib-search-button,
+html[data-design='cute'] .ct-lib-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px dashed var(--ct-line-strong);
+  border-radius: 999px;
+  background: var(--ct-surface);
+  color: var(--ct-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition:
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+html[data-design='cute'] .ct-lib-search-button:hover,
+html[data-design='cute'] .ct-lib-search-button:focus-visible {
+  transform: translateY(-1px);
+  background: var(--ct-surface-strong);
+}
+
+html[data-design='cute'] .ct-lib-search {
+  width: min(100%, 360px);
+  margin-top: 16px;
+  cursor: text;
+}
+
+html[data-design='cute'] .ct-lib-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ct-ink);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+html[data-design='cute'] .ct-lib-search input::placeholder {
+  color: var(--ct-ink-faint);
+}
+
+html[data-design='cute'] .ct-lib-search > button {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Cards keep the portfolio's dashed-paper look. */
+html[data-design='cute'] .v2-component-library-card {
+  border: 1px dashed var(--ct-line-strong);
+  border-radius: 18px;
+  background: var(--ct-surface);
+  transition:
+    transform 320ms cubic-bezier(0.34, 1.4, 0.5, 1),
+    border-color 200ms ease,
+    box-shadow 320ms ease;
+}
+
+html[data-design='cute'] .v2-component-library-card:hover {
+  border-color: var(--ct-line-strong);
+  transform: translateY(-3px);
+  box-shadow: var(--ct-shadow);
+}
+
+html[data-design='cute'] .v2-component-library-card-title svg {
+  color: var(--ct-ink-faint);
+  transition:
+    color 200ms ease,
+    transform 260ms ease;
+}
+
+html[data-design='cute'] .v2-component-library-card:hover .v2-component-library-card-title svg {
+  color: var(--ct-ink);
+  transform: translate(2px, -2px);
+}
+
+html[data-design='cute'] .v2-component-library-preview > span {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
+/* Card titles follow the site's heading voice: display font, 600, lowercase. */
+html[data-design='cute'] .v2-component-library-card-title h2 {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 600;
+  text-transform: lowercase;
 }
 
 .ct-section-note {
@@ -3015,11 +3205,12 @@ html.dark[data-design='cute'] .ct-hang-card {
 }
 
 .ct-notes-section .v2-note-shelf-heading h2 {
-  font-family: var(--font-friendly), sans-serif;
-  font-size: clamp(30px, 4.6vw, 44px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.7rem, 4.5vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  text-transform: lowercase;
 }
 
 .ct-notes-section .v2-note-shelf-heading p:last-child {
@@ -3032,9 +3223,9 @@ html.dark[data-design='cute'] .ct-hang-card {
 }
 
 .ct-notes-section .v2-note-paper-message {
-  font-family: var(--font-friendly), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: clamp(14px, 1.25vw, 17px);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.15;
 }
@@ -3069,6 +3260,120 @@ html.dark[data-design='cute'] .ct-hang-card {
 
 .ct-notes-section .v2-kept-notes {
   margin-top: 22px;
+}
+
+/* --------------------------------------------------------------------------
+   Components pages — the portfolio's full-width dashed rules
+   -------------------------------------------------------------------------- */
+
+.v2-component-doc-header,
+.v2-component-intro {
+  position: relative;
+  margin-bottom: 0;
+  padding-bottom: 26px;
+}
+
+.v2-component-doc-header::after,
+.v2-component-intro::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  border-top: 1px dashed var(--ct-divider);
+  pointer-events: none;
+}
+
+.v2-component-doc-section {
+  position: relative;
+  padding-top: 30px;
+}
+
+.v2-component-doc-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  /* Sections live in the left content column; offset recentres the
+     full-width rule on the page (sidebar is 142px + 28px gap). */
+  left: calc(50% + 85px);
+  width: 100vw;
+  transform: translateX(-50%);
+  border-top: 1px dashed var(--ct-divider);
+  pointer-events: none;
+}
+
+.v2-component-doc-section:first-child::before {
+  display: none;
+}
+
+/* The intro's bottom margin was folded into padding inside its rule, so
+   the first card would sit flush on the line — give the space back
+   below the line instead. */
+.v2-component-library-card {
+  margin-top: 30px;
+}
+
+.v2-component-library-card + .v2-component-library-card {
+  margin-top: 22px;
+}
+
+.v2-component-library > .ct-lib-desc {
+  margin-top: 30px;
+}
+
+/* Rule flowers belong where the horizontal rule crosses the shell's
+   vertical rails. These columns are inset from the rails by the page
+   padding (30px), so push the blooms out by that much. Docs sections
+   also sit left of the TOC sidebar (142px + 28px gap), so their right
+   bloom travels the sidebar width too. */
+.v2-component-intro .ct-rule-flower--left,
+.v2-component-doc-header .ct-rule-flower--left,
+.v2-component-doc-section .ct-rule-flower--left {
+  left: -39px;
+}
+
+.v2-component-intro .ct-rule-flower--right,
+.v2-component-doc-header .ct-rule-flower--right {
+  right: -39px;
+}
+
+.v2-component-doc-section .ct-rule-flower--right {
+  right: -209px;
+}
+
+@media (max-width: 767px) {
+  /* Page padding drops to 18px here; the blooms follow it out. */
+  .v2-component-intro .ct-rule-flower--left,
+  .v2-component-doc-header .ct-rule-flower--left,
+  .v2-component-doc-section .ct-rule-flower--left {
+    left: -24px;
+  }
+
+  .v2-component-intro .ct-rule-flower--right,
+  .v2-component-doc-header .ct-rule-flower--right {
+    right: -24px;
+  }
+
+  .v2-component-doc-section .ct-rule-flower--right {
+    right: -194px;
+  }
+}
+
+@media (max-width: 700px) {
+  .v2-component-doc-section::before {
+    left: 50%;
+  }
+
+  .v2-component-library-card,
+  .v2-component-library > .ct-lib-desc {
+    margin-top: 22px;
+  }
+
+  /* Single-column docs layout: no sidebar to cross. */
+  .v2-component-doc-section .ct-rule-flower--right {
+    right: -24px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -3804,15 +4109,16 @@ html.dark[data-design='cute'] .ct-hang-card {
   justify-content: flex-start;
 }
 
-.ct-footer-signature .v2-signature-text {
-  padding: 2px 0 6px;
-  color: currentColor;
-  font-family: var(--font-signature), 'Pinyon Script', cursive;
-  font-size: 46px;
-  line-height: 1.3;
-  text-align: left;
-  clip-path: none;
-  animation: none;
+/* Supplied signature artwork (transparent cut-out of public/Janvi.jpg).
+   Inverted in dark mode so the black lettering becomes white. */
+.ct-footer-signature-img {
+  display: block;
+  width: auto;
+  height: 64px;
+}
+
+html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
+  filter: invert(1);
 }
 
 .ct-footer-note-link {
@@ -4343,6 +4649,10 @@ html.dark[data-design='cute'] .ct-hang-card {
 
   .ct-footer-signature {
     margin-top: 2px;
+  }
+
+  .ct-footer-signature-img {
+    height: 52px;
   }
 
   .ct-footer-note-link {

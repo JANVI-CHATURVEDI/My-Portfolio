@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
-import { scrollToId } from '../utils/scroll';
+import { scrollToId } from '../lib/scroll';
 import { useHydratedReducedMotion } from '../lib/reduced-motion';
 
 export default function PageTransition({ children }: { children: React.ReactNode }) {

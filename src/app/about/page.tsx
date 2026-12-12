@@ -13,8 +13,6 @@ export default function AboutPage() {
   return (
     <main className="ct-main ct-about">
       <section className="ct-section ct-about-hero">
-        <RuleFlowers position="top" />
-
         <div className="ct-about-top">
           <div className="ct-portrait-shell ct-about-portrait">
             <div className="ct-portrait">

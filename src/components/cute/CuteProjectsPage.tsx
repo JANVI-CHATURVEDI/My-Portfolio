@@ -45,8 +45,6 @@ export default function CuteProjectsPage() {
   return (
     <main className="ct-main ct-archive">
       <section className="ct-section ct-archive-intro">
-        <RuleFlowers position="top" />
-
         <Reveal>
           <div className="ct-archive-head">
             <div className="ct-archive-copy">

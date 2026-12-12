@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Check, ChevronRight, Copy, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import QuickNotePreviewStack from './QuickNotePreviewStack';
+import { RuleFlowers } from '../cute/Flower';
 
 const USAGE_CODE = `import QuickNoteShelf from '@/components/portfolio/QuickNoteShelf';
 
@@ -71,6 +72,7 @@ export default function QuickNoteDocsPage({ sources }: { sources: Sources }) {
   return (
     <main className="v2-component-doc-page">
       <header className="v2-component-doc-header">
+        <RuleFlowers position="bottom" />
         <div className="v2-component-breadcrumb">
           <Link href="/components">Components</Link>
           <ChevronRight size={13} aria-hidden="true" />
@@ -112,6 +114,7 @@ export default function QuickNoteDocsPage({ sources }: { sources: Sources }) {
           </section>
 
           <section className="v2-component-doc-section" id="installation">
+            <RuleFlowers position="top" />
             <p className="v2-component-index">GETTING STARTED</p>
             <h2>What to add</h2>
             <p className="v2-component-section-copy">The source tabs include the paper picker, composer, public collection, admin review, API routes, database helper, and schema. Add the stylesheet import to your root layout, then place the picker where it belongs on the home page.</p>
@@ -127,6 +130,7 @@ export default function QuickNoteDocsPage({ sources }: { sources: Sources }) {
           </section>
 
           <section className="v2-component-doc-section" id="usage">
+            <RuleFlowers position="top" />
             <p className="v2-component-index">ADD IT TO A PAGE</p>
             <h2>Usage</h2>
             <p className="v2-component-section-copy">Render the paper picker below your projects. Visitors choose a design, and the writing and doodling tools open in an overlay.</p>
@@ -137,6 +141,7 @@ export default function QuickNoteDocsPage({ sources }: { sources: Sources }) {
           </section>
 
           <section className="v2-component-doc-section" id="delivery">
+            <RuleFlowers position="top" />
             <p className="v2-component-index">SERVER &amp; DELIVERY</p>
             <h2>Configure note storage</h2>
             <p className="v2-component-section-copy">The form stores postcards privately in Supabase. Run <code>supabase/notes-schema.sql</code> in its SQL Editor. Add the Supabase and admin values to your server environment; optional Resend values send an email notification after a note is saved.</p>

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { ArrowUpRight, FileText, MapPin } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
@@ -6,7 +7,7 @@ import { Mail } from 'lucide-react';
 import { EMAIL_URL, GITHUB_URL, LINKEDIN_URL, RESUME_URL, X_URL } from '../../lib/socials';
 import type { ActivitySource } from '../../lib/activity';
 import { Suspense } from 'react';
-import { Flower, PortraitScatterFlowers, RuleFlowers } from './Flower';
+import { Flower, PortraitScatterFlowers } from './Flower';
 import LocalTime from './LocalTime';
 import HeroActivityServer from './HeroActivityServer';
 import { HeroActivityFallback } from './HeroActivity';
@@ -29,8 +30,6 @@ export default function CuteHero({
 }) {
   return (
     <section id="home" className="ct-hero ct-section">
-      <RuleFlowers position="top" />
-
       <div className="ct-hero-top">
         <div className="ct-portrait-shell">
           <div className="ct-portrait">
@@ -75,16 +74,14 @@ export default function CuteHero({
       </div>
 
       <div className="ct-hero-actions">
-        <a
+        <Link
           className="ct-btn ct-btn--primary"
-          href={EMAIL_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/components"
           data-cursor="link"
         >
-          get in touch
+          components
           <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
+        </Link>
         <a
           className="ct-btn ct-btn--soft"
           href={RESUME_URL}

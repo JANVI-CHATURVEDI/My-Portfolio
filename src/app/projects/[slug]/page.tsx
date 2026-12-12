@@ -27,8 +27,6 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
   return (
     <main className="ct-main ct-detail">
       <section className="ct-section ct-detail-hero">
-        <RuleFlowers position="top" />
-
         <Link href="/projects" className="ct-back-link">
           <ArrowLeft size={14} aria-hidden="true" />
           all projects

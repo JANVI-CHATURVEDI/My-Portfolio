@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '../ThemeProvider';
-import { Flower } from './Flower';
+import { Flower, RuleFlowers } from './Flower';
 import CuteNavFolder from './CuteNavFolder';
 import CuteNavAbout from './CuteNavAbout';
 import CuteNavSayHi from './CuteNavSayHi';
@@ -65,6 +65,8 @@ export default function CuteHeader() {
           </button>
         </nav>
       </div>
+
+      <RuleFlowers position="bottom" />
     </header>
   );
 }

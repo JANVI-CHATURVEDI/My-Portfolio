@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Check, ChevronRight, Copy, MousePointer2, RotateCcw, Shuffle } from 'lucide-react';
 import Link from 'next/link';
 import { ForestTree } from './index';
+import { RuleFlowers } from '../cute/Flower';
 
 const USAGE_CODE = `import ForestTree from '@/components/ui/forest-tree';
 
@@ -67,6 +68,7 @@ export default function ForestTreeDocsPage() {
   return (
     <main className="v2-component-doc-page">
       <header className="v2-component-doc-header">
+        <RuleFlowers position="bottom" />
         <div className="v2-component-breadcrumb">
           <Link href="/components">Components</Link>
           <ChevronRight size={13} aria-hidden="true" />
@@ -125,6 +127,7 @@ export default function ForestTreeDocsPage() {
           </section>
 
           <section className="v2-component-doc-section" id="installation">
+            <RuleFlowers position="top" />
             <p className="v2-component-index">GETTING STARTED</p>
             <h2>Installation</h2>
             <p className="v2-component-section-copy">Run this in a project configured for shadcn/ui. The registry file is served by this portfolio.</p>
@@ -136,6 +139,7 @@ export default function ForestTreeDocsPage() {
           </section>
 
           <section className="v2-component-doc-section" id="usage">
+            <RuleFlowers position="top" />
             <p className="v2-component-index">ADD IT TO A PAGE</p>
             <h2>Usage</h2>
             <p className="v2-component-section-copy">After installation, import it from your configured UI alias. Place it in a relatively positioned container with a height; the canvas fills that space.</p>
@@ -147,6 +151,7 @@ export default function ForestTreeDocsPage() {
           </section>
 
           <section className="v2-component-doc-section" id="props">
+            <RuleFlowers position="top" />
             <p className="v2-component-index">API</p>
             <h2>Props</h2>
             <div className="v2-component-props-list">
