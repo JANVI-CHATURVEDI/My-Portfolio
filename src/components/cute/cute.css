@@ -1618,6 +1618,109 @@ html.dark[data-design='cute'] .ct-btn--primary {
   transform: rotate(28deg) scale(1.15);
 }
 
+/* --------------------------------------------------------------------------
+   Gallery: small-screen photo line + full-size viewer
+   -------------------------------------------------------------------------- */
+
+/* One endless line of photos drifting right to left; the edges fade out. */
+.gallery-marquee {
+  position: relative;
+  overflow: hidden;
+  padding: 6px 0 18px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.gallery-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: gallery-marquee 46s linear infinite;
+}
+
+/* Paused while a photo is open, or while the line is hovered. */
+.gallery-marquee-track.is-paused,
+.gallery-marquee:hover .gallery-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes gallery-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.gallery-marquee-item {
+  position: relative;
+  flex: none;
+  width: 168px;
+  height: 124px;
+  margin-right: 12px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ct-line);
+  border-radius: 14px;
+  background: var(--ct-surface);
+  cursor: pointer;
+}
+
+.gallery-marquee-item img {
+  transition: transform 400ms cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+.gallery-marquee-item:hover img,
+.gallery-marquee-item:focus-visible img {
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-marquee-track {
+    animation: none;
+  }
+}
+
+/* Full-size viewer: the original file, fit to the screen. */
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 4vw, 40px);
+  background: rgba(8, 8, 10, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: zoom-out;
+}
+
+.gallery-lightbox img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6);
+  cursor: default;
+}
+
+.gallery-lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px dashed var(--ct-line-strong);
+  border-radius: 999px;
+  background: var(--ct-surface-strong);
+  color: var(--ct-ink);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
 .ct-section-note {
   display: inline-flex;
   align-items: center;
@@ -3303,13 +3406,32 @@ html.dark[data-design='cute'] .ct-hang-card {
 .ct-about-top {
   display: grid;
   grid-template-columns: 138px minmax(0, 1fr);
+  grid-template-areas:
+    "portrait copy"
+    "portrait lede"
+    "portrait loc";
   align-items: center;
-  gap: 22px;
+  column-gap: 22px;
+  row-gap: 0;
 }
 
 .ct-about-portrait {
+  grid-area: portrait;
   width: 138px;
   height: 138px;
+}
+
+.ct-about-copy {
+  grid-area: copy;
+}
+
+.ct-about-lede {
+  grid-area: lede;
+}
+
+.ct-about-loc {
+  grid-area: loc;
+  margin-top: 14px;
 }
 
 .ct-about-portrait .ct-portrait {
@@ -3334,7 +3456,7 @@ html.dark[data-design='cute'] .ct-hang-card {
   vertical-align: -3px;
 }
 
-.ct-about-copy .ct-location {
+.ct-about-loc {
   margin-top: 14px;
 }
 
@@ -3805,7 +3927,8 @@ html.dark[data-design='cute'] .ct-hang-card {
 .ct-cursor-root {
   position: fixed;
   inset: 0;
-  z-index: 190;
+  /* Above every overlay in the app (the tallest is 999). */
+  z-index: 1000;
   overflow: hidden;
   pointer-events: none;
 }
@@ -3890,6 +4013,7 @@ html.dark[data-design='cute'] .ct-hang-card {
   .ct-shell,
   .ct-shell--wide {
     width: calc(100% - 24px);
+    border-inline: none;
   }
 
   .ct-header-row {
@@ -3910,7 +4034,97 @@ html.dark[data-design='cute'] .ct-hang-card {
   }
 
   .ct-section {
-    padding: 34px 18px 40px;
+    padding: 26px 16px 32px;
+  }
+
+  .ct-section-title {
+    display: block;
+    font-size: 0.92rem;
+  }
+
+  .ct-section-title svg {
+    display: inline-block;
+    vertical-align: -3px;
+  }
+
+  .ct-stack-card {
+    padding: 12px;
+  }
+
+  .ct-tech-pills li {
+    padding: 3px 7px;
+  }
+
+  /* Slimmer timeline rail on mobile: narrower marker column and gap so
+     the cards themselves get more text width. */
+  .ct-timeline-item {
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ct-timeline-marker {
+    width: 20px;
+    height: 20px;
+  }
+
+  .ct-timeline-spine {
+    left: 9px;
+  }
+
+  /* Tighter text rhythm on small screens: closer line spacing and a few
+     smaller breathers so sections feel more compact and premium. */
+  .ct-bio {
+    gap: 10px;
+    line-height: 1.55;
+  }
+
+  .ct-lede,
+  .ct-archive-copy .ct-lede {
+    line-height: 1.5;
+  }
+
+  .ct-points li {
+    line-height: 1.5;
+  }
+
+  .ct-project-desc {
+    line-height: 1.45;
+  }
+
+  .ct-detail-body {
+    line-height: 1.55;
+  }
+
+  .ct-offclock-copy {
+    line-height: 1.55;
+  }
+
+  .ct-quote-lang {
+    line-height: 1.6;
+  }
+
+  .ct-quote blockquote > p:last-child {
+    line-height: 1.55;
+  }
+
+  .ct-notes-section .v2-note-shelf-heading p:last-child {
+    line-height: 1.55;
+  }
+
+  .ct-section-head {
+    margin-bottom: 14px;
+  }
+
+  .ct-timeline-button {
+    padding: 13px 14px;
+  }
+
+  .ct-hero-actions {
+    margin-top: 18px;
+  }
+
+  .ct-quote {
+    padding: 18px 16px;
   }
 
   .ct-hero {
@@ -4000,7 +4214,18 @@ html.dark[data-design='cute'] .ct-hang-card {
   }
 
   .ct-about-top {
-    grid-template-columns: 1fr;
+    grid-template-columns: 108px minmax(0, 1fr);
+    grid-template-areas:
+      "portrait copy"
+      "portrait lede"
+      "portrait loc";
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 0;
+  }
+
+  .ct-about-lede {
+    margin-top: 16px;
   }
 
   .ct-offclock-grid {
@@ -4014,6 +4239,11 @@ html.dark[data-design='cute'] .ct-hang-card {
   .ct-about-portrait {
     width: 108px;
     height: 108px;
+  }
+
+  .ct-about-copy .ct-page-title {
+    font-size: 1.05rem;
+    line-height: 1.35;
   }
 
   .ct-stack-grid {
@@ -4054,6 +4284,17 @@ html.dark[data-design='cute'] .ct-hang-card {
   }
 }
 
+@media (max-width: 550px) {
+  /* Intro paragraph drops below the portrait/heading row on very small
+     screens; heading and location stay beside the image. */
+  .ct-about-top {
+    grid-template-areas:
+      "portrait copy"
+      "portrait loc"
+      "lede lede";
+  }
+}
+
 @media (max-width: 520px) {
   .ct-nav-link--say {
     display: none;
@@ -4061,6 +4302,10 @@ html.dark[data-design='cute'] .ct-hang-card {
 
   .ct-nav-link {
     padding-inline: 8px;
+  }
+
+  .ct-nav-folder {
+    zoom: 0.8;
   }
 
   .ct-nav-label {
@@ -4145,7 +4390,7 @@ html.dark[data-design='cute'] .ct-hang-card {
   }
 
   .ct-about-copy .ct-page-title {
-    font-size: 1.3rem;
+    font-size: 1.05rem;
     font-weight: 500;
   }
 
@@ -4165,6 +4410,10 @@ html.dark[data-design='cute'] .ct-hang-card {
 
   .ct-nav-icon {
     display: none;
+  }
+
+  .ct-nav-folder {
+    zoom: 0.68;
   }
 
   .ct-social {

@@ -20,7 +20,23 @@ export default function CustomCursor() {
   const ringX = useSpring(x, { stiffness: 380, damping: 30, mass: 0.4 });
   const ringY = useSpring(y, { stiffness: 380, damping: 30, mass: 0.4 });
 
-  useEffect(() => setPortalTarget(document.body), []);
+  useEffect(() => {
+    // The quick-note dialog opens in the browser's top layer (native modal),
+    // where no z-index can reach. The dialog broadcasts open/close so the
+    // cursor can move inside it and stay visible.
+    const returnToPage = () => setPortalTarget(document.body);
+    const moveIntoDialog = (event: Event) => {
+      const dialog = (event as CustomEvent<HTMLElement>).detail;
+      setPortalTarget(dialog ?? document.body);
+    };
+    setPortalTarget(document.body);
+    window.addEventListener('quick-note-dialog-open', moveIntoDialog);
+    window.addEventListener('quick-note-dialog-close', returnToPage);
+    return () => {
+      window.removeEventListener('quick-note-dialog-open', moveIntoDialog);
+      window.removeEventListener('quick-note-dialog-close', returnToPage);
+    };
+  }, []);
 
   useEffect(() => {
     if (reduced) return;

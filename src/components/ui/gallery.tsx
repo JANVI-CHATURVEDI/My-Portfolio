@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { motion, useInView, useReducedMotion, type Variants } from 'framer-motion';
 
@@ -105,8 +106,27 @@ export const PhotoGallery = ({
   const [isVisible, setIsVisible] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [stageW, setStageW] = useState(0);
+  const [selected, setSelected] = useState<GalleryPhoto | null>(null);
+  const [mounted, setMounted] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const stageInView = useInView(stageRef, { once: true, margin: '-80px' });
+
+  useEffect(() => setMounted(true), []);
+
+  // While a photo is open: Escape closes it and the page behind can't scroll.
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelected(null);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [selected]);
 
   useEffect(() => {
     if (reduce) {
@@ -156,9 +176,28 @@ export const PhotoGallery = ({
         aria-hidden="true"
         className="absolute inset-x-0 top-[170px] -z-10 h-[280px] w-full bg-transparent bg-[linear-gradient(to_right,var(--ct-line-strong)_1px,transparent_1px),linear-gradient(to_bottom,var(--ct-line-strong)_1px,transparent_1px)] bg-[size:3rem_3rem] opacity-25 [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)] max-md:hidden"
       />
+
+      {/* Small screens: one endless line of photos drifting right to left.
+          Tapping any of them pauses the line and opens it full size. */}
+      <div className="gallery-marquee md:hidden" role="group" aria-label="Photo gallery strip">
+        <div className={`gallery-marquee-track${selected ? ' is-paused' : ''}`}>
+          {[...photos, ...photos].map((photo, index) => (
+            <button
+              key={`${photo.src}-${index}`}
+              type="button"
+              className="gallery-marquee-item"
+              onClick={() => setSelected(photo)}
+              aria-label={`View ${photo.alt}`}
+            >
+              <Image src={photo.src} alt="" fill sizes="168px" className="object-cover" />
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div
         ref={stageRef}
-        className="relative mb-3 flex w-full items-center justify-center"
+        className="relative mb-3 flex w-full items-center justify-center max-md:hidden"
         style={{ height: photoSize + 72 }}
         role="group"
         aria-label="Photo gallery, drag a photo to move it"
@@ -203,6 +242,34 @@ export const PhotoGallery = ({
           </motion.div>
         </motion.div>
       </div>
+
+      {mounted && selected
+        ? createPortal(
+            <div
+              className="gallery-lightbox"
+              role="dialog"
+              aria-modal="true"
+              aria-label={selected.alt}
+              onClick={() => setSelected(null)}
+            >
+              <button
+                type="button"
+                className="gallery-lightbox-close"
+                aria-label="Close photo"
+                onClick={() => setSelected(null)}
+              >
+                ✕
+              </button>
+              {/* The untouched original file, so the photo opens at full resolution. */}
+              <img
+                src={selected.src}
+                alt={selected.alt}
+                onClick={(event) => event.stopPropagation()}
+              />
+            </div>,
+            document.body
+          )
+        : null}
     </div>
   );
 };

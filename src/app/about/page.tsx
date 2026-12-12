@@ -35,19 +35,19 @@ export default function AboutPage() {
             <h1 className="ct-page-title">
               Most of my work is invisible. The rest is the part you can feel<span>.</span>
             </h1>
-            <p className="ct-lede">
-              A full-stack developer from Kanpur who likes the quiet parts of building software:
-              clean APIs, thoughtful interfaces and systems that do not need to shout.
-            </p>
-            <p className="ct-location">
-              <MapPin size={13} aria-hidden="true" />
-              Kanpur, India
-              <span className="ct-location-sep" aria-hidden="true">
-                ·
-              </span>
-              <LocalTime />
-            </p>
           </div>
+          <p className="ct-lede ct-about-lede">
+            A full-stack developer from Kanpur who likes the quiet parts of building software:
+            clean APIs, thoughtful interfaces and systems that do not need to shout.
+          </p>
+          <p className="ct-location ct-about-loc">
+            <MapPin size={13} aria-hidden="true" />
+            Kanpur, India
+            <span className="ct-location-sep" aria-hidden="true">
+              ·
+            </span>
+            <LocalTime />
+          </p>
         </div>
 
         <div className="ct-bio ct-about-bio">
