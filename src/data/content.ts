@@ -267,51 +267,6 @@ export const quote: Quote = {
     lang: "बन्धुरात्मात्मनस्तस्य येनात्मैवात्मना जितः। अनात्मनस्तु शत्रुत्वे वर्तेतात्मैव शत्रुवत्॥",
     source: "Bhagavad Gita, Chapter 6, Verse 6",
 };
-const skillGroups = [
-    'Languages',
-    'Frontend Development',
-    'Backend Development',
-    'Databases & Backend Services',
-    'Tools & Platforms',
-    'Additional Technologies',
-] as const;
-type SkillGroup = (typeof skillGroups)[number];
-export const skillMeta: Record<string, {
-    category: SkillGroup;
-}> = {
-    Python: { category: 'Languages' },
-    Java: { category: 'Languages' },
-    JavaScript: { category: 'Languages' },
-    HTML5: { category: 'Languages' },
-    CSS3: { category: 'Languages' },
-    'React.js': { category: 'Frontend Development' },
-    'Next.js': { category: 'Frontend Development' },
-    'Tailwind CSS': { category: 'Frontend Development' },
-    Bootstrap: { category: 'Frontend Development' },
-    'Responsive Web Design': { category: 'Frontend Development' },
-    Django: { category: 'Backend Development' },
-    'Django REST Framework': { category: 'Backend Development' },
-    'REST API Development': { category: 'Backend Development' },
-    'API Integration': { category: 'Backend Development' },
-    PostgreSQL: { category: 'Databases & Backend Services' },
-    SQLite: { category: 'Databases & Backend Services' },
-    MongoDB: { category: 'Databases & Backend Services' },
-    Neon: { category: 'Databases & Backend Services' },
-    Firebase: { category: 'Databases & Backend Services' },
-    Appwrite: { category: 'Databases & Backend Services' },
-    Git: { category: 'Tools & Platforms' },
-    GitHub: { category: 'Tools & Platforms' },
-    'VS Code': { category: 'Tools & Platforms' },
-    PyCharm: { category: 'Tools & Platforms' },
-    Postman: { category: 'Tools & Platforms' },
-    Vercel: { category: 'Tools & Platforms' },
-    Figma: { category: 'Tools & Platforms' },
-    Docker: { category: 'Additional Technologies' },
-    Flutter: { category: 'Additional Technologies' },
-    'Leaflet.js': { category: 'Additional Technologies' },
-};
-export const featuredProjectIds = [6, 7, 5, 1];
-
 export const stackLayers: {
     title: string;
     note: string;

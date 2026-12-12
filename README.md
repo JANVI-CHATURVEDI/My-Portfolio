@@ -7,7 +7,7 @@ Personal portfolio built with Next.js App Router, React, and TypeScript.
 ## Stack
 
 - **Framework:** Next.js 14
-- **UI:** React 18, TypeScript, Tailwind CSS 3, CSS modules/global design tokens
+- **UI:** React 18, TypeScript, Tailwind CSS 3, global design-token stylesheets
 - **Motion:** Framer Motion and Lenis
 - **Icons:** lucide-react and react-icons
 - **Component distribution:** shadcn-compatible static registry for Forest Tree
@@ -17,19 +17,20 @@ Personal portfolio built with Next.js App Router, React, and TypeScript.
 ```text
 src/
   app/                   App Router pages, API routes, and global styles
-  components/            Shared and legacy portfolio sections
-    portfolio/           Current portfolio pages and shared UI
-    library/              Reusable components and their documentation pages
+  components/
+    cute/                Current site design: shell, header/footer, flowers, sections
+    library/             Reusable components and their documentation pages
+    features/             Quick Note and activity-footer internals
+    ui/                  Gallery and glass-folder primitives
   data/                  Portfolio content, project data, and technology icons
-  lib/                   Activity fetching, normalization, and shared helpers
-  utils/                 Browser scroll utilities
+  lib/                   Activity fetching, normalization, scroll, and shared helpers
 public/
   images/                Portfolio and project imagery
   r/                     Generated shadcn registry items
 scripts/                 Build helpers and local route warmup
 ```
 
-The `NEXT_PUBLIC_NEW_DESIGN` environment flag selects the shared site shell and home/projects presentation. The legacy components remain available for the legacy configuration. The About and Puff routes have their own page compositions.
+The site runs the cute design (`data-design="cute"` in `src/app/layout.tsx`) inside a centered dashed shell; `/puff` and `/admin` render chromeless. `NEXT_PUBLIC_NEW_DESIGN` currently only shortens the `/puff` page title.
 
 ## Local setup
 

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import ActivityTabs, { type ActivityTab } from '../portfolio/activity-footer/ActivityTabs';
-import ContributionHeatmap from '../portfolio/activity-footer/ContributionHeatmap';
+import ActivityTabs, { type ActivityTab } from '../features/activity-footer/ActivityTabs';
+import ContributionHeatmap from '../features/activity-footer/ContributionHeatmap';
 import type { ActivitySource } from '../../lib/activity';
 
 /**

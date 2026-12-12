@@ -380,23 +380,3 @@ export function PortraitScatterFlowers({
   );
 }
 
-/** A tiny four-point sparkle for background confetti. */
-export function Sparkle({ className, style }: { className?: string; style?: CSSProperties }) {
-  return (
-    <svg
-      className={className}
-      style={style}
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M6 .7c.55 3.08 1.52 4.05 4.6 4.6-3.08.55-4.05 1.52-4.6 4.6C5.45 6.82 4.48 5.85 1.4 5.3 4.48 4.75 5.45 3.78 6 .7Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}

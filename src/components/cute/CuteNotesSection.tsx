@@ -3,13 +3,13 @@
 import dynamic from 'next/dynamic';
 import { RuleFlowers } from './Flower';
 
-const QuickNoteShelf = dynamic(() => import('../portfolio/QuickNoteShelf'), {
+const QuickNoteShelf = dynamic(() => import('../features/QuickNoteShelf'), {
   ssr: false,
   loading: () => <div className="ct-notes-skeleton" aria-hidden="true" />,
 });
 
 const NotesKeptCollection = dynamic(
-  () => import('../portfolio/NotesKeptCollection'),
+  () => import('../features/NotesKeptCollection'),
   { ssr: false },
 );
 

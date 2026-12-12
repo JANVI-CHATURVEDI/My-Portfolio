@@ -6,7 +6,7 @@ import Link from 'next/link';
 import QuickNotePreviewStack from './QuickNotePreviewStack';
 import { RuleFlowers } from '../cute/Flower';
 
-const USAGE_CODE = `import QuickNoteShelf from '@/components/portfolio/QuickNoteShelf';
+const USAGE_CODE = `import QuickNoteShelf from '@/components/features/QuickNoteShelf';
 
 export default function HomePage() {
   return (
@@ -30,20 +30,20 @@ const SOURCE_FILES: { key: SourceKey; label: string }[] = [
   { key: 'adminSession', label: 'route.ts · session' },
 ];
 
-const SETUP_CODE = `src/components/portfolio/QuickNoteShelf.tsx
-src/components/portfolio/QuickNoteComposer.tsx
-src/components/portfolio/NotesKeptCollection.tsx
-src/components/portfolio/quick-note.css
+const SETUP_CODE = `src/components/features/QuickNoteShelf.tsx
+src/components/features/QuickNoteComposer.tsx
+src/components/features/NotesKeptCollection.tsx
+src/components/features/quick-note.css
 src/app/api/quick-note/route.ts
 src/app/api/notes/route.ts
 src/lib/notes-database.ts
 supabase/notes-schema.sql
-src/components/portfolio/NotesAdmin.tsx
+src/components/features/NotesAdmin.tsx
 src/app/api/admin/notes/route.ts
 src/app/api/admin/notes/session/route.ts`;
 
 const LAYOUT_CODE = `// src/app/layout.tsx
-import '../components/portfolio/quick-note.css';`;
+import '../components/features/quick-note.css';`;
 
 const ENV_CODE = `SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SECRET_KEY=sb_secret_server_only_key

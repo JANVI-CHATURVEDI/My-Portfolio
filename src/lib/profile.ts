@@ -6,8 +6,8 @@
  * so the real portfolio accounts are used by default.
  */
 
-export const DEFAULT_GITHUB_USERNAME = 'JANVI-CHATURVEDI';
-export const DEFAULT_LEETCODE_USERNAME = 'JANVI1010';
+const DEFAULT_GITHUB_USERNAME = 'JANVI-CHATURVEDI';
+const DEFAULT_LEETCODE_USERNAME = 'JANVI1010';
 
 /** Placeholder values shipped in `.env.example`, not real account names. */
 const SAMPLE_USERNAME = /^your[-_]/i;

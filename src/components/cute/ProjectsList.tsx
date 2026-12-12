@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import type { ProjectCardData } from '../../data/portfolio';
 import HangingProjectPreview from './HangingProjectPreview';
-import TechStackIcons from '../portfolio/TechStackIcons';
+import TechStackIcons from '../features/TechStackIcons';
 
 type ViewMode = 'list' | 'cards';
 

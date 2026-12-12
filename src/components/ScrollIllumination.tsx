@@ -9,7 +9,7 @@ const TEXT_SELECTOR = [
 ].join(',');
 
 const VISUAL_SELECTOR = 'img, video, canvas, iframe, picture';
-const MIN_BRIGHTNESS = 0.38;
+const MIN_BRIGHTNESS = 0.62;
 
 function smoothstep(value: number) {
   const t = Math.max(0, Math.min(1, value));
@@ -46,7 +46,7 @@ export default function ScrollIllumination() {
     const updateBrightness = () => {
       frame = 0;
       const viewportHeight = window.innerHeight;
-      const fadeHeight = viewportHeight * 0.1;
+      const fadeHeight = viewportHeight * 0.07;
 
       for (const element of targets) {
         const bounds = element.getBoundingClientRect();

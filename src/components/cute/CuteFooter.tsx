@@ -13,7 +13,7 @@ import {
   RESUME_URL,
   X_URL,
 } from '../../lib/socials';
-import VisitorCount from '../portfolio/activity-footer/VisitorCount';
+import VisitorCount from '../features/activity-footer/VisitorCount';
 import { RuleFlowers } from './Flower';
 import LocalTime from './LocalTime';
 

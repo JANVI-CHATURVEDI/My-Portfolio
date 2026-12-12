@@ -1,4 +1,4 @@
-import { projects, skillMeta, socials, type Project } from './content';
+import { projects, socials, type Project } from './content';
 
 export interface ProjectCardData {
   id: number;
@@ -11,11 +11,6 @@ export interface ProjectCardData {
   tech: string[];
   year?: string;
   status?: Project['status'];
-}
-
-export interface PortfolioStatItem {
-  value: string;
-  label: string;
 }
 
 export const loginSlug = (name: string) =>
@@ -51,12 +46,6 @@ export const profile = {
       external: !s.url.startsWith('mailto:'),
     })),
 };
-
-export const homeStats: PortfolioStatItem[] = [
-  { value: '6+', label: 'PRs Merged' },
-  { value: '2+', label: 'Years' },
-  { value: String(Object.keys(skillMeta).length), label: 'Technologies' },
-];
 
 const SELECTED_PROJECT_IDS = [6, 5, 7, 1];
 

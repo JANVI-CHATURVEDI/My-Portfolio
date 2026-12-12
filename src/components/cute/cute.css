@@ -232,119 +232,6 @@ html[data-design='cute'] body::after {
   display: none;
 }
 
-.ct-page {
-  position: relative;
-  min-height: 100vh;
-  overflow-x: clip;
-  background: var(--ct-bg);
-}
-
-/* --------------------------------------------------------------------------
-   Backdrop flowers
-   -------------------------------------------------------------------------- */
-
-.ct-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.ct-backdrop-glow {
-  position: absolute;
-  border-radius: 999px;
-  filter: blur(70px);
-  opacity: 0.34;
-}
-
-.ct-backdrop-glow--pink {
-  top: -8vh;
-  left: -6vw;
-  width: 34vw;
-  height: 34vw;
-  background: var(--ct-pink);
-}
-
-.ct-backdrop-glow--mint {
-  top: 48vh;
-  right: -10vw;
-  width: 30vw;
-  height: 30vw;
-  background: var(--ct-mint);
-}
-
-.ct-backdrop-glow--lavender {
-  bottom: -12vh;
-  left: 28vw;
-  width: 30vw;
-  height: 30vw;
-  background: var(--ct-lavender);
-}
-
-.ct-float {
-  position: absolute;
-  opacity: 0.16;
-  animation: ct-float 18s ease-in-out infinite alternate;
-}
-
-.ct-float--1 {
-  top: 12vh;
-  left: 5vw;
-  animation-delay: -2s;
-}
-
-.ct-float--2 {
-  top: 38vh;
-  right: 7vw;
-  animation-delay: -6s;
-  animation-duration: 22s;
-}
-
-.ct-float--3 {
-  bottom: 12vh;
-  left: 9vw;
-  animation-delay: -10s;
-  animation-duration: 26s;
-}
-
-.ct-float--4 {
-  top: 72vh;
-  right: 16vw;
-  animation-delay: -4s;
-  animation-duration: 20s;
-}
-
-.ct-sparkle {
-  position: absolute;
-  color: var(--ct-lavender-deep);
-  opacity: 0.3;
-  animation: ct-twinkle 5s ease-in-out infinite;
-}
-
-.ct-sparkle--1 {
-  top: 22vh;
-  left: 18vw;
-}
-
-.ct-sparkle--2 {
-  top: 56vh;
-  right: 13vw;
-  animation-delay: -1.6s;
-}
-
-.ct-sparkle--3 {
-  top: 80vh;
-  left: 24vw;
-  animation-delay: -2.8s;
-}
-
-.ct-sparkle--4 {
-  top: 8vh;
-  right: 26vw;
-  animation-delay: -3.7s;
-}
-
 @keyframes ct-float {
   from {
     transform: translate3d(0, 0, 0) rotate(-4deg);
@@ -378,10 +265,6 @@ html[data-design='cute'] body::after {
   margin-inline: auto;
   border-inline: 1px dashed var(--ct-divider);
   background: transparent;
-}
-
-.ct-shell--wide {
-  width: min(1120px, calc(100% - 32px));
 }
 
 .ct-section {
@@ -574,16 +457,6 @@ html[data-design='cute'] body::after {
   transform: translateX(-50%);
 }
 
-.ct-header-dots {
-  position: relative;
-  height: 46px;
-  border-bottom: 1px dashed var(--ct-line);
-  background-image: radial-gradient(var(--ct-dot) 1px, transparent 1px);
-  background-size: 14px 14px;
-  background-position: 7px 7px;
-  opacity: 0.68;
-}
-
 .ct-header-video {
   width: 100%;
   height: 20vh;
@@ -646,48 +519,6 @@ html[data-design='cute'] body::after {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.ct-nav-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 10px;
-  border-radius: 999px;
-  color: var(--ct-ink-soft);
-  font-size: 0.82rem;
-  font-weight: 500;
-  line-height: 1;
-  text-decoration: none;
-  transition:
-    color 200ms ease,
-    background-color 200ms ease,
-    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.ct-nav-link:hover,
-.ct-nav-link.is-active {
-  color: var(--ct-ink);
-  background: color-mix(in srgb, var(--ct-pink) 24%, transparent);
-}
-
-.ct-nav-link:hover {
-  transform: translateY(-1px);
-}
-
-.ct-nav-icon {
-  display: inline-flex;
-  color: var(--ct-pink-deep);
-}
-
-.ct-nav-icon svg {
-  transform: rotate(-3deg);
-  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.ct-nav-link:hover .ct-nav-icon svg {
-  transform: rotate(-9deg) scale(1.08);
 }
 
 /* --------------------------------------------------------------------------
@@ -1117,22 +948,6 @@ html[data-design='cute']:not([data-theme='dark']) .ct-theme-moon {
   object-fit: cover;
 }
 
-.ct-portrait-badge {
-  position: absolute;
-  right: -8px;
-  bottom: -8px;
-  z-index: 4;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 1px dashed var(--ct-line);
-  border-radius: 999px;
-  background: var(--ct-surface-strong);
-  box-shadow: var(--ct-shadow);
-  animation: ct-badge-bob 5s ease-in-out infinite;
-}
-
 /* A few delicate blooms layered over the portrait's bottom-left edge.
    Bare flowers only — no discs, circles, or borders. The scatter layer
    sits above the portrait (z-index 2) so blooms rest on top of the frame. */
@@ -1269,41 +1084,6 @@ html[data-design='cute']:not([data-theme='dark']) .ct-theme-moon {
   color: var(--ct-ink-soft);
   font-size: 0.86rem;
   letter-spacing: -0.005em;
-}
-
-.ct-hero-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  align-self: start;
-  margin-top: 10px;
-  color: var(--ct-ink-soft);
-  font-family: var(--font-hand);
-  font-size: 1.35rem;
-  line-height: 1;
-  text-decoration: none;
-  transform: rotate(-6deg);
-  transition: color 220ms ease;
-}
-
-.ct-hero-note span {
-  position: relative;
-  top: 2px;
-}
-
-.ct-hero-note svg {
-  color: var(--ct-blue-deep);
-  filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--ct-blue-deep) 22%, transparent));
-  transform: rotate(-12deg);
-  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.ct-hero-note:hover {
-  color: var(--ct-ink);
-}
-
-.ct-hero-note:hover svg {
-  transform: rotate(-24deg) translate(3px, -3px) scale(1.08);
 }
 
 .ct-bio {
@@ -2032,7 +1812,7 @@ html[data-design='cute'] .v2-component-library-card-title h2 {
   position: absolute;
   top: 22px;
   bottom: 22px;
-  left: 14px;
+  left: 11px;
   width: 1px;
   border-left: 1px dashed var(--ct-line-strong);
 }
@@ -2040,9 +1820,9 @@ html[data-design='cute'] .v2-component-library-card-title h2 {
 .ct-timeline-item {
   position: relative;
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-columns: 24px minmax(0, 1fr);
   align-items: start;
-  gap: 12px;
+  gap: 8px;
 }
 
 .ct-timeline-marker {
@@ -2050,14 +1830,19 @@ html[data-design='cute'] .v2-component-library-card-title h2 {
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 29px;
-  height: 29px;
+  width: 24px;
+  height: 24px;
   margin-top: 14px;
   border: 1px dashed var(--ct-line);
   border-radius: 999px;
   background: var(--ct-bg-soft);
   box-shadow: 0 0 0 4px var(--ct-bg);
   transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ct-timeline-marker svg {
+  width: 14px;
+  height: 14px;
 }
 
 .ct-timeline-item:hover .ct-timeline-marker {
@@ -4044,13 +3829,6 @@ html.dark[data-design='cute'] .ct-hang-card {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ct-flower-pink) 45%, transparent);
 }
 
-.ct-footer-place-line {
-  margin: 18px 0 0;
-  color: var(--ct-ink-soft);
-  font-size: 0.74rem;
-  line-height: 1.6;
-}
-
 .ct-footer-thanks {
   display: inline-flex;
   align-items: center;
@@ -4059,11 +3837,6 @@ html.dark[data-design='cute'] .ct-hang-card {
   color: var(--ct-ink-soft);
   font-size: 0.82rem;
   line-height: 1.5;
-}
-
-.ct-footer-heart {
-  transform-origin: center;
-  animation: ct-heart-bob 4.4s ease-in-out infinite;
 }
 
 @keyframes ct-heart-bob {
@@ -4079,17 +3852,6 @@ html.dark[data-design='cute'] .ct-hang-card {
 .ct-footer-signature {
   margin-top: 2px;
   color: var(--ct-ink);
-}
-
-.ct-footer-signature .v2-af-signature {
-  width: auto;
-  color: currentColor;
-}
-
-.ct-footer-signature .v2-signature-wrap {
-  width: max-content;
-  margin: 0;
-  justify-content: flex-start;
 }
 
 /* Supplied signature artwork (transparent cut-out of public/Janvi.jpg).
@@ -4179,16 +3941,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
   line-height: 1.6;
 }
 
-.ct-footer-dots {
-  height: 36px;
-  margin: 22px -30px 0;
-  border-top: 1px dashed var(--ct-line);
-  background-image: radial-gradient(var(--ct-dot) 1px, transparent 1px);
-  background-size: 14px 14px;
-  background-position: 7px 7px;
-  opacity: 0.55;
-}
-
 .ct-footer-video {
   width: calc(100% + 60px);
   max-width: none;
@@ -4263,20 +4015,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
   letter-spacing: 0.03em;
 }
 
-.ct-loading {
-  display: grid;
-  place-items: center;
-  gap: 12px;
-  min-height: 56vh;
-  color: var(--ct-ink-soft);
-  font-size: 0.78rem;
-}
-
-.ct-loading-flower {
-  display: block;
-  animation: ct-loading-spin 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-
 @keyframes ct-loading-spin {
   0% {
     transform: rotate(0deg) scale(0.92);
@@ -4298,9 +4036,7 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
    Responsive
    -------------------------------------------------------------------------- */
 
-@media (max-width: 767px) {
-  .ct-shell,
-  .ct-shell--wide {
+@media (max-width: 767px) {.ct-shell {
     width: calc(100% - 24px);
     border-inline: none;
   }
@@ -4351,17 +4087,22 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
   /* Slimmer timeline rail on mobile: narrower marker column and gap so
      the cards themselves get more text width. */
   .ct-timeline-item {
-    grid-template-columns: 20px minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 4px;
   }
 
   .ct-timeline-marker {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .ct-timeline-marker svg {
+    width: 12px;
+    height: 12px;
   }
 
   .ct-timeline-spine {
-    left: 9px;
+    left: 8px;
   }
 
   /* Tighter text rhythm on small screens: closer line spacing and a few
@@ -4438,10 +4179,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
     border-radius: 16px;
   }
 
-  .ct-hero-note {
-    display: none;
-  }
-
   .ct-name {
     font-size: clamp(1.55rem, 7vw, 2rem);
   }
@@ -4456,6 +4193,36 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
     padding-top: 18px;
   }
 
+  /* Small screens: tighten weekday column and cell gaps so each cell
+     gets as much of the available width as possible (no scrolling,
+     no scrollbar), and shrink the labels slightly. */
+  .ct-hero-activity .v2-af-heatmap {
+    --af-cell-gap: 1.5px;
+    --af-weekday-w: 20px;
+  }
+
+  .ct-hero-activity .v2-af-heatwrap {
+    --af-wrap-gap: 3px;
+    --af-grid-gaps: 78px;
+  }
+
+  .ct-hero-activity .v2-af-wd {
+    padding-right: 2px;
+  }
+
+  .ct-hero-activity .v2-af-weekdays,
+  .ct-hero-activity .v2-af-months {
+    font-size: 0.58rem;
+  }
+
+  .ct-hero-activity .v2-af-total {
+    font-size: 0.68rem;
+  }
+
+  .ct-hero-activity .v2-af-legend {
+    font-size: 0.62rem;
+  }
+
   .ct-footer {
     padding: 24px 18px 0;
   }
@@ -4467,10 +4234,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
 
   .ct-footer-bottom {
     padding-bottom: 10px;
-  }
-
-  .ct-footer-dots {
-    margin-inline: -18px;
   }
 
   .ct-archive-head {
@@ -4584,20 +4347,9 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
 }
 
 @media (max-width: 520px) {
-  .ct-nav-link--say {
-    display: none;
-  }
-
-  .ct-nav-link {
-    padding-inline: 8px;
-  }
 
   .ct-nav-folder {
     zoom: 0.8;
-  }
-
-  .ct-nav-label {
-    font-size: 0.75rem;
   }
 
   .ct-project-row {
@@ -4621,6 +4373,33 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
 
   .ct-cert-note {
     display: none;
+  }
+
+  /* Small screens: the issuer + year used to squeeze the title into an
+     ellipsis ("Fi… TNX-CODATHON"). Give the title its own wrapping line
+     and let issuer/year sit underneath it. */
+  .ct-cert-card {
+    align-items: flex-start;
+    padding: 10px 12px;
+    gap: 11px;
+  }
+
+  .ct-cert-title-row {
+    flex-wrap: wrap;
+    row-gap: 1px;
+  }
+
+  .ct-cert-title {
+    flex: 1 1 100%;
+    overflow: visible;
+    font-size: 0.84rem;
+    line-height: 1.3;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  .ct-cert-arrow {
+    margin-top: 3px;
   }
 
   .ct-footer-main {
@@ -4700,10 +4479,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
     gap: 2px;
   }
 
-  .ct-nav-icon {
-    display: none;
-  }
-
   .ct-nav-folder {
     zoom: 0.68;
   }
@@ -4722,55 +4497,9 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
    Reduced motion
    -------------------------------------------------------------------------- */
 
-@media (prefers-reduced-motion: reduce) {
-  .ct-float,
-  .ct-sparkle,
-  .ct-portrait-badge,
-  .ct-portrait-scatter svg,
-  .ct-scatter-petal,
-  .ct-open-dot,
-  .ct-footer-heart,
-  .ct-loading-flower,
-  .ct-hang-sway,
-  .ct-portrait-shell,
-  .ct-hero-identity,
-  .ct-bio,
-  .ct-hero-actions,
-  .ct-hero-activity {
+@media (prefers-reduced-motion: reduce) {.ct-portrait-scatter svg, .ct-open-dot, .ct-hang-sway, .ct-portrait-shell, .ct-hero-identity, .ct-bio, .ct-hero-actions, .ct-hero-activity {
     animation: none !important;
-  }
-
-  .ct-rule-flower,
-  .ct-corner,
-  .ct-portrait,
-  .ct-cert-card,
-  .ct-cert-icon,
-  .ct-education-card,
-  .ct-stack-card,
-  .ct-social,
-  .ct-social-btn,
-  .ct-social-flower,
-  .ct-project-row,
-  .ct-window-card,
-  .ct-project-icon,
-  .ct-project-title svg,
-  .ct-all-projects svg,
-  .ct-title-flower,
-  .ct-logo-flower,
-  .ct-theme-toggle,
-  .ct-btn,
-  .ct-hero-note svg,
-  .ct-timeline-marker,
-  .ct-timeline-card,
-  .ct-timeline-chevron,
-  .ct-footer-mini,
-  .ct-nav-folder,
-  .ct-nav-object,
-  .ct-photo,
-  .ct-photo-pin,
-  .ct-letter-note,
-  .ct-letter-flap,
-  .ct-letter-seal {
+  }.ct-rule-flower, .ct-corner, .ct-portrait, .ct-cert-card, .ct-cert-icon, .ct-education-card, .ct-stack-card, .ct-social, .ct-social-btn, .ct-social-flower, .ct-project-row, .ct-window-card, .ct-project-icon, .ct-project-title svg, .ct-all-projects svg, .ct-title-flower, .ct-logo-flower, .ct-theme-toggle, .ct-btn, .ct-timeline-marker, .ct-timeline-card, .ct-timeline-chevron, .ct-nav-folder, .ct-nav-object, .ct-photo, .ct-photo-pin, .ct-letter-note, .ct-letter-flap, .ct-letter-seal {
     transition: none !important;
     animation: none !important;
   }

@@ -237,31 +237,3 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
-
-.v2-af-quick-note-link {
-  display: inline-block;
-  margin-top: 0;
-  color: var(--af-text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
-  text-decoration: underline;
-  text-decoration-color: var(--af-border-hover);
-  text-underline-offset: 4px;
-  transition: color 180ms ease, text-decoration-color 180ms ease;
-}
-
-.v2-af-quick-note-link:hover {
-  color: var(--af-text-primary);
-  text-decoration-color: var(--af-accent);
-}
-
-.v2-af-quick-note-link:focus-visible {
-  outline: 2px solid var(--af-accent);
-  outline-offset: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .v2-af-quick-note-link {
-    transition: none;
-  }
-}
