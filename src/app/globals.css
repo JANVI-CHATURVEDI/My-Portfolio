@@ -316,17 +316,17 @@ img {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html.custom-cursor, html.custom-cursor * {
+  html.custom-cursor:not(.ct-daisy-active), html.custom-cursor:not(.ct-daisy-active) * {
     cursor: none !important;
   }
-  html.custom-cursor input, html.custom-cursor textarea {
+  html.custom-cursor:not(.ct-daisy-active) input, html.custom-cursor:not(.ct-daisy-active) textarea {
     cursor: text !important;
   }
 }
 
 
 @media (hover: none), (pointer: coarse) {
-  html.custom-cursor, html.custom-cursor * {
+  html.custom-cursor:not(.ct-daisy-active), html.custom-cursor:not(.ct-daisy-active) * {
     cursor: auto !important;
   }
 }

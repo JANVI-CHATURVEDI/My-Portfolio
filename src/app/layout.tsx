@@ -3,6 +3,7 @@ import './portfolio.css';
 import '../components/features/activity-footer/activity-footer.css';
 import '../components/features/quick-note.css';
 import '../components/cute/cute.css';
+import '../components/daisy-reveal.css';
 import type { Metadata, Viewport } from 'next';
 import {
   Baloo_2,
@@ -70,7 +71,14 @@ const themeInitScript = `
     else root.classList.remove('dark');
     root.style.colorScheme = theme;
   } catch (e) {}
+  if (location.pathname === '/') root.classList.add('ct-daisy-active');
 })();
+`;
+
+const introCriticalCss = `
+#ct-daisy{position:fixed;inset:0;z-index:9998;overflow:hidden;background:#fff}
+#ct-daisy>*{visibility:hidden}
+html.ct-daisy-active,html.ct-daisy-active body{overflow:hidden!important}
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -85,8 +93,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+        {/* Covers the page from the very first paint, even before the
+            stylesheet / hydration is ready, so the intro always comes first. */}
+        <style dangerouslySetInnerHTML={{ __html: introCriticalCss }} />
       </head>
       <body className={`${inter.className} font-sans antialiased`}>
+        <noscript
+          dangerouslySetInnerHTML={{
+            __html:
+              '<style>#ct-daisy{display:none!important}html.ct-daisy-active,html.ct-daisy-active body{overflow:visible!important}</style>',
+          }}
+        />
         <ThemeProvider>
           <SmoothScroll />
           <MotionProvider>

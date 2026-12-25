@@ -1,0 +1,55 @@
+/* --------------------------------------------------------------------------
+   DaisyReveal — first-visit welcome cover for the home page.
+
+   Every selector is namespaced under .dr / .dr-*; the small ct-daisy rules
+   adapt the inline critical first-paint cover and page lock to this component.
+   -------------------------------------------------------------------------- */
+
+/* Overrides the inline critical rules that keep the cover opaque and blank
+   until this stylesheet has loaded. */
+#ct-daisy.ct-daisy {
+  background: transparent;
+}
+
+#ct-daisy.ct-daisy > * {
+  visibility: visible;
+}
+
+.dr{position:fixed;inset:0;z-index:9999;overflow:hidden;perspective:1100px;cursor:pointer;touch-action:none;color:#19191b;font-family:var(--font-friendly),'Baloo 2',ui-rounded,system-ui,sans-serif;--x:0;--y:0}
+.dr-veil{position:absolute;inset:0;width:100%;height:100%}
+.dr-hole{transform:scale(0)}
+.dr-flower{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(calc(var(--y)*-22deg)) rotateY(calc(var(--x)*22deg));transition:transform .4s ease-out}
+.dr-petal{position:absolute;left:50%;top:50%;transform-origin:50% 100%;transform:translateZ(var(--z)) rotate(var(--a));animation:dr-in 1.5s cubic-bezier(.2,.9,.25,1) var(--d) both}
+.dr-petal svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%;transition:transform .5s;filter:drop-shadow(0 6px 9px rgba(70,55,90,.13))}
+.dr-heart{position:absolute;left:50%;top:50%;width:19vmin;height:19vmin;margin:-9.5vmin 0 0 -9.5vmin;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transform:translateZ(95px);box-shadow:0 14px 30px rgba(140,90,0,.24);animation:dr-pop 1s cubic-bezier(.3,1.5,.5,1) .5s both}
+.dr-heart svg{display:block;width:100%;height:100%;overflow:visible}
+.dr-heart:focus-visible{outline:2px dashed #ee9ab4;outline-offset:8px}
+.dr.open{pointer-events:none}
+@keyframes dr-in{from{opacity:0;transform:translateZ(var(--z)) rotate(calc(var(--a) - 70deg)) rotateX(-85deg)}to{opacity:1;transform:translateZ(var(--z)) rotate(var(--a)) rotateX(0deg)}}
+@keyframes dr-pop{from{opacity:0;transform:translateZ(95px) scale(0)}to{opacity:1;transform:translateZ(95px) scale(1)}}
+@keyframes dr-gone{to{opacity:0;transform:translateZ(520px) scale(2.2)}}
+.dr-ring{position:absolute;left:50%;top:50%;width:94vmin;height:94vmin;margin:-47vmin 0 0 -47vmin;border:1px dashed #d3d3d8;border-radius:50%;animation:dr-spin 60s linear infinite}
+.dr-drift{position:absolute;top:-12vh;aspect-ratio:1/2.3;border-radius:50%/65% 65% 35% 35%;background:linear-gradient(#fff,#f4d6de);box-shadow:0 4px 10px rgba(70,55,90,.16);pointer-events:none;animation:dr-fall linear infinite;transition:opacity 1s .8s}
+.open .dr-ring,.open .dr-drift{opacity:0}
+.open .dr-petal{animation:dr-out 1.9s cubic-bezier(.55,0,.3,1) calc(var(--d) * .4) both}
+.open .dr-heart{animation:dr-gone .8s ease-in .5s both}
+.open .dr-hole{animation:dr-hole 2s .45s both}
+@keyframes dr-hole{0%{transform:scale(0) rotate(0deg);animation-timing-function:cubic-bezier(.2,.8,.3,1)}50%{transform:scale(3.4) rotate(45deg);animation-timing-function:cubic-bezier(.7,0,.8,.5)}100%{transform:scale(40) rotate(120deg)}}
+@keyframes dr-out{0%{transform:translateZ(var(--z)) rotate(var(--a)) translateY(0) rotateX(0deg) scaleY(1)}30%{opacity:1;transform:translateZ(var(--z)) rotate(calc(var(--a) - 18deg)) translateY(0) rotateX(0deg) scaleY(.68)}100%{opacity:0;transform:translateZ(260px) rotate(calc(var(--a) + 60deg)) translateY(-85vmax) rotateX(65deg) scaleY(1)}}
+@keyframes dr-spin{to{transform:rotate(360deg)}}
+@keyframes dr-fall{to{transform:translate(9vw,128vh) rotate(320deg) rotateX(540deg)}}
+@media (prefers-reduced-motion:reduce){.dr-drift{display:none}.dr-ring{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.dr *{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+
+/* While the cover is up the page underneath stays still. Lenis is stopped in
+   script; this also locks native scrolling from the first painted frame. */
+html.ct-daisy-active,
+html.ct-daisy-active body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* While the cover is up the site's custom cursor is parked. */
+html.ct-daisy-active .ct-cursor-root {
+  display: none !important;
+}
