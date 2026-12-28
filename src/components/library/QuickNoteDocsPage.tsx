@@ -14,7 +14,7 @@ export default function HomePage() {
   );
 }`;
 
-type SourceKey = 'shelf' | 'composer' | 'collection' | 'styles' | 'api' | 'publicApi' | 'database' | 'schema' | 'admin' | 'adminApi' | 'adminSession';
+type SourceKey = 'shelf' | 'composer' | 'collection' | 'styles' | 'api' | 'publicApi' | 'database' | 'requestBody' | 'schema' | 'admin' | 'adminApi' | 'adminSession';
 type Sources = Record<SourceKey, string>;
 const SOURCE_FILES: { key: SourceKey; label: string }[] = [
   { key: 'shelf', label: 'QuickNoteShelf.tsx' },
@@ -24,6 +24,7 @@ const SOURCE_FILES: { key: SourceKey; label: string }[] = [
   { key: 'api', label: 'route.ts · submit' },
   { key: 'publicApi', label: 'route.ts · public list' },
   { key: 'database', label: 'notes-database.ts' },
+  { key: 'requestBody', label: 'request-body.ts' },
   { key: 'schema', label: 'notes-schema.sql' },
   { key: 'admin', label: 'NotesAdmin.tsx' },
   { key: 'adminApi', label: 'route.ts · admin' },
@@ -37,20 +38,19 @@ src/components/features/quick-note.css
 src/app/api/quick-note/route.ts
 src/app/api/notes/route.ts
 src/lib/notes-database.ts
+src/lib/request-body.ts
 supabase/notes-schema.sql
 src/components/features/NotesAdmin.tsx
 src/app/api/admin/notes/route.ts
 src/app/api/admin/notes/session/route.ts`;
 
-const LAYOUT_CODE = `// src/app/layout.tsx
-import '../components/features/quick-note.css';`;
+const LAYOUT_CODE = `import '../components/features/quick-note.css';`;
 
 const ENV_CODE = `SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SECRET_KEY=sb_secret_server_only_key
 NOTES_ADMIN_PASSWORD=long_unique_password
 NOTES_ADMIN_SECRET=random_session_signing_secret
 
-# Optional email notification
 RESEND_API_KEY=re_your_api_key
 RESEND_FROM_EMAIL=verified_sender@your-domain.com`;
 

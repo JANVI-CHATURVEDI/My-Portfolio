@@ -10,11 +10,6 @@ interface KvConfig {
   token: string;
 }
 
-/**
- * Vercel KV / Upstash Redis REST config (no SDK dependency).
- * Vercel KV exposes KV_REST_API_URL + KV_REST_API_TOKEN;
- * Upstash exposes UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN.
- */
 function kvConfig(): KvConfig | null {
   const url =
     process.env.KV_REST_API_URL?.trim() ||
@@ -28,7 +23,6 @@ function kvConfig(): KvConfig | null {
   return { url: url.replace(/\/+$/, ''), token };
 }
 
-/** INCR once; returns the new count. */
 async function incr(cfg: KvConfig, key: string): Promise<number | null> {
   try {
     const res = await fetch(`${cfg.url}/incr/${encodeURIComponent(key)}`, {

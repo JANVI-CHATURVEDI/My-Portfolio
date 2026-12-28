@@ -5,10 +5,6 @@ import ActivityTabs, { type ActivityTab } from '../features/activity-footer/Acti
 import ContributionHeatmap from '../features/activity-footer/ContributionHeatmap';
 import type { ActivitySource } from '../../lib/activity';
 
-/**
- * The contribution graph lives inside the hero, directly under the actions,
- * just like the reference. Both sources stay available through the tiny tabs.
- */
 export default function HeroActivity({
   github,
   leetcode,
@@ -39,7 +35,6 @@ export default function HeroActivity({
   );
 }
 
-/** Shell shown while the activity APIs resolve; keeps the hero layout stable. */
 export function HeroActivityFallback() {
   return (
     <div className="ct-hero-activity" aria-hidden="true">

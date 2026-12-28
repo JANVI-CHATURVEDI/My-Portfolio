@@ -14,9 +14,6 @@ export interface GalleryPhoto {
 
 type Direction = 'left' | 'right';
 
-/** Layout slots for the overlapping photo fan, generated for any count.
- *  Offsets are authored at the 220px photo size and scaled/clamped to the
- *  measured stage width at render time. */
 function buildSlots(
   count: number,
 ): { x: number; y: number; zIndex: number; direction: Direction }[] {
@@ -113,7 +110,6 @@ export const PhotoGallery = ({
 
   useEffect(() => setMounted(true), []);
 
-  // While a photo is open: Escape closes it and the page behind can't scroll.
   useEffect(() => {
     if (!selected) return;
     const onKey = (event: KeyboardEvent) => {
@@ -163,8 +159,6 @@ export const PhotoGallery = ({
   const scale = photoSize / 220;
   const maxOffset =
     stageW > 0 ? Math.max(0, stageW / 2 - photoSize / 2 - 4) : 320;
-  // Guard every value that feeds a framer-motion transform: a non-finite
-  // number would arrive as "NaNpx" and poison the next spring animation.
   const finite = (value: number, fallback = 0) => (Number.isFinite(value) ? value : fallback);
   const xFor = (baseX: number) =>
     `${Math.round(finite(Math.max(-maxOffset, Math.min(maxOffset, baseX * scale))))}px`;
@@ -177,8 +171,6 @@ export const PhotoGallery = ({
         className="absolute inset-x-0 top-[170px] -z-10 h-[280px] w-full bg-transparent bg-[linear-gradient(to_right,var(--ct-line-strong)_1px,transparent_1px),linear-gradient(to_bottom,var(--ct-line-strong)_1px,transparent_1px)] bg-[size:3rem_3rem] opacity-25 [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)] max-md:hidden"
       />
 
-      {/* Small screens: one endless line of photos drifting right to left.
-          Tapping any of them pauses the line and opens it full size. */}
       <div className="gallery-marquee md:hidden" role="group" aria-label="Photo gallery strip">
         <div className={`gallery-marquee-track${selected ? ' is-paused' : ''}`}>
           {[...photos, ...photos].map((photo, index) => (
@@ -260,7 +252,6 @@ export const PhotoGallery = ({
               >
                 ✕
               </button>
-              {/* The untouched original file, so the photo opens at full resolution. */}
               <img
                 src={selected.src}
                 alt={selected.alt}

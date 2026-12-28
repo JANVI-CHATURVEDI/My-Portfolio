@@ -1,12 +1,3 @@
-/* --------------------------------------------------------------------------
-   DaisyReveal — first-visit welcome cover for the home page.
-
-   Every selector is namespaced under .dr / .dr-*; the small ct-daisy rules
-   adapt the inline critical first-paint cover and page lock to this component.
-   -------------------------------------------------------------------------- */
-
-/* Overrides the inline critical rules that keep the cover opaque and blank
-   until this stylesheet has loaded. */
 #ct-daisy.ct-daisy {
   background: transparent;
 }
@@ -27,7 +18,6 @@
   outline: none;
 }
 
-/* The home landmark receives focus after the cover closes. */
 .ct-main[data-daisy-focus-target]:focus {
   outline: none;
 }
@@ -53,15 +43,12 @@
 @media (prefers-reduced-motion:reduce){.dr-drift{display:none}.dr-ring{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.dr *{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 
-/* While the cover is up the page underneath stays still. Lenis is stopped in
-   script; this also locks native scrolling from the first painted frame. */
 html.ct-daisy-active,
 html.ct-daisy-active body {
   overflow: hidden !important;
   overscroll-behavior: none;
 }
 
-/* While the cover is up the site's custom cursor is parked. */
 html.ct-daisy-active .ct-cursor-root {
   display: none !important;
 }

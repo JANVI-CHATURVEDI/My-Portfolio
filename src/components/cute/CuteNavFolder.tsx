@@ -8,7 +8,6 @@ import { projects } from '../../data/content';
 
 const ARTS: ArtPreset[] = ['aurora', 'ember', 'dusk', 'glacier', 'verdant'];
 
-/* The folder fans out the first few real projects, newest first. */
 const FILES: FolderFile[] = projects.slice(0, 4).map((project, index) => ({
   name: project.name,
   meta: project.tags?.slice(0, 2).join(' · ') || 'project',

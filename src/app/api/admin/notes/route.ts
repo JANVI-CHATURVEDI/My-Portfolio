@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createNoteImageUrl, isNotesAdminAuthorized, notesDatabaseRequest, sameOrigin } from '../../../../lib/notes-database';
+import { readJsonObject } from '../../../../lib/request-body';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
   if (!isNotesAdminAuthorized(request)) return error(401, 'Sign in to manage notes.');
   try {
     const [notesResponse, settingResponse] = await Promise.all([
-      notesDatabaseRequest('/rest/v1/note_submissions?select=*&order=created_at.desc'),
+      notesDatabaseRequest('/rest/v1/note_submissions?select=id,sender_name,message,image_path,consent_public,status,is_featured,created_at&order=created_at.desc'),
       notesDatabaseRequest('/rest/v1/note_collection_settings?select=public_enabled&id=eq.true'),
     ]);
     if (!notesResponse.ok || !settingResponse.ok) return error(503, 'Could not load notes.');
@@ -28,8 +29,8 @@ export async function GET(request: Request) {
 export async function PATCH(request: Request) {
   if (!sameOrigin(request)) return error(403, 'Request could not be verified.');
   if (!isNotesAdminAuthorized(request)) return error(401, 'Sign in to manage notes.');
-  let body: { id?: unknown; action?: unknown; publicEnabled?: unknown };
-  try { body = await request.json(); } catch { return error(400, 'Invalid update.'); }
+  const body = await readJsonObject(request);
+  if (!body) return error(400, 'Invalid update.');
 
   try {
     if (typeof body.publicEnabled === 'boolean') {
@@ -43,7 +44,9 @@ export async function PATCH(request: Request) {
 
     if (typeof body.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.id)) return error(400, 'Choose a valid note.');
     const action = body.action;
-    if (!['approve', 'reject', 'feature', 'unfeature'].includes(String(action))) return error(400, 'Choose a valid note action.');
+    if (typeof action !== 'string' || !['approve', 'reject', 'feature', 'unfeature'].includes(action)) {
+      return error(400, 'Choose a valid note action.');
+    }
     const patch: Record<string, unknown> = action === 'approve'
       ? { status: 'approved', reviewed_at: new Date().toISOString() }
       : action === 'reject'
@@ -65,8 +68,8 @@ export async function PATCH(request: Request) {
 export async function DELETE(request: Request) {
   if (!sameOrigin(request)) return error(403, 'Request could not be verified.');
   if (!isNotesAdminAuthorized(request)) return error(401, 'Sign in to manage notes.');
-  let body: { id?: unknown };
-  try { body = await request.json(); } catch { return error(400, 'Choose a note to delete.'); }
+  const body = await readJsonObject(request);
+  if (!body) return error(400, 'Choose a note to delete.');
   if (typeof body.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.id)) return error(400, 'Choose a valid note.');
 
   try {

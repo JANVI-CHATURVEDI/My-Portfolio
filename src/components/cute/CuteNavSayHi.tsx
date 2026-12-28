@@ -1,10 +1,6 @@
 import { EMAIL_URL } from '../../lib/socials';
 import { Flower } from './Flower';
 
-/**
- * Say hi as a sealed letter — the envelope opens and a short note rises out
- * on hover, instead of reusing the project folder.
- */
 export default function CuteNavSayHi() {
   return (
     <a

@@ -1,15 +1,3 @@
-/**
- * Server-side data fetching for the portfolio activity and footer section.
- * Real data only. On any failure returns an `available: false` source so the
- * UI can show a quiet fallback grid instead of crashing.
- *
- * Configure:
- *   GITHUB_USERNAME   - GitHub login (public contributions API; no token needed)
- *   LEETCODE_USERNAME - LeetCode username (GraphQL userCalendar.submissionCalendar)
- *
- * Optional official GitHub data: set GITHUB_TOKEN (read-only) to use the GitHub
- * GraphQL API instead of the public contributions API.
- */
 import {
   type ActivityDay,
   type ActivitySource,

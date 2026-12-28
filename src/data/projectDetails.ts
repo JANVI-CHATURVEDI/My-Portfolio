@@ -1,4 +1,3 @@
-/** Case-study copy per project, sourced from the project research document. */
 
 export interface WorkflowStep {
   num: string;

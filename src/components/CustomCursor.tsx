@@ -7,7 +7,6 @@ import { Flower } from './cute/Flower';
 
 type Mode = 'default' | 'link' | 'view';
 
-/** A soft dot + flower ring. Desktop only, and skipped for reduced motion. */
 export default function CustomCursor() {
   const reduced = useReducedMotion();
   const [enabled, setEnabled] = useState(false);
@@ -21,9 +20,6 @@ export default function CustomCursor() {
   const ringY = useSpring(y, { stiffness: 380, damping: 30, mass: 0.4 });
 
   useEffect(() => {
-    // The quick-note dialog opens in the browser's top layer (native modal),
-    // where no z-index can reach. The dialog broadcasts open/close so the
-    // cursor can move inside it and stay visible.
     const returnToPage = () => setPortalTarget(document.body);
     const moveIntoDialog = (event: Event) => {
       const dialog = (event as CustomEvent<HTMLElement>).detail;

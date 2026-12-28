@@ -1,15 +1,7 @@
-/**
- * Shared profile identity + environment resolution.
- *
- * Usernames can be overridden through environment variables. Sample values
- * (for example `your-github-username` from `.env.example`) are treated as unset
- * so the real portfolio accounts are used by default.
- */
 
 const DEFAULT_GITHUB_USERNAME = 'JANVI-CHATURVEDI';
 const DEFAULT_LEETCODE_USERNAME = 'JANVI1010';
 
-/** Placeholder values shipped in `.env.example`, not real account names. */
 const SAMPLE_USERNAME = /^your[-_]/i;
 
 export function resolveProfileUsername(

@@ -26,7 +26,7 @@ export default function PageTransition({ children }: { children: React.ReactNode
       try {
         hash = decodeURIComponent(rawHash);
       } catch {
-        /* keep the raw hash */
+        hash = rawHash;
       }
 
       frame = window.requestAnimationFrame(() => {
@@ -50,10 +50,6 @@ export default function PageTransition({ children }: { children: React.ReactNode
     };
   }, [pathname, isReduced]);
 
-  // No exit animation / AnimatePresence wait mode: the previous page stays
-  // fully visible until the new route is ready, then swaps in with a quick
-  // fade. (The old wait-mode exit could leave a blank, stuck-at-opacity-0
-  // page if an animation was interrupted.)
   return (
     <motion.div
       key={pathname}

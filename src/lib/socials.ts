@@ -17,5 +17,4 @@ export const CONTACT_EMAIL = EMAIL_SOCIAL_URL.startsWith('mailto:')
   ? EMAIL_SOCIAL_URL.replace(/^mailto:/, '').split('?')[0]
   : 'janvichaturvedi82@gmail.com';
 
-/** Opens Gmail's web composer so the link works without a desktop mail client. */
 export const EMAIL_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}`;

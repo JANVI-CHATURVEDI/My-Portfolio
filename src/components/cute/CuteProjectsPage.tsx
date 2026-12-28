@@ -11,7 +11,6 @@ export default function CuteProjectsPage() {
   const [query, setQuery] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // Pressing "/" anywhere (outside a form field) jumps to the search box.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;

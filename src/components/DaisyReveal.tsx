@@ -6,7 +6,6 @@ import { getLenis } from '../lib/scroll';
 
 declare global {
   interface Window {
-    /** Set once the welcome cover has been used in this document. */
     __ctIntroShown?: boolean;
   }
 }
@@ -19,7 +18,6 @@ const RINGS = [
 
 const SWIPE_THRESHOLD = 32;
 
-// the daisy's centre: florets placed on the golden angle
 const FLORETS = Array.from({ length: 240 }, (_, i) => {
   const q = Math.sqrt((i + 0.5) / 240);
   const a = i * 2.39996;
@@ -37,13 +35,6 @@ const BEADS: readonly (readonly [string, string, string])[] = [
   ['drC', '#ffc861', '#d47605'],
 ];
 
-/**
- * First-visit welcome cover for the home page.
- *
- * Mounted by CuteShell only on `/`, outside `.ct-shell`, so it is server
- * rendered into the initial HTML of the home page and only runs once per
- * document: navigating back home never replays it.
- */
 export default function DaisyReveal({ onDone }: { onDone?: () => void } = {}) {
   const pathname = usePathname();
   const isHome = pathname === '/';
@@ -58,7 +49,6 @@ export default function DaisyReveal({ onDone }: { onDone?: () => void } = {}) {
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const swipeStart = useRef<{ pointerId: number; x: number; y: number } | null>(null);
 
-  // Lock the page while the cover is up; release as soon as it is gone.
   useEffect(() => {
     if (!active || !isHome || gone) return;
     window.__ctIntroShown = true;
@@ -97,7 +87,6 @@ export default function DaisyReveal({ onDone }: { onDone?: () => void } = {}) {
     };
   }, [active, isHome, gone]);
 
-  // Keyboard can open the cover too.
   useEffect(() => {
     if (!active || !isHome || gone) return;
     const onKey = (event: KeyboardEvent) => {
@@ -123,7 +112,6 @@ export default function DaisyReveal({ onDone }: { onDone?: () => void } = {}) {
     return () => window.removeEventListener('keydown', onKey);
   }, [active, isHome, gone, open]);
 
-  // Even without any interaction, the daisy blooms on its own after a few seconds.
   useEffect(() => {
     if (!active || !isHome || gone || open) return;
     const t = window.setTimeout(() => setOpen(true), 4500);
@@ -150,7 +138,6 @@ export default function DaisyReveal({ onDone }: { onDone?: () => void } = {}) {
     if (!open) setOpen(true);
   };
 
-  // Petals lift toward the cursor or finger.
   const liftPetals = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     const w = window.innerWidth;

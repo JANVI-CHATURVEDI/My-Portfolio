@@ -14,11 +14,8 @@ import {
 
 interface ContributionHeatmapProps {
   source: ActivitySource;
-  /** Identifies the selected panel and its accessible label. */
   tabKey: string;
-  /** `contributions` / `submissions`. */
   noun: string;
-  /** Singular tooltip noun. */
   tooltipNoun: string;
   today: string;
 }
@@ -33,10 +30,6 @@ function cellTooltipText(count: number, label: string, noun: string): string {
   return `${formatCount(count)} ${noun} on ${label}`;
 }
 
-/**
- * GitHub-style contribution heatmap: 53 weeks x 7 rows, responsive square cells,
- * month labels top, Mon/Wed/Fri left, and a 5-level accent scale.
- */
 export default function ContributionHeatmap({
   source,
   tabKey,
@@ -156,7 +149,6 @@ export default function ContributionHeatmap({
 }
 
 function FallbackGrid() {
-  // Quiet fallback: empty level-0 grid + message inside the same card.
   const cells = Array.from({ length: WEEKS * DAYS_PER_WEEK });
   return (
     <div className="v2-af-layer">

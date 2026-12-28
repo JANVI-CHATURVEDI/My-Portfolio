@@ -3,48 +3,16 @@ import './glass-folder.css';
 
 import * as React from "react"
 
-/**
- * Glass Folder Cards â€” a folder you can actually use, drawn as an object.
- *
- * Three layers, back to front: a back panel holding a piece of artwork, the
- * files the folder contains, and a frosted-glass front panel that blurs
- * whatever sits behind it. Nothing is a picture of a folder; the files are
- * real elements between real panels, so the glass frosts them as they move.
- *
- * - **Rest**: flat and closed. The tops of the files only just show.
- * - **Hover / focus**: the front panel leans toward you on its bottom hinge
- *   and the files lift a little out of the pocket.
- * - **Open** (click, Enter, Space): the panel falls further forward and the
- *   files rise out and fan, each one a button with its name on it.
- * - **Add** (`+`): a new file drops into the folder, the pocket gives a little
- *   under it, and the count rolls over.
- * - **More** (`Â·Â·Â·`): a frosted menu you can drive from the keyboard.
- *
- * The artwork is generated, not fetched: a domain-warped noise field shaded
- * as a liquid surface, painted once per recipe into a canvas over a few
- * frames and shared between every folder that uses it. Supply `image` to use
- * a picture of your own instead.
- *
- * Self-contained: React is the only import. Styles live in
- * ./glass-folder.css (kept out of JSX to avoid hydration mismatches).
- */
 
 export type ArtPreset = "aurora" | "ember" | "dusk" | "glacier" | "verdant"
 
 export type ArtRecipe = {
-  /** `marble` folds the colours through each other; `streak` pulls them into a long exposure. */
   style: "marble" | "streak"
-  /** Two or more colours, in the order they appear through the field. */
   colors: string[]
-  /** Size of the forms. Lower is larger and calmer. */
   scale?: number
-  /** How hard the field folds into itself. */
   warp?: number
-  /** Direction of the flow, in radians. */
   angle?: number
-  /** Specular highlight on the liquid surface, 0â€“1. */
   gloss?: number
-  /** Dark veins along the folds, 0â€“1. */
   veins?: number
 }
 
@@ -52,64 +20,43 @@ export type FolderArt = ArtPreset | ArtRecipe | "none"
 
 export type FolderFile = {
   name: string
-  /** A short second line: a size, a date, a kind. */
   meta?: string
-  /** Makes the file a picture: a generated artworkâ€¦ */
   art?: ArtPreset | ArtRecipe
-  /** â€¦or an image of your own. Without either, the file is a sheet of paper. */
   image?: string
-  /** Rendered as a link when the folder is open. */
   href?: string
 }
 
 export type FolderMenuItem = {
   label: string
   onSelect?: () => void
-  /** Drawn in red, for the one you would want to think twice about. */
   danger?: boolean
 }
 
 export type GlassFolderProps = {
   label?: string
-  /** The second line. Defaults to the number of files, which rolls as you add. */
   meta?: string
-  /** `light` is milk glass, `dark` is smoked glass. */
   tone?: "light" | "dark"
-  /** What the back panel holds. A preset, your own recipe, or `none` for a plain frosted back. */
   art?: FolderArt
-  /** A different arrangement of the same recipe. */
   seed?: number
-  /** Your own picture for the back panel, instead of generated art. */
   image?: string
-  /** The folder's contents. Read once; after that the folder owns the list. */
   files?: FolderFile[]
-  /** `add` drops new files in, `more` opens a menu, `none` hides the key. */
   action?: "add" | "more" | "none"
-  /** What `add` puts in the folder. Return nothing for an "Untitled" sheet. */
   onAdd?: (files: FolderFile[]) => FolderFile | void
   onFilesChange?: (files: FolderFile[]) => void
-  /** Items for the `more` menu. An Open / Close item is always first. */
   menu?: FolderMenuItem[]
-  /** Where the label sits on the front panel. */
   labelPlacement?: "bottom-left" | "top-left" | "top-right"
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Called when a file is chosen while the folder is open. */
   onFileSelect?: (file: FolderFile, index: number) => void
-  /** Width in px. Everything else scales with it; the height is 0.96 Ã— width. */
   width?: number
-  /** Assemble itself the first time it scrolls into view. */
   appear?: boolean
-  /** Delay before that entrance, in ms â€” for staggering a row of folders. */
   appearDelay?: number
   className?: string
   style?: React.CSSProperties
 }
 
-// #region art
 export const ART_PRESETS: Record<ArtPreset, ArtRecipe> = {
-  // a long exposure: blush, oxblood and steel pulled across the frame
   aurora: {
     style: "streak",
     colors: ["#f4efe9", "#e9c2b8", "#c2433f", "#2a1e2a", "#22395e", "#6f97c2", "#e5edf4"],
@@ -119,7 +66,6 @@ export const ART_PRESETS: Record<ArtPreset, ArtRecipe> = {
     gloss: 0.18,
     veins: 0,
   },
-  // red ink folding through teal-black water
   ember: {
     style: "marble",
     colors: ["#07090c", "#16252c", "#3d5f68", "#1a1416", "#a3201a", "#ef4a2b", "#ff8a5c"],
@@ -129,7 +75,6 @@ export const ART_PRESETS: Record<ArtPreset, ArtRecipe> = {
     gloss: 0.55,
     veins: 0.6,
   },
-  // plum and rust, swirled
   dusk: {
     style: "marble",
     colors: ["#120c18", "#3e2850", "#8f6c9c", "#2b1a24", "#b3502f", "#eab08a", "#fbe7d2"],
@@ -139,7 +84,6 @@ export const ART_PRESETS: Record<ArtPreset, ArtRecipe> = {
     gloss: 0.5,
     veins: 0.5,
   },
-  // cold, pale, nearly white
   glacier: {
     style: "streak",
     colors: ["#f7f8fa", "#d9e2ea", "#9fb4c7", "#e8edf2", "#bccbd8", "#ffffff"],
@@ -149,7 +93,6 @@ export const ART_PRESETS: Record<ArtPreset, ArtRecipe> = {
     gloss: 0.25,
     veins: 0,
   },
-  // moss and brass
   verdant: {
     style: "marble",
     colors: ["#070b08", "#173024", "#4f7a5a", "#141812", "#a7843a", "#e9cf87", "#fbf3d6"],
@@ -161,7 +104,6 @@ export const ART_PRESETS: Record<ArtPreset, ArtRecipe> = {
   },
 }
 
-/** `#rgb` or `#rrggbb` to a triple. Anything unreadable comes back mid-grey. */
 export function hexToRgb(hex: string): [number, number, number] {
   let h = hex.trim().replace(/^#/, "")
   if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]
@@ -169,7 +111,6 @@ export function hexToRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
 
-/** A small, fast, seedable PRNG (mulberry32). */
 export function rng(seed: number): () => number {
   let a = seed >>> 0
   return () => {
@@ -181,14 +122,12 @@ export function rng(seed: number): () => number {
   }
 }
 
-/** A stable small integer for a string, so a file's art follows its name. */
 export function hashString(s: string): number {
   let h = 2166136261
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
   return h >>> 0
 }
 
-/** Seeded gradient noise, summed into fractal octaves with a rotation between each. */
 function makeFbm(seed: number): (x: number, y: number, octaves: number) => number {
   const r = rng(seed)
   const perm = new Uint8Array(512)
@@ -243,23 +182,10 @@ function makeFbm(seed: number): (x: number, y: number, octaves: number) => numbe
 export type ArtJob = {
   width: number
   height: number
-  /** RGBA, ready for `new ImageData(pixels, width, height)`. */
   pixels: Uint8ClampedArray
-  /** Paint up to `rows` more rows. Returns true once the picture is finished. */
   step: (rows: number) => boolean
 }
 
-/**
- * The artwork, as a job that can be spread over several frames.
- *
- * A field is domain-warped twice (each fold feeding the next), then
- * normalised by its own percentiles so every seed spans the whole palette.
- * The field is then treated as the height of a liquid surface: its slope
- * gives a normal, the normal gives diffuse light and a tight specular, and
- * fine striations run along the contours like combed ink. `streak` squeezes
- * the coordinates along one axis first, which turns the same folds into a
- * long-exposure smear.
- */
 export function createArtJob(width: number, height: number, recipe: ArtRecipe, seed: number): ArtJob {
   const w = Math.max(1, Math.round(width))
   const h = Math.max(1, Math.round(height))
@@ -278,9 +204,6 @@ export function createArtJob(width: number, height: number, recipe: ArtRecipe, s
   const ca = Math.cos(angle)
   const sa = Math.sin(angle)
   const m = Math.min(w, h)
-  // The field is sampled on a half-resolution grid (with a one-cell apron) and
-  // brought up with Catmull-Rom, which keeps the slope continuous for the
-  // lighting: a quarter of the noise for no visible loss.
   const gw = Math.ceil(w / 2) + 3
   const gh = Math.ceil(h / 2) + 3
   const G = new Float32Array(gw * gh)
@@ -312,7 +235,6 @@ export function createArtJob(width: number, height: number, recipe: ArtRecipe, s
   }
 
   const upsample = () => {
-    // pixel x sits on grid column x/2 + 1: either exactly on a sample, or halfway
     const cr = (a: number, b: number, c: number, d: number) => (-a + 9 * b + 9 * c - d) / 16
     const T = new Float32Array(w * gh)
     for (let gy = 0; gy < gh; gy++) {
@@ -337,7 +259,6 @@ export function createArtJob(width: number, height: number, recipe: ArtRecipe, s
   }
 
   const colorize = () => {
-    // percentiles from a sample, not a full sort: cheap and just as stable
     const sample: number[] = []
     const stride = Math.max(1, Math.floor(F.length / 4096))
     for (let i = 0; i < F.length; i += stride) sample.push(F[i])
@@ -389,17 +310,12 @@ export function createArtJob(width: number, height: number, recipe: ArtRecipe, s
   return { width: w, height: h, pixels, step }
 }
 
-/** Where a file sits in the fan: -1 â€¦ 1 across the visible stack, 0 for one file. */
 export function fanSlot(index: number, count: number): number {
   return count <= 1 ? 0 : (index / (count - 1)) * 2 - 1
 }
-// #endregion
 
 const recipeOf = (art: ArtPreset | ArtRecipe): ArtRecipe => (typeof art === "string" ? ART_PRESETS[art] : art)
 
-// ---------------------------------------------------------------------------
-// One shared painter: every folder on the page queues its art here and the
-// queue spends a few milliseconds a frame, so a row of folders never janks.
 
 type Painted = HTMLCanvasElement
 const artCache = new Map<string, Promise<Painted>>()
@@ -428,13 +344,11 @@ function pump() {
   requestAnimationFrame(tick)
 }
 
-/** Lower priority paints first: back panels (0) before the files tucked behind glass (1). */
 function paint(recipe: ArtRecipe, seed: number, w: number, h: number, priority: number): Promise<Painted> {
   const key = JSON.stringify([recipe, seed, w, h])
   let p = artCache.get(key)
   if (!p) {
     p = new Promise<Painted>((done) => {
-      // never jump the job already in progress
       let at = queue.length
       while (at > 1 && queue[at - 1].priority > priority) at--
       queue.splice(at, 0, { job: createArtJob(w, h, recipe, seed), priority, done })
@@ -496,13 +410,10 @@ function ArtCanvas({
   )
 }
 
-// ---------------------------------------------------------------------------
-// Geometry, in the folder's own units. The stage is drawn at 340 Ã— 272 and
-// scaled to `width`, so the shapes can be fixed paths.
 
 const W = 340
 const H = 272
-const HEADROOM = 54 // room above the back panel for the files to rise into
+const HEADROOM = 54
 const FRONT_TOP = 74
 const FRONT_H = H - FRONT_TOP
 const SHEET_W = 272
@@ -560,7 +471,6 @@ export default function GlassFolder({
   const menuRef = React.useRef<HTMLDivElement>(null)
 
   const [files, setFiles] = React.useState<FolderFile[]>(initialFiles)
-  // ids survive re-renders so a newly added file is the only one that animates in
   const ids = React.useRef<number[]>(initialFiles.map((_, i) => i))
   const nextId = React.useRef(initialFiles.length)
   const [dropped, setDropped] = React.useState<number | null>(null)
@@ -581,7 +491,6 @@ export default function GlassFolder({
   const k = width / W
   const density = Math.min(1.5, Math.max(1, typeof window === "undefined" ? 1 : window.devicePixelRatio || 1)) * k
 
-  // ---- entrance: assemble the first time the folder is on screen ----------
   React.useEffect(() => {
     if (!appear) return
     const el = rootRef.current
@@ -605,7 +514,6 @@ export default function GlassFolder({
     }
   }, [appear, appearDelay])
 
-  // ---- pointer: light and parallax follow the cursor, no re-renders -------
   React.useEffect(() => {
     const el = rootRef.current
     if (!el) return
@@ -638,12 +546,10 @@ export default function GlassFolder({
     }
   }, [])
 
-  // ---- closed files are out of the tab order ------------------------------
   React.useEffect(() => {
     filesRef.current?.toggleAttribute("inert", !open)
   }, [open])
 
-  // ---- Escape and a press outside close whatever is open ------------------
   React.useEffect(() => {
     if (!open && !menuOpen) return
     const onKey = (e: KeyboardEvent) => {
@@ -669,7 +575,6 @@ export default function GlassFolder({
     }
   }, [open, menuOpen, setOpen])
 
-  // focus the first menu item when the menu opens
   React.useEffect(() => {
     if (menuOpen) menuRef.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus()
   }, [menuOpen])
@@ -705,7 +610,6 @@ export default function GlassFolder({
     else if (e.key === "Tab") setMenuOpen(false)
   }
 
-  // the newest files sit at the front of the stack, nearest the glass
   const start = Math.max(0, files.length - MAX_VISIBLE)
   const visible = files.slice(start)
   const count = files.length
@@ -725,7 +629,6 @@ export default function GlassFolder({
         <div className="gf-tilt">
           <div className="gf-shadow" aria-hidden="true" />
 
-          {/* back panel and its artwork */}
           <div className="gf-back" style={{ clipPath: "path('" + BACK_PATH + "')" }} aria-hidden="true">
             {image ? (
               <img className="gf-art" src={image} alt="" width={W + 24} height={H + 24} draggable={false} />
@@ -738,7 +641,6 @@ export default function GlassFolder({
             <path d={BACK_PATH} />
           </svg>
 
-          {/* the frosted front panel, hinged on its bottom edge */}
           <div
             key={bump}
             className={"gf-front" + (bump ? " gf-front--bump" : "")}
@@ -775,7 +677,6 @@ export default function GlassFolder({
             </div>
           </div>
 
-          {/* the contents: after the glass in tab order, beneath it on screen */}
           <div ref={filesRef} className="gf-files" role="list" aria-label={label + " contents"}>
             {visible.map((file, v) => {
               const id = ids.current[start + v]

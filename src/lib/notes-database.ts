@@ -1,7 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { isRecord } from './request-body';
 
 export const NOTES_ADMIN_COOKIE = 'notes_admin_session';
 const SESSION_SECONDS = 60 * 60 * 12;
+const SUPABASE_TIMEOUT_MS = 10_000;
 
 export interface NotesDatabaseConfig {
   baseUrl: string;
@@ -14,9 +16,8 @@ export function getNotesDatabaseConfig(): NotesDatabaseConfig | null {
   return baseUrl && serviceKey ? { baseUrl, serviceKey } : null;
 }
 
-export function notesDatabaseAuthHeaders(config: NotesDatabaseConfig) {
+function notesDatabaseAuthHeaders(config: NotesDatabaseConfig) {
   const headers = new Headers({ apikey: config.serviceKey });
-  // New sb_secret keys are API keys, not JWTs, so never send them as Bearer tokens.
   if (!config.serviceKey.startsWith('sb_secret_')) headers.set('Authorization', `Bearer ${config.serviceKey}`);
   return headers;
 }
@@ -28,7 +29,12 @@ export async function notesDatabaseRequest(path: string, init: RequestInit = {})
   const authHeaders = notesDatabaseAuthHeaders(config);
   authHeaders.forEach((value, key) => headers.set(key, value));
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-  return fetch(`${config.baseUrl}${path}`, { ...init, headers, cache: 'no-store' });
+  return fetch(`${config.baseUrl}${path}`, {
+    ...init,
+    headers,
+    cache: 'no-store',
+    signal: init.signal ?? AbortSignal.timeout(SUPABASE_TIMEOUT_MS),
+  });
 }
 
 function sessionSecret() {
@@ -61,16 +67,14 @@ export function isNotesAdminAuthorized(request: Request) {
 export async function createNoteImageUrl(path: string, expiresIn = 3600) {
   const config = getNotesDatabaseConfig();
   if (!config) throw new Error('Notes database is not configured.');
-  const response = await fetch(`${config.baseUrl}/storage/v1/object/sign/note-cards/${path}`, {
+  const response = await notesDatabaseRequest(`/storage/v1/object/sign/note-cards/${encodeURIComponent(path)}`, {
     method: 'POST',
-    headers: { ...Object.fromEntries(notesDatabaseAuthHeaders(config)), 'Content-Type': 'application/json' },
     body: JSON.stringify({ expiresIn }),
-    cache: 'no-store',
   });
   if (!response.ok) throw new Error('Could not create a private postcard link.');
-  const result = await response.json() as { signedURL?: string; signedUrl?: string };
-  const signedUrl = result.signedURL ?? result.signedUrl;
-  if (!signedUrl) throw new Error('Storage returned an invalid postcard link.');
+  const result: unknown = await response.json();
+  const signedUrl = isRecord(result) ? result.signedURL ?? result.signedUrl : null;
+  if (typeof signedUrl !== 'string' || !signedUrl) throw new Error('Storage returned an invalid postcard link.');
   return signedUrl.startsWith('http') ? signedUrl : `${config.baseUrl}/storage/v1${signedUrl}`;
 }
 

@@ -20,10 +20,6 @@ const TABS: { id: ActivityTab; label: string }[] = [
   { id: 'leetcode', label: 'leetcode' },
 ];
 
-/**
- * Two-option text toggle. `role="tablist"`, active option gets a 2px accent
- * underline that slides between options (250ms). Keyboard: arrow keys + Home/End.
- */
 export default function ActivityTabs({ active, onChange }: ActivityTabsProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<ActivityTab, HTMLButtonElement | null>>({

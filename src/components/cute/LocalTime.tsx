@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 
 const PLACEHOLDER = '--:--';
 
-/** Live India time used in the hero and footer. */
 export default function LocalTime({
   className = '',
   withSeconds = false,

@@ -1,27 +1,16 @@
-/**
- * Shared types + helpers for the portfolio activity and footer section.
- * Nothing here is hardcoded sample data — real values are fetched server-side.
- */
 
 export type ActivityLevel = 0 | 1 | 2 | 3 | 4;
 
-/** Normalized shape for both GitHub + LeetCode sources. */
 export interface ActivityDay {
-  /** ISO calendar day, `YYYY-MM-DD` (UTC). */
   date: string;
-  /** Raw count for the day (contributions or submissions). */
   count: number;
-  /** 0-4 bucket for the 5-step accent scale. */
   level: ActivityLevel;
 }
 
-/** Result of a server-side source fetch. `available` is false on any failure. */
 export interface ActivitySource {
   available: boolean;
   days: ActivityDay[];
-  /** Sum of counts in the last year (real data). */
   total: number;
-  /** Singular noun for labels, e.g. "contributions" / "submissions". */
   noun: string;
 }
 
@@ -34,10 +23,6 @@ export const MONTHS = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ] as const;
 
-/**
- * Deterministic 0-4 bucket from a raw count.
- * level 0 = none, 1 = low, 2 = medium, 3 = high, 4 = max.
- */
 export function levelOf(count: number): ActivityLevel {
   if (!Number.isFinite(count) || count <= 0) return 0;
   if (count === 1) return 1;
@@ -46,7 +31,6 @@ export function levelOf(count: number): ActivityLevel {
   return 4;
 }
 
-/** `YYYY-MM-DD` for a Date in UTC. */
 export function utcDayKey(d: Date): string {
   const y = d.getUTCFullYear();
   const m = String(d.getUTCMonth() + 1).padStart(2, '0');
@@ -56,17 +40,12 @@ export function utcDayKey(d: Date): string {
 
 export interface HeatCell {
   key: string;
-  /** `YYYY-MM-DD`. */
   date: string;
   count: number;
   level: ActivityLevel;
-  /** Day is after today; rendered as empty level-0, no tooltip. */
   future: boolean;
-  /** 0-based column index (week) for stagger ordering. */
   col: number;
-  /** 0-based row index (weekday). */
   row: number;
-  /** `Mon, Mar 3` style label. */
   label: string;
 }
 
@@ -78,10 +57,6 @@ function dayLabel(iso: string): string {
   return `${wd}, ${mon} ${d.getUTCDate()}`;
 }
 
-/**
- * Build a `weeks` x 7 grid (column-major weeks, Sunday-first) ending on the
- * current week, aligned like a GitHub contribution calendar.
- */
 export function buildWeeks(
   days: ActivityDay[],
   weeks: number = WEEKS,
@@ -120,7 +95,6 @@ export function buildWeeks(
   return cells;
 }
 
-/** Month abbreviation for the first column of each month (top labels). */
 export function monthLabels(cells: HeatCell[], weeks: number = WEEKS): string[] {
   const labels = new Array<string>(weeks).fill('');
   const starts: { col: number; month: number }[] = [];
@@ -135,9 +109,6 @@ export function monthLabels(cells: HeatCell[], weeks: number = WEEKS): string[] 
       lastMonth = m;
     }
   }
-  // A month only gets a label if it spans at least two weeks. This drops a
-  // stub month at the start of the range (e.g. the final week of the previous
-  // month) whose label would otherwise sit on top of the next month's label.
   for (let i = 0; i < starts.length; i++) {
     const next = i + 1 < starts.length ? starts[i + 1].col : weeks;
     if (next - starts[i].col < 2) continue;
@@ -146,17 +117,14 @@ export function monthLabels(cells: HeatCell[], weeks: number = WEEKS): string[] 
   return labels;
 }
 
-/** Sum of real counts over non-future cells. */
 export function gridTotal(cells: HeatCell[]): number {
   return cells.reduce((sum, c) => sum + (c.future ? 0 : c.count), 0);
 }
 
-/** `1,647` style formatting. */
 export function formatCount(n: number): string {
   return n.toLocaleString('en-US');
 }
 
-/** 1st / 2nd / 3rd / 4th ... ordinal, e.g. `650th`. */
 export function ordinal(n: number): string {
   const v = Math.abs(Math.trunc(n));
   const mod100 = v % 100;

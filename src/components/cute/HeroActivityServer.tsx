@@ -1,10 +1,6 @@
 import type { ActivitySource } from '../../lib/activity';
 import HeroActivity from './HeroActivity';
 
-/**
- * Server wrapper that awaits the activity APIs so the hero shell can stream
- * in instantly behind <Suspense> in CuteHero.
- */
 export default async function HeroActivityServer({
   github,
   leetcode,

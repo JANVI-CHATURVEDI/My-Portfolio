@@ -2,10 +2,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Flower } from './Flower';
 
-/**
- * About as a little stack of polaroids — the personal, photo-album side of the
- * site rather than another project folder.
- */
 export default function CuteNavAbout() {
   return (
     <Link

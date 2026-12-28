@@ -3,11 +3,6 @@
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
-/**
- * Small, soft reveal used on section headings and cards. Framer Motion's
- * global `reducedMotion="user"` config turns the transform off for visitors
- * who prefer reduced motion.
- */
 export default function Reveal({
   children,
   delay = 0,

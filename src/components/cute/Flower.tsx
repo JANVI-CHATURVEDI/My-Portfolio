@@ -1,9 +1,5 @@
 import { useId, type CSSProperties } from 'react';
 
-/**
- * The six blooms used across the site. Each is drawn flat and vector-crisp
- * so it stays legible from a 12px title accent up to a 44px loading flower.
- */
 export type FlowerVariant =
   | 'daisy'
   | 'sakura'
@@ -13,25 +9,18 @@ export type FlowerVariant =
   | 'mint';
 
 interface FlowerProps {
-  /** Which bloom to draw. */
   variant?: FlowerVariant;
-  /** Rendered width/height in px. */
   size?: number;
-  /** Degrees of rotation applied to the whole bloom. */
   rotate?: number;
   className?: string;
   style?: CSSProperties;
-  /** @deprecated Ignored — kept so existing call sites don't break. */
   petals?: number;
-  /** @deprecated Use `variant` instead; a legacy colour still picks a bloom. */
   color?: string;
-  /** @deprecated Ignored. */
   center?: string;
 }
 
 const indices = (count: number) => Array.from({ length: count }, (_, i) => i);
 
-/** Map a legacy `--ct-flower-*` colour token onto the nearest bloom. */
 function variantFromColor(color?: string): FlowerVariant {
   if (!color) return 'sakura';
   if (color.includes('peach')) return 'pink-layered';
@@ -42,9 +31,7 @@ function variantFromColor(color?: string): FlowerVariant {
   return 'sakura';
 }
 
-/* Petal shapes point "up" from the centre (50,50) and are rotated per petal. */
 
-/** White daisy — many narrow petals, gold centre. */
 function DaisyBloom() {
   return (
     <>
@@ -76,7 +63,6 @@ function DaisyBloom() {
   );
 }
 
-/** Lavender daisy — many narrow purple petals, yellow centre. */
 function LavenderBloom() {
   return (
     <>
@@ -107,7 +93,6 @@ function LavenderBloom() {
   );
 }
 
-/** Sunflower — alternating yellow/orange pointed petals, brown centre. */
 function SunflowerBloom() {
   return (
     <>
@@ -141,7 +126,6 @@ function SunflowerBloom() {
   );
 }
 
-/** Sakura — five broad pink petals with a small white flower inside. */
 function SakuraBloom() {
   return (
     <>
@@ -179,7 +163,6 @@ function SakuraBloom() {
   );
 }
 
-/** Pink layered bloom — pale petals, deep-pink accents and orange stamens. */
 function PinkLayeredBloom() {
   return (
     <>
@@ -213,7 +196,6 @@ function PinkLayeredBloom() {
   );
 }
 
-/** Mint bloom — hand-drawn petals with a dark outline and sketch lines. */
 function MintBloom() {
   return (
     <>
@@ -251,10 +233,6 @@ function MintBloom() {
   );
 }
 
-/**
- * Flat, vector blooms used for the corner markers and small accents.
- * Six hand-drawn styles, no gradients, so they stay crisp at 12px.
- */
 export function Flower({
   variant,
   size = 18,
@@ -288,10 +266,6 @@ export function Flower({
   );
 }
 
-/**
- * The four blooms that sit on the corners of a card. The parent should be
- * `position: relative` and carry the `ct-host` class so hover can bounce them.
- */
 export function CornerFlowers({ className = '' }: { className?: string }) {
   return (
     <span className={`ct-corners ${className}`} aria-hidden="true">
@@ -303,11 +277,6 @@ export function CornerFlowers({ className = '' }: { className?: string }) {
   );
 }
 
-/**
- * Two blooms that replace the little `+` markers where a full-width dashed
- * rule crosses the content column.
- */
-/** Border pairs rotate per section so the same two blooms don't repeat everywhere. */
 const RULE_PAIRS: [FlowerVariant, FlowerVariant][] = [
   ['pink-layered', 'daisy'],
   ['sakura', 'lavender'],
@@ -326,8 +295,6 @@ export function RuleFlowers({
   position?: 'top' | 'bottom';
   className?: string;
 }) {
-  // useId is stable between server and client for the same tree position,
-  // so each border deterministically gets its own pair without mismatch.
   const numericId = parseInt(useId().replace(/\D/g, ''), 10) || 0;
   const [left, right] = RULE_PAIRS[numericId % RULE_PAIRS.length];
 
@@ -342,11 +309,6 @@ export function RuleFlowers({
   );
 }
 
-/**
- * A few delicate blooms tucked behind the portrait's bottom-left edge,
- * as if gently growing from behind the frame. Bare flowers only — no
- * discs, circles, borders, or detached petals.
- */
 const SCATTER_SLOTS: { size: number; rotate: number; style: CSSProperties }[] = [
   { size: 26, rotate: -12, style: { left: '-12px', bottom: '4px' } },
   { size: 22, rotate: 10, style: { left: '4px', bottom: '-11px' } },

@@ -67,7 +67,7 @@ export async function GET() {
           counts[day] = (counts[day] ?? 0) + (Number(n) || 0);
         }
       } catch {
-        // A malformed calendar just yields an empty heatmap.
+        for (const day of Object.keys(counts)) delete counts[day];
       }
     }
 

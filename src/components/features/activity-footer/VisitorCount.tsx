@@ -5,16 +5,11 @@ import { ordinal } from '../../../lib/activity';
 
 const SESSION_FLAG = 'janvi:visitor-counted';
 
-/**
- * Optional visitor counter. If Vercel KV / Upstash is configured, INCRs once
- * per session and shows the ordinal ("650th"). Otherwise renders nothing
- * (keeps just "Kanpur, India"). Failures are silent.
- */
 export default function VisitorCount() {
   const [label, setLabel] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
 
     let already = false;
     try {
@@ -23,41 +18,38 @@ export default function VisitorCount() {
       already = false;
     }
 
-    // If already counted this session, we don't re-INCR. We still need the
-    // current count, so re-read isn't possible; only show it if we captured it.
     if (already) {
       try {
         const saved = window.sessionStorage.getItem(`${SESSION_FLAG}:n`);
-        if (saved && !cancelled) setLabel(ordinal(Number(saved)));
+        const count = Number(saved);
+        if (Number.isSafeInteger(count) && count > 0) setLabel(ordinal(count));
       } catch {
-        /* ignore */
+        setLabel(null);
       }
       return;
     }
 
     (async () => {
       try {
-        const res = await fetch('/api/v2/visitor', { method: 'POST' });
+        const res = await fetch('/api/v2/visitor', { method: 'POST', signal: controller.signal });
         if (!res.ok) return;
         const json = await res.json();
         if (json?.configured !== true) return;
-        const n = Number(json?.count);
-        if (!Number.isFinite(n)) return;
+        const count = Number(json?.count);
+        if (!Number.isSafeInteger(count) || count < 1 || controller.signal.aborted) return;
+        setLabel(ordinal(count));
         try {
+          window.sessionStorage.setItem(`${SESSION_FLAG}:n`, String(count));
           window.sessionStorage.setItem(SESSION_FLAG, '1');
-          window.sessionStorage.setItem(`${SESSION_FLAG}:n`, String(n));
         } catch {
-          /* ignore */
+          return;
         }
-        if (!cancelled) setLabel(ordinal(n));
       } catch {
-        /* silent fallback */
+        if (!controller.signal.aborted) setLabel(null);
       }
     })();
 
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
   }, []);
 
   if (!label) return null;

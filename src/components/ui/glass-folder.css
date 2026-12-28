@@ -92,13 +92,12 @@ canvas.gf-art[data-ready] { opacity: 1; filter: none; }
 .gf-back-rim path { stroke: rgba(255, 255, 255, .45); stroke-width: 1; }
 .gf-root[data-tone="dark"] .gf-back-rim path { stroke: rgba(255, 255, 255, .16); }
 
-/* ---- files ---------------------------------------------------------------- */
 .gf-files {
   position: absolute;
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  /* nothing hangs out of the bottom of the pocket, however tall the stack */
+
   clip-path: inset(-400px -400px 10px -400px);
 }
 .gf-sheet-slot { display: contents; }
@@ -217,7 +216,6 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
   100% { translate: 0 0; rotate: 0deg; opacity: 1; }
 }
 
-/* ---- front glass ----------------------------------------------------------- */
 .gf-front {
   position: absolute;
   left: 0;
@@ -306,7 +304,6 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
   to { opacity: 1; translate: 0 0; filter: blur(0); }
 }
 
-/* ---- the key: + or Â·Â·Â· ------------------------------------------------------ */
 .gf-key {
   all: unset;
   box-sizing: border-box;
@@ -361,7 +358,6 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
 .gf-glyph--more { width: 30px; height: 12px; stroke-width: 1.7; }
 @keyframes gf-turn { from { rotate: -90deg; } to { rotate: 0deg; } }
 
-/* ---- menu ------------------------------------------------------------------- */
 .gf-menu {
   position: absolute;
   right: 22px;
@@ -400,7 +396,6 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
 .gf-menu-item--danger { color: #d92d20; }
 .gf-root[data-tone="dark"] .gf-menu-item--danger { color: #ff6b5e; }
 
-/* ---- entrance: the folder assembles itself ---------------------------------- */
 .gf-root:not([data-entered]) .gf-back,
 .gf-root:not([data-entered]) .gf-back-rim { translate: 0 22px; opacity: 0; }
 .gf-root:not([data-entered]) .gf-sheet { translate: 0 -120px; opacity: 0; }

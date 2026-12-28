@@ -8,13 +8,6 @@ type Props = {
   children: ReactNode;
 };
 
-/**
- * The bronze medal card is the trigger for a viewport-sized reveal: the real
- * medal photograph hangs from a ribbon that starts at the very top of the
- * portfolio and drops down when the card is hovered (desktop) or tapped
- * (touch). The overlay lives in a portal so fixed positioning is never trapped
- * by a transformed ancestor, and it never captures pointer events.
- */
 export default function BronzeMedalReveal({ children }: Props) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -130,7 +123,6 @@ export default function BronzeMedalReveal({ children }: Props) {
                 <div className="ct-medal-swing">
                   <div className="ct-medal-assembly">
                     <span className="ct-medal-ribbon" />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       className="ct-medal-img"
                       src="/medals/bronze-medal.webp"

@@ -1,4 +1,3 @@
--- Run this once in the Supabase SQL Editor for the portfolio project.
 create extension if not exists pgcrypto;
 
 create table if not exists public.note_submissions (
@@ -31,8 +30,6 @@ on conflict (id) do nothing;
 alter table public.note_submissions enable row level security;
 alter table public.note_collection_settings enable row level security;
 
--- Browser roles cannot read or change private submissions. The server uses
--- the service role key and performs the approval check before public display.
 revoke all on public.note_submissions from anon, authenticated;
 revoke all on public.note_collection_settings from anon, authenticated;
 

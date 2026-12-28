@@ -1,8 +1,4 @@
-﻿/* ==========================================================================
-   Cute redesign — soft monochrome skin for the dashed-grid portfolio layout
-   ========================================================================== */
-
-html[data-design='cute'] {
+﻿html[data-design='cute'] {
   --ct-bg: #fcfcfc;
   --ct-bg-soft: #ffffff;
   --ct-surface: rgba(255, 255, 255, 0.72);
@@ -44,7 +40,6 @@ html[data-design='cute'] {
   --font-mono: var(--font-friendly), var(--font-inter), system-ui, sans-serif;
   --font-hand: var(--font-hand), 'Caveat', cursive;
 
-  /* Legacy bridges for the shared activity/footer/quick-note styles. */
   --paper: var(--ct-bg);
   --paper-rgb: 251 250 247;
   --paper-soft: var(--ct-surface-strong);
@@ -170,8 +165,6 @@ html.dark[data-design='cute'] {
   color-scheme: dark;
 }
 
-/* Dark boxes stay pure black: no gradient wash on the quote card, and the
-   heatmap's empty cells are black too (their dashed outlines draw the grid). */
 html[data-design='cute'][data-theme='dark'] .ct-quote {
   background: var(--ct-surface);
 }
@@ -180,8 +173,6 @@ html[data-design='cute'][data-theme='dark'] .ct-hero-activity .v2-af-heatmap {
   --af-surface-2: #000000;
 }
 
-/* Resting tinted fills (icon tiles, pills, tags) also go pure black in
-   dark mode — their dashed outlines and text carry the shape. */
 html[data-design='cute'][data-theme='dark'] .ct-cert-icon,
 html[data-design='cute'][data-theme='dark'] .ct-education-icon,
 html[data-design='cute'][data-theme='dark'] .ct-open-pill,
@@ -202,8 +193,6 @@ html[data-design='cute'] body {
   color: var(--ct-ink);
 }
 
-/* Full-bleed 100vw rules would otherwise overflow by the classic
-   scrollbar width on Windows and spawn a horizontal scrollbar. */
 html[data-design='cute'],
 html[data-design='cute'] body {
   overflow-x: hidden;
@@ -250,10 +239,6 @@ html[data-design='cute'] body::after {
   }
 }
 
-/* --------------------------------------------------------------------------
-   Shell + dashed rules
-   -------------------------------------------------------------------------- */
-
 .ct-shell {
   position: relative;
   z-index: 1;
@@ -285,8 +270,7 @@ html[data-design='cute'] body::after {
   position: absolute;
   right: 0;
   left: 0;
-  /* Flowers paint above everything in the shell (lines, cards, media) —
-     nothing ever draws over a bloom. */
+
   z-index: 999;
   height: 0;
   pointer-events: none;
@@ -330,19 +314,13 @@ html[data-design='cute'] body::after {
   transform: translateY(-50%) rotate(13deg) scale(1.14);
 }
 
-/* --------------------------------------------------------------------------
-   Corner blooms for cards
-   -------------------------------------------------------------------------- */
-
 .ct-corners {
-  /* One size + one clearance everywhere: flowers sit fully outside the card
-     corner, `--ct-corner-gap` px clear of both edges they face. The reach
-     (size + gap = 24px) fits inside the 30px section padding. */
+
   --ct-corner-size: 18px;
   --ct-corner-gap: 6px;
   position: absolute;
   inset: 0;
-  /* Above the card's own media/text and any neighbouring layers. */
+
   z-index: 60;
   pointer-events: none;
 }
@@ -393,12 +371,6 @@ html[data-design='cute'] body::after {
   transform: translate(1px, 2px) rotate(-12deg) scale(1.14);
 }
 
-/* Collision-free junctions: where two cards meet, the flowers that would
-   face each other across the gap are dropped, so no two blooms ever touch.
-   Outer corners always keep theirs. */
-
-/* Vertical lists: every card keeps its bottom flowers; only the first
-   card keeps its top pair (there is section padding above it). */
 .ct-cert-list > *:not(:first-child) .ct-corner--tl,
 .ct-cert-list > *:not(:first-child) .ct-corner--tr,
 .ct-education-list > *:not(:first-child) .ct-corner--tl,
@@ -406,8 +378,6 @@ html[data-design='cute'] body::after {
   display: none;
 }
 
-/* Two-column grids: inner corners (facing the centre gap) are dropped,
-   and rows below the first keep only their bottom flowers. */
 @media (min-width: 768px) {
   .ct-stack-grid > *:nth-child(odd) .ct-corner--tr,
   .ct-stack-grid > *:nth-child(odd) .ct-corner--br,
@@ -428,20 +398,12 @@ html[data-design='cute'] body::after {
   }
 }
 
-/* --------------------------------------------------------------------------
-   Header
-   -------------------------------------------------------------------------- */
-
 .ct-header {
   position: relative;
   z-index: 20;
   background: color-mix(in srgb, var(--ct-bg) 70%, transparent);
 }
 
-/* Full-width dashed rule below the nav row — the same rule that opens
-   every section, now owned by the header so it appears on every page
-   (including the components docs, whose first section has no rule of
-   its own). Its flowers come from <RuleFlowers position="bottom" />. */
 .ct-header::after {
   position: absolute;
   bottom: 0;
@@ -518,10 +480,6 @@ html[data-design='cute'] body::after {
   gap: 10px;
 }
 
-/* --------------------------------------------------------------------------
-   Nav folder
-   -------------------------------------------------------------------------- */
-
 .ct-nav-folder {
   position: relative;
   z-index: 1;
@@ -535,7 +493,6 @@ html[data-design='cute'] body::after {
   transition: transform 420ms cubic-bezier(0.34, 1.4, 0.5, 1);
 }
 
-/* Hover lifts the folder and gives the cards room to fan out. */
 .ct-nav-folder:hover,
 .ct-nav-folder:focus-within {
   z-index: 30;
@@ -543,7 +500,6 @@ html[data-design='cute'] body::after {
   animation: ct-folder-bounce 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* A quick squash-and-stretch bounce when the folder opens. */
 @keyframes ct-folder-bounce {
   0% {
     transform: scale(1) translateY(0);
@@ -565,21 +521,15 @@ html[data-design='cute'] body::after {
   }
 }
 
-/* The file cards pop out one after another once the folder opens. */
 .ct-nav-folder .gf-root[data-open] .gf-sheet {
   transition-delay: calc(var(--gf-depth) * 70ms);
 }
 
-/* The folder is icon-sized here, so its text is too small to read. */
 .ct-nav-folder .gf-label,
 .ct-nav-folder .gf-sheet-head,
 .ct-nav-folder .gf-lines {
   display: none;
 }
-
-/* --------------------------------------------------------------------------
-   Nav objects — a photo stack for about, a sealed letter for say hi
-   -------------------------------------------------------------------------- */
 
 .ct-nav-object {
   position: relative;
@@ -606,8 +556,6 @@ html[data-design='cute'] body::after {
   outline: 2px solid var(--ct-line-strong);
   outline-offset: 2px;
 }
-
-/* --- about: a stack of polaroids ---------------------------------------- */
 
 .ct-photo-stack {
   position: relative;
@@ -684,8 +632,6 @@ html[data-design='cute'] body::after {
 .ct-nav-photos:focus-visible .ct-photo-pin {
   transform: translate(2px, -2px) rotate(16deg) scale(1.1);
 }
-
-/* --- say hi: a sealed letter -------------------------------------------- */
 
 .ct-letter {
   position: relative;
@@ -859,10 +805,6 @@ html[data-design='cute']:not([data-theme='dark']) .ct-theme-moon {
   display: none;
 }
 
-/* --------------------------------------------------------------------------
-   Hero
-   -------------------------------------------------------------------------- */
-
 @keyframes ct-hero-rise {
   from {
     opacity: 0;
@@ -945,9 +887,6 @@ html[data-design='cute']:not([data-theme='dark']) .ct-theme-moon {
   object-fit: cover;
 }
 
-/* A few delicate blooms layered over the portrait's bottom-left edge.
-   Bare flowers only — no discs, circles, or borders. The scatter layer
-   sits above the portrait (z-index 2) so blooms rest on top of the frame. */
 .ct-portrait-scatter {
   position: absolute;
   inset: 0;
@@ -1223,10 +1162,6 @@ html.dark[data-design='cute'] .ct-btn--primary {
   transform: translateY(-2px) scale(1) rotate(8deg);
 }
 
-/* --------------------------------------------------------------------------
-   Hero activity graph
-   -------------------------------------------------------------------------- */
-
 .ct-hero-activity {
   margin-top: 30px;
   padding-top: 22px;
@@ -1361,10 +1296,6 @@ html.dark[data-design='cute'] .ct-btn--primary {
   box-shadow: var(--ct-shadow);
 }
 
-/* --------------------------------------------------------------------------
-   Shared section bits
-   -------------------------------------------------------------------------- */
-
 .ct-section-head {
   display: flex;
   flex-wrap: wrap;
@@ -1374,8 +1305,6 @@ html.dark[data-design='cute'] .ct-btn--primary {
   margin-bottom: 20px;
 }
 
-/* The gallery fan already brings its own breathing room, so the heading
-   sits closer to it than to ordinary section content. */
 .ct-gallery-section .ct-section-head {
   margin-bottom: 4px;
 }
@@ -1408,11 +1337,6 @@ html.dark[data-design='cute'] .ct-btn--primary {
   transform: rotate(28deg) scale(1.15);
 }
 
-/* --------------------------------------------------------------------------
-   Gallery: small-screen photo line + full-size viewer
-   -------------------------------------------------------------------------- */
-
-/* One endless line of photos drifting right to left; the edges fade out. */
 .gallery-marquee {
   position: relative;
   overflow: hidden;
@@ -1427,7 +1351,6 @@ html.dark[data-design='cute'] .ct-btn--primary {
   animation: gallery-marquee 46s linear infinite;
 }
 
-/* Paused while a photo is open, or while the line is hovered. */
 .gallery-marquee-track.is-paused,
 .gallery-marquee:hover .gallery-marquee-track {
   animation-play-state: paused;
@@ -1471,7 +1394,6 @@ html.dark[data-design='cute'] .ct-btn--primary {
   }
 }
 
-/* Full-size viewer: the original file, fit to the screen. */
 .gallery-lightbox {
   position: fixed;
   inset: 0;
@@ -1511,18 +1433,11 @@ html.dark[data-design='cute'] .ct-btn--primary {
   cursor: pointer;
 }
 
-/* --------------------------------------------------------------------------
-   Components library
-   -------------------------------------------------------------------------- */
-
-/* Same column as every other portfolio page. */
 html[data-design='cute'] .v2-component-library {
   width: 100%;
   padding: 36px 30px 36px;
 }
 
-/* Docs sections carry their own bottom padding, so the page ends flush
-   after the last section's gap. */
 html[data-design='cute'] .v2-component-doc-page {
   width: 100%;
   padding: 36px 30px 0;
@@ -1539,8 +1454,6 @@ html[data-design='cute'] .v2-component-doc-page {
   }
 }
 
-/* Text follows the portfolio's own voice: small labels, display heading,
-   soft body copy. */
 html[data-design='cute'] .v2-component-intro h1 {
   color: var(--ct-ink);
   font-family: var(--font-display);
@@ -1648,7 +1561,6 @@ html[data-design='cute'] .ct-lib-search > button {
   cursor: pointer;
 }
 
-/* Cards keep the portfolio's dashed-paper look. */
 html[data-design='cute'] .v2-component-library-card {
   border: 1px dashed var(--ct-line-strong);
   border-radius: 18px;
@@ -1659,7 +1571,6 @@ html[data-design='cute'] .v2-component-library-card {
     box-shadow 320ms ease;
 }
 
-/* The "On this page" rail starts level with the preview toolbar. */
 html[data-design='cute'] .v2-component-toc {
   padding-top: 36px;
 }
@@ -1687,7 +1598,6 @@ html[data-design='cute'] .v2-component-library-preview > span {
   letter-spacing: 0.04em;
 }
 
-/* Card titles follow the site's heading voice: display font, 600, lowercase. */
 html[data-design='cute'] .v2-component-library-card-title h2 {
   font-family: var(--font-display), sans-serif;
   font-weight: 600;
@@ -1791,10 +1701,6 @@ html[data-design='cute'] .v2-component-library-card-title h2 {
   font-size: 0.92rem;
   line-height: 1.7;
 }
-
-/* --------------------------------------------------------------------------
-   Experience timeline
-   -------------------------------------------------------------------------- */
 
 .ct-timeline {
   position: relative;
@@ -2005,7 +1911,6 @@ html[data-design='cute'] .v2-component-library-card-title h2 {
   background: color-mix(in srgb, var(--ct-butter) 26%, transparent);
 }
 
-/* The certificate a role earned, linked from the expanded record. */
 .ct-timeline-cert {
   display: inline-flex;
   align-items: center;
@@ -2036,10 +1941,6 @@ html[data-design='cute'] .v2-component-library-card-title h2 {
   border-color: color-mix(in srgb, var(--ct-flower-lavender) 80%, var(--ct-line-strong));
   background: color-mix(in srgb, var(--ct-flower-lavender) 24%, var(--ct-surface));
 }
-
-/* --------------------------------------------------------------------------
-   Certifications
-   -------------------------------------------------------------------------- */
 
 .ct-certifications .ct-section-head {
   margin-bottom: 20px;
@@ -2094,7 +1995,6 @@ a.ct-cert-card:hover {
   box-shadow: var(--ct-shadow-lift);
 }
 
-/* Each kind of recognition gets its own soft tint. */
 .ct-cert-card[data-kind='trophy'] {
   --cert-tint: var(--ct-flower-butter);
 }
@@ -2137,9 +2037,6 @@ a.ct-cert-card:hover .ct-cert-icon {
   transform: rotate(-7deg) scale(1.06);
 }
 
-/* The Kho-Kho card is the trigger for a full-viewport medal reveal. The actual
-   medal photograph hangs from a ribbon that starts at the top edge of the
-   portfolio, drops into view, and swings until the pointer leaves. */
 .ct-cert-card--bronze {
   cursor: pointer;
 }
@@ -2190,14 +2087,10 @@ a.ct-cert-card:hover .ct-cert-icon {
   --medal-ribbon: clamp(130px, 22vh, 220px);
   position: relative;
   width: var(--medal-w);
-  /* Padding, not a child margin: a top margin would collapse through the
-     wrapper and pull the whole assembly down instead of the medal. */
+
   padding-top: var(--medal-ribbon);
 }
 
-/* The ribbon continues the red band that is already threaded through the
-   medal's bail, so the cut-out image joins it without a visible seam. The
-   sweep of highlights keeps it looking like satin rather than flat vector. */
 .ct-medal-ribbon {
   position: absolute;
   top: 0;
@@ -2305,9 +2198,6 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
   transform: translate(2px, -2px);
   color: var(--ct-ink);
 }
-/* --------------------------------------------------------------------------
-   Project list
-   -------------------------------------------------------------------------- */
 
 .ct-project-toolbar {
   display: flex;
@@ -2531,9 +2421,6 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
   object-fit: contain;
 }
 
-/* Window cards — the original pre-redesign project card shape (borderless
-   card, browser-window media, footer meta), adapted to dashed lines and
-   pure-black surfaces. */
 .ct-window-card {
   position: relative;
   display: flex;
@@ -2689,7 +2576,6 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
   white-space: nowrap;
 }
 
-/* Tech icon stack: dashed rings instead of the original solid shadow ring. */
 .ct-window-card .v2-tech-item {
   border: 1px dashed var(--ct-line);
   background: var(--ct-surface);
@@ -2747,8 +2633,6 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
   transform: translate(1px, -1px);
 }
 
-/* Whole-card click: the title link stretches over the card/row so any
-   click opens the detail page; real controls stay above it. */
 .ct-window-title a::after,
 .ct-project-title::after {
   content: '';
@@ -2792,10 +2676,6 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
 .ct-all-projects:hover svg {
   transform: translateX(4px);
 }
-
-/* --------------------------------------------------------------------------
-   Hanging preview card
-   -------------------------------------------------------------------------- */
 
 .ct-hang-anchor {
   position: fixed;
@@ -2949,10 +2829,6 @@ html.dark[data-design='cute'] .ct-hang-card {
   transform: translateX(-50%);
 }
 
-/* --------------------------------------------------------------------------
-   Quick note
-   -------------------------------------------------------------------------- */
-
 .ct-notes-section .v2-note-shelf {
   margin: 0;
   padding: clamp(30px, 5vw, 48px);
@@ -3017,10 +2893,6 @@ html.dark[data-design='cute'] .ct-hang-card {
   margin-top: 22px;
 }
 
-/* --------------------------------------------------------------------------
-   Components pages — the portfolio's full-width dashed rules
-   -------------------------------------------------------------------------- */
-
 .v2-component-doc-header,
 .v2-component-intro {
   position: relative;
@@ -3049,8 +2921,7 @@ html.dark[data-design='cute'] .ct-hang-card {
   content: '';
   position: absolute;
   top: 0;
-  /* Sections live in the left content column; offset recentres the
-     full-width rule on the page (sidebar is 142px + 28px gap). */
+
   left: calc(50% + 85px);
   width: 100vw;
   transform: translateX(-50%);
@@ -3062,9 +2933,6 @@ html.dark[data-design='cute'] .ct-hang-card {
   display: none;
 }
 
-/* The intro's bottom margin was folded into padding inside its rule, so
-   the first card would sit flush on the line — give the space back
-   below the line instead. */
 .v2-component-library-card {
   margin-top: 36px;
 }
@@ -3077,11 +2945,6 @@ html.dark[data-design='cute'] .ct-hang-card {
   margin-top: 36px;
 }
 
-/* Rule flowers belong where the horizontal rule crosses the shell's
-   vertical rails. These columns are inset from the rails by the page
-   padding (30px), so push the blooms out by that much. Docs sections
-   also sit left of the TOC sidebar (142px + 28px gap), so their right
-   bloom travels the sidebar width too. */
 .v2-component-intro .ct-rule-flower--left,
 .v2-component-doc-header .ct-rule-flower--left,
 .v2-component-doc-section .ct-rule-flower--left {
@@ -3098,7 +2961,7 @@ html.dark[data-design='cute'] .ct-hang-card {
 }
 
 @media (max-width: 767px) {
-  /* Page padding drops to 18px here; the blooms follow it out. */
+
   .v2-component-intro,
   .v2-component-doc-header {
     padding-bottom: 24px;
@@ -3144,15 +3007,10 @@ html.dark[data-design='cute'] .ct-hang-card {
     margin-top: 24px;
   }
 
-  /* Single-column docs layout: no sidebar to cross. */
   .v2-component-doc-section .ct-rule-flower--right {
     right: -24px;
   }
 }
-
-/* --------------------------------------------------------------------------
-   Archive page
-   -------------------------------------------------------------------------- */
 
 .ct-archive-head {
   display: grid;
@@ -3244,10 +3102,6 @@ html.dark[data-design='cute'] .ct-hang-card {
   text-align: center;
 }
 
-/* --------------------------------------------------------------------------
-   Project detail
-   -------------------------------------------------------------------------- */
-
 .ct-back-link {
   display: inline-flex;
   align-items: center;
@@ -3265,10 +3119,6 @@ html.dark[data-design='cute'] .ct-hang-card {
   color: var(--ct-ink);
   transform: translateX(-2px);
 }
-
-/* --------------------------------------------------------------------------
-   About page
-   -------------------------------------------------------------------------- */
 
 .ct-about-top {
   display: grid;
@@ -3551,16 +3401,11 @@ html.dark[data-design='cute'] .ct-hang-card {
   font-size: 0.66rem;
 }
 
-/* --------------------------------------------------------------------------
-   Footer
-   -------------------------------------------------------------------------- */
-
 .ct-footer {
   position: relative;
   padding: 36px 30px 0;
 }
 
-/* Full-width rule cutting across the whole portfolio above the footer. */
 .ct-footer::before {
   position: absolute;
   top: 0;
@@ -3648,8 +3493,6 @@ html.dark[data-design='cute'] .ct-hang-card {
   color: var(--ct-ink);
 }
 
-/* Supplied signature artwork (transparent cut-out of public/Janvi.jpg).
-   Inverted in dark mode so the black lettering becomes white. */
 .ct-footer-signature-img {
   display: block;
   width: auto;
@@ -3755,14 +3598,10 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
   display: block;
 }
 
-/* --------------------------------------------------------------------------
-   Cursor, loading, page transition
-   -------------------------------------------------------------------------- */
-
 .ct-cursor-root {
   position: fixed;
   inset: 0;
-  /* Above every overlay in the app (the tallest is 999). */
+
   z-index: 1000;
   overflow: hidden;
   pointer-events: none;
@@ -3826,10 +3665,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
   z-index: 21;
 }
 
-/* --------------------------------------------------------------------------
-   Responsive
-   -------------------------------------------------------------------------- */
-
 @media (max-width: 767px) {.ct-shell {
     width: calc(100% - 24px);
     border-inline: none;
@@ -3878,8 +3713,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
     padding: 3px 7px;
   }
 
-  /* Slimmer timeline rail on mobile: narrower marker column and gap so
-     the cards themselves get more text width. */
   .ct-timeline-item {
     grid-template-columns: 18px minmax(0, 1fr);
     gap: 4px;
@@ -3899,8 +3732,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
     left: 8px;
   }
 
-  /* Tighter text rhythm on small screens: closer line spacing and a few
-     smaller breathers so sections feel more compact and premium. */
   .ct-bio {
     gap: 10px;
     line-height: 1.55;
@@ -3983,9 +3814,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
     padding-top: 18px;
   }
 
-  /* Small screens: tighten weekday column and cell gaps so each cell
-     gets as much of the available width as possible (no scrolling,
-     no scrollbar), and shrink the labels slightly. */
   .ct-hero-activity .v2-af-heatmap {
     --af-cell-gap: 1.5px;
     --af-weekday-w: 20px;
@@ -4078,10 +3906,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
     grid-template-columns: 1fr;
   }
 
-  /* Mobile keeps stacks single-column, so grids follow the list rule:
-     bottom flowers on every card, top flowers only on the first. Corner
-     blooms shrink so their reach (13 + 3 = 16px) fits the 18px section
-     padding without crossing the shell rail. */
   .ct-corners {
     --ct-corner-size: 13px;
     --ct-corner-gap: 3px;
@@ -4113,8 +3937,7 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
 }
 
 @media (max-width: 550px) {
-  /* Intro paragraph drops below the portrait/heading row on very small
-     screens; heading and location stay beside the image. */
+
   .ct-about-top {
     grid-template-areas:
       "portrait copy"
@@ -4152,9 +3975,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
     display: none;
   }
 
-  /* Small screens: the issuer + year used to squeeze the title into an
-     ellipsis ("Fi… TNX-CODATHON"). Give the title its own wrapping line
-     and let issuer/year sit underneath it. */
   .ct-cert-card {
     align-items: flex-start;
     padding: 10px 12px;
@@ -4265,10 +4085,6 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
     display: none;
   }
 }
-
-/* --------------------------------------------------------------------------
-   Reduced motion
-   -------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {.ct-portrait-scatter svg, .ct-open-dot, .ct-hang-sway, .ct-portrait-shell, .ct-hero-identity, .ct-bio, .ct-hero-actions, .ct-hero-activity {
     animation: none !important;

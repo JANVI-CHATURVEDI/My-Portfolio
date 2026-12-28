@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { CONTACT_EMAIL } from '../../../lib/socials';
-import { getNotesDatabaseConfig, normalizeNoteText, notesDatabaseAuthHeaders, notesDatabaseRequest, sameOrigin } from '../../../lib/notes-database';
+import { getNotesDatabaseConfig, normalizeNoteText, notesDatabaseRequest, sameOrigin } from '../../../lib/notes-database';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -94,19 +94,13 @@ export async function POST(request: Request) {
 
   const id = randomUUID();
   const imagePath = `${id}.png`;
-  const config = getNotesDatabaseConfig();
-  if (!config) return responseError(503, 'Notes are not available yet.');
   const imageBody = new ArrayBuffer(cardBytes.byteLength);
   new Uint8Array(imageBody).set(cardBytes);
   try {
-    const uploadHeaders = notesDatabaseAuthHeaders(config);
-    uploadHeaders.set('Content-Type', 'image/png');
-    uploadHeaders.set('x-upsert', 'false');
-    const upload = await fetch(`${config.baseUrl}/storage/v1/object/note-cards/${imagePath}`, {
+    const upload = await notesDatabaseRequest(`/storage/v1/object/note-cards/${imagePath}`, {
       method: 'POST',
-      headers: uploadHeaders,
+      headers: { 'Content-Type': 'image/png', 'x-upsert': 'false' },
       body: imageBody,
-      cache: 'no-store',
     });
     if (!upload.ok) throw new Error('Postcard upload failed.');
 

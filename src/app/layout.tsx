@@ -93,8 +93,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
-        {/* Covers the page from the very first paint, even before the
-            stylesheet / hydration is ready, so the intro always comes first. */}
         <style dangerouslySetInnerHTML={{ __html: introCriticalCss }} />
       </head>
       <body className={`${inter.className} font-sans antialiased`}>

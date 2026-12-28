@@ -427,7 +427,7 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             firstVisit = localStorage.getItem(INTRO_KEY) !== 'true';
         }
         catch {
-            // Keep Puff usable when browser storage is unavailable.
+            firstVisit = false;
         }
         const stageEl = document.querySelector('[data-puff-stage]');
         const ZONE_PAD = 30;
@@ -1320,7 +1320,7 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
                     localStorage.setItem(INTRO_KEY, 'true');
                 }
                 catch {
-                    // The introduction can still be shown without persisting it.
+                    console.debug('Puff could not save the introduction preference.');
                 }
                 say('happy|Hi! I’m Puff, Janvi’s little cloud. ☁️~I’m your little friend around here.', 'happy');
                 return;

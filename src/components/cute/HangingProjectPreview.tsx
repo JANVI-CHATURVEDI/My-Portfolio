@@ -19,11 +19,6 @@ const leave: Transition = {
   ease: [0.4, 0, 1, 1],
 };
 
-/**
- * One glassy preview card suspended from the top of the viewport. The outer
- * motion element drops in with a spring; the inner element adds a tiny sway so
- * it reads as "hanging" rather than simply sliding.
- */
 export default function HangingProjectPreview({
   project,
 }: {
