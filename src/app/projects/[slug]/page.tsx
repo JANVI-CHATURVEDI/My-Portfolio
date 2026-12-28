@@ -4,8 +4,12 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, CalendarDays, Github, Globe2, UserRound } from 'lucide-react';
 import { projects } from '../../../data/content';
 import { loginSlug } from '../../../data/portfolio';
+import { projectDetails } from '../../../data/projectDetails';
 import { Flower, RuleFlowers } from '../../../components/cute/Flower';
 import Reveal from '../../../components/cute/Reveal';
+import ProjectCaseStudy from '../../../components/cute/ProjectCaseStudy';
+import MoreProjects from '../../../components/cute/MoreProjects';
+import LearningSection from '../../../components/cute/LearningSection';
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: loginSlug(project.name) }));
@@ -23,6 +27,7 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
   if (!project) notFound();
 
   const status = project.status === 'completed' ? 'live' : 'in progress';
+  const detail = projectDetails[project.id];
 
   return (
     <main className="ct-main ct-detail">
@@ -54,6 +59,31 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
                 <li key={tag}>{tag}</li>
               ))}
             </ul>
+
+            <div className="ct-detail-actions">
+              {project.link ? (
+                <a
+                  className="ct-btn ct-btn--primary"
+                  href={project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  view live project
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              ) : null}
+              {project.github ? (
+                <a
+                  className="ct-btn ct-btn--soft"
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Github size={15} aria-hidden="true" />
+                  view source
+                </a>
+              ) : null}
+            </div>
           </div>
         </Reveal>
 
@@ -86,7 +116,7 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
           <div className="ct-detail-copy">
             <p className="ct-section-kicker">overview</p>
             <h2 className="ct-detail-title">
-              about the project
+              what i built
               <Flower
                 className="ct-title-flower"
                 variant="lavender"
@@ -95,7 +125,7 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
               />
             </h2>
             <p className="ct-detail-body">
-              {project.longDescription ?? project.description}
+              {detail?.overview ?? project.longDescription ?? project.description}
             </p>
           </div>
 
@@ -125,65 +155,11 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
         </div>
       </section>
 
-      {project.features?.length ? (
-        <section className="ct-section ct-feature-section">
-          <RuleFlowers position="top" />
+      {detail ? <ProjectCaseStudy detail={detail} /> : null}
 
-          <p className="ct-section-kicker">what it does</p>
-          <h2 className="ct-detail-title">
-            features
-            <Flower
-              className="ct-title-flower"
-              variant="sunflower"
-              size={14}
-              rotate={12}
-            />
-          </h2>
+      <MoreProjects currentId={project.id} />
 
-          <ul className="ct-feature-list">
-            {project.features.map((feature, index) => (
-              <li key={feature}>
-                <span className="ct-feature-num">{String(index + 1).padStart(2, '0')}</span>
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section className="ct-section ct-detail-links">
-        <RuleFlowers position="top" />
-
-        <Link href="/projects" className="ct-back-link">
-          <ArrowLeft size={14} aria-hidden="true" />
-          back to all projects
-        </Link>
-
-        <div className="ct-detail-actions">
-          {project.link ? (
-            <a
-              className="ct-btn ct-btn--primary"
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              view live project
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-          ) : null}
-          {project.github ? (
-            <a
-              className="ct-btn ct-btn--soft"
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Github size={15} aria-hidden="true" />
-              view source
-            </a>
-          ) : null}
-        </div>
-      </section>
+      {detail ? <LearningSection detail={detail} /> : null}
     </main>
   );
 }

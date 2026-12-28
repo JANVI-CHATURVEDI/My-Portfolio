@@ -17,6 +17,8 @@ const RINGS = [
   { n: 13, len: 27, w: 9.5, off: 0.2, z: 56 },
 ];
 
+const SWIPE_THRESHOLD = 32;
+
 // the daisy's centre: florets placed on the golden angle
 const FLORETS = Array.from({ length: 240 }, (_, i) => {
   const q = Math.sqrt((i + 0.5) / 240);
@@ -52,6 +54,9 @@ export default function DaisyReveal({ onDone }: { onDone?: () => void } = {}) {
   const [open, setOpen] = useState(false);
   const [gone, setGone] = useState(false);
   const completedRef = useRef(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const openButtonRef = useRef<HTMLButtonElement>(null);
+  const swipeStart = useRef<{ pointerId: number; x: number; y: number } | null>(null);
 
   // Lock the page while the cover is up; release as soon as it is gone.
   useEffect(() => {
@@ -75,6 +80,7 @@ export default function DaisyReveal({ onDone }: { onDone?: () => void } = {}) {
       el.setAttribute('inert', '');
       inerted.push(el);
     }
+    dialogRef.current?.focus({ preventScroll: true });
 
     return () => {
       for (const el of inerted) el.removeAttribute('inert');
@@ -84,16 +90,24 @@ export default function DaisyReveal({ onDone }: { onDone?: () => void } = {}) {
       if (previousBodyOverflow) document.body.style.overflow = previousBodyOverflow;
       else document.body.style.removeProperty('overflow');
       getLenis()?.start();
-      // React has removed the cover from the DOM by the time passive cleanups
-      // run, so listeners see the same finished state.
-      if (completedRef.current) window.dispatchEvent(new Event('intro:done'));
+      if (completedRef.current) {
+        document.querySelector<HTMLElement>('[data-daisy-focus-target]')?.focus({ preventScroll: true });
+        window.dispatchEvent(new Event('intro:done'));
+      }
     };
   }, [active, isHome, gone]);
 
   // Keyboard can open the cover too.
   useEffect(() => {
-    if (!active || !isHome || gone || open) return;
+    if (!active || !isHome || gone) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        openButtonRef.current?.focus({ preventScroll: true });
+        return;
+      }
+
+      if (open) return;
       if (
         event.key === 'Escape' ||
         event.key === 'Enter' ||
@@ -136,8 +150,8 @@ export default function DaisyReveal({ onDone }: { onDone?: () => void } = {}) {
     if (!open) setOpen(true);
   };
 
-  // petals lift toward the cursor or finger
-  const touch = (e: ReactPointerEvent<HTMLDivElement>) => {
+  // Petals lift toward the cursor or finger.
+  const liftPetals = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -156,17 +170,48 @@ export default function DaisyReveal({ onDone }: { onDone?: () => void } = {}) {
     });
   };
 
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (open) return;
+    if (event.pointerType === 'touch' && event.isPrimary) {
+      swipeStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    }
+    liftPetals(event);
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (open) return;
+    const start = swipeStart.current;
+    if (start?.pointerId === event.pointerId) {
+      const horizontal = Math.abs(event.clientX - start.x);
+      const vertical = Math.abs(event.clientY - start.y);
+      if (vertical >= SWIPE_THRESHOLD && vertical > horizontal) {
+        swipeStart.current = null;
+        go();
+        return;
+      }
+    }
+    liftPetals(event);
+  };
+
+  const handlePointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (swipeStart.current?.pointerId === event.pointerId) swipeStart.current = null;
+  };
+
   return (
     <div
+      ref={dialogRef}
       id="ct-daisy"
       className={open ? 'ct-daisy dr open' : 'ct-daisy dr'}
       onClick={go}
       onWheel={go}
-      onPointerMove={touch}
-      onPointerDown={touch}
+      onPointerMove={handlePointerMove}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
       role="dialog"
       aria-modal="true"
       aria-label="Welcome to Janvi Chaturvedi’s portfolio"
+      tabIndex={-1}
     >
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
         <defs>
@@ -239,7 +284,7 @@ export default function DaisyReveal({ onDone }: { onDone?: () => void } = {}) {
             </div>
           ))
         )}
-        <button type="button" className="dr-heart" aria-label="Open portfolio">
+        <button ref={openButtonRef} type="button" className="dr-heart" aria-label="Open portfolio">
           <svg viewBox="-50 -50 100 100">
             <circle r="48" fill="url(#drB)" />
             {FLORETS.map((f, i) => (

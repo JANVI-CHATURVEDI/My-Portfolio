@@ -15,6 +15,10 @@ export default function PageTransition({ children }: { children: React.ReactNode
     let timer = 0;
 
     const scrollToCurrentHash = () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      if (document.documentElement.classList.contains('ct-daisy-active')) return;
+
       const rawHash = window.location.hash.slice(1);
       if (!rawHash) return;
 
@@ -25,18 +29,22 @@ export default function PageTransition({ children }: { children: React.ReactNode
         /* keep the raw hash */
       }
 
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(timer);
       frame = window.requestAnimationFrame(() => {
-        timer = window.setTimeout(() => scrollToId(hash, -16), isReduced ? 0 : 420);
+        timer = window.setTimeout(() => {
+          if (!document.documentElement.classList.contains('ct-daisy-active')) {
+            scrollToId(hash, -16);
+          }
+        }, isReduced ? 0 : 420);
       });
     };
 
-    scrollToCurrentHash();
     window.addEventListener('hashchange', scrollToCurrentHash);
+    window.addEventListener('intro:done', scrollToCurrentHash);
+    scrollToCurrentHash();
 
     return () => {
       window.removeEventListener('hashchange', scrollToCurrentHash);
+      window.removeEventListener('intro:done', scrollToCurrentHash);
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
     };

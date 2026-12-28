@@ -13,7 +13,7 @@ const papers = [
   { id: 'butter', name: 'Sunny side', message: 'Sending good vibes.', color: '#fff0c2', ink: '#3a2c0e', line: 'rgba(58,44,14,.13)' },
 ] as const;
 
-export default function QuickNoteShelf() {
+export default function QuickNoteShelf({ sectionId = 'quick-note' }: { sectionId?: string | null }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<(typeof papers)[number] | null>(null);
 
@@ -29,7 +29,7 @@ export default function QuickNoteShelf() {
   }, [selected]);
 
   return (
-    <section id="quick-note" aria-labelledby="quick-note-heading" className="v2-note-shelf v2-fade-up">
+    <section id={sectionId ?? undefined} aria-labelledby="quick-note-heading" className="v2-note-shelf v2-fade-up">
       <div className="v2-note-shelf-heading">
         <div>
           <p className="v2-note-eyebrow">Leave a little something</p>

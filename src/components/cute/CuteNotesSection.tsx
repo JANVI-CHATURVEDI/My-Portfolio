@@ -16,9 +16,9 @@ const NotesKeptCollection = dynamic(
 /** Below-the-fold notes block, lazy-loaded so it stays out of the home chunk. */
 export default function CuteNotesSection() {
   return (
-    <section className="ct-section ct-notes-section" aria-label="Quick note">
+    <section id="quick-note" className="ct-section ct-notes-section" aria-label="Quick note">
       <RuleFlowers position="top" />
-      <QuickNoteShelf />
+      <QuickNoteShelf sectionId={null} />
       <NotesKeptCollection />
     </section>
   );

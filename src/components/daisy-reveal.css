@@ -23,7 +23,19 @@
 .dr-petal svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%;transition:transform .5s;filter:drop-shadow(0 6px 9px rgba(70,55,90,.13))}
 .dr-heart{position:absolute;left:50%;top:50%;width:19vmin;height:19vmin;margin:-9.5vmin 0 0 -9.5vmin;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transform:translateZ(95px);box-shadow:0 14px 30px rgba(140,90,0,.24);animation:dr-pop 1s cubic-bezier(.3,1.5,.5,1) .5s both}
 .dr-heart svg{display:block;width:100%;height:100%;overflow:visible}
-.dr-heart:focus-visible{outline:2px dashed #ee9ab4;outline-offset:8px}
+#ct-daisy:focus {
+  outline: none;
+}
+
+/* The home landmark receives focus after the cover closes. */
+.ct-main[data-daisy-focus-target]:focus {
+  outline: none;
+}
+
+.dr .dr-heart:focus-visible {
+  outline: 2px dashed #a34c70;
+  outline-offset: 6px;
+}
 .dr.open{pointer-events:none}
 @keyframes dr-in{from{opacity:0;transform:translateZ(var(--z)) rotate(calc(var(--a) - 70deg)) rotateX(-85deg)}to{opacity:1;transform:translateZ(var(--z)) rotate(var(--a)) rotateX(0deg)}}
 @keyframes dr-pop{from{opacity:0;transform:translateZ(95px) scale(0)}to{opacity:1;transform:translateZ(95px) scale(1)}}
