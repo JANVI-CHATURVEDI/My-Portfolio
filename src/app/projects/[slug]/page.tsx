@@ -1,15 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight, CalendarDays, Github, Globe2, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react';
 import { projects } from '../../../data/content';
 import { loginSlug } from '../../../data/portfolio';
 import { projectDetails } from '../../../data/projectDetails';
-import { Flower, RuleFlowers } from '../../../components/cute/Flower';
-import Reveal from '../../../components/cute/Reveal';
+import { RuleFlowers } from '../../../components/cute/Flower';
 import ProjectCaseStudy from '../../../components/cute/ProjectCaseStudy';
 import MoreProjects from '../../../components/cute/MoreProjects';
 import LearningSection from '../../../components/cute/LearningSection';
+import '../../../components/cute/project-detail.css';
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: loginSlug(project.name) }));
@@ -17,149 +17,101 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }) {
   const project = projects.find((item) => loginSlug(item.name) === params.slug);
-  return project
-    ? { title: `${project.name} — Janvi`, description: project.longDescription ?? project.description }
-    : {};
+  if (!project) return {};
+  const title = `${project.name} — Janvi`;
+  const description = projectDetails[project.id]?.summary ?? project.longDescription ?? project.description;
+  return { title, description, openGraph: { title, description } };
 }
 
 export default function ProjectDetailPage({ params }: { params: { slug: string } }) {
   const project = projects.find((item) => loginSlug(item.name) === params.slug);
   if (!project) notFound();
 
-  const status = project.status === 'completed' ? 'live' : 'in progress';
   const detail = projectDetails[project.id];
+  const summary = detail?.summary ?? project.longDescription ?? project.description;
+  const status = project.status === 'completed' ? 'Completed' : 'In development';
 
   return (
-    <main className="ct-main ct-detail">
-      <section className="ct-section ct-detail-hero">
+    <main className="ct-main ct-detail" data-accent={detail?.accent ?? 'lavender'}>
+      <section className="ct-section ct-case-hero" aria-labelledby="project-title">
+        <RuleFlowers position="top" />
         <Link href="/projects" className="ct-back-link">
-          <ArrowLeft size={14} aria-hidden="true" />
-          all projects
+          <ArrowLeft size={15} aria-hidden="true" /> All projects
         </Link>
 
-        <Reveal>
-          <div className="ct-detail-heading">
-            <p className="ct-eyebrow">
-              {project.year ?? 'recent'} · {status}
-            </p>
-            <h1 className="ct-page-title">
-              {project.name}
-              <span>.</span>
-              <Flower
-                className="ct-title-flower"
-                variant="mint"
-                size={17}
-                rotate={12}
-              />
-            </h1>
-            <p className="ct-lede">{project.description}</p>
-
-            <ul className="ct-detail-tags" aria-label="Technologies">
-              {project.tags.map((tag) => (
-                <li key={tag}>{tag}</li>
-              ))}
-            </ul>
-
-            <div className="ct-detail-actions">
-              {project.link ? (
-                <a
-                  className="ct-btn ct-btn--primary"
-                  href={project.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  view live project
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-              ) : null}
-              {project.github ? (
-                <a
-                  className="ct-btn ct-btn--soft"
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Github size={15} aria-hidden="true" />
-                  view source
-                </a>
-              ) : null}
-            </div>
+        <header className="ct-case-header">
+          <div className="ct-case-identity">
+            {detail && <p className="ct-eyebrow">{detail.category}</p>}
+            <h1 className="ct-page-title" id="project-title">{project.name}</h1>
+            <p className="ct-lede">{summary}</p>
+            {(project.link || project.github) && (
+              <div className="ct-case-actions">
+                {project.link && (
+                  <a className="ct-btn ct-btn--primary" href={project.link} target="_blank" rel="noopener noreferrer">
+                    Open live project <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                )}
+                {project.github && (
+                  <a className={`ct-btn ${project.link ? 'ct-btn--soft' : 'ct-btn--primary'}`} href={project.github} target="_blank" rel="noopener noreferrer">
+                    <Github size={15} aria-hidden="true" /> View source
+                  </a>
+                )}
+              </div>
+            )}
           </div>
-        </Reveal>
 
-        <div className="ct-showcase">
-          <div className="ct-showcase-bar" aria-hidden="true">
-            <span className="ct-showcase-dots">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span>{project.name} · preview</span>
-            <span className="ct-showcase-status">{status}</span>
-          </div>
-          <div className="ct-showcase-image">
+          <dl className="ct-case-facts">
+            <div><dt>My role</dt><dd>{project.role ?? 'Developer'}</dd></div>
+            {project.year && <div><dt>Year</dt><dd>{project.year}</dd></div>}
+            <div><dt>Status</dt><dd>{status}</dd></div>
+          </dl>
+        </header>
+
+        <figure className="ct-case-showcase">
+          <div className="ct-case-screenshot">
             <Image
               src={project.image}
-              alt={`${project.name} interface preview`}
+              alt={detail?.previewAlt ?? `${project.name} interface screenshot`}
               fill
               priority
-              sizes="(max-width: 768px) 90vw, 700px"
+              sizes="(max-width: 767px) 90vw, 668px"
             />
           </div>
-        </div>
+        </figure>
+
+        {detail && (
+          <nav className="ct-case-index" aria-label="On this project page">
+            <a href="#overview">Why I built it</a>
+            <a href="#workflow">How it works</a>
+            <a href="#engineering">Engineering</a>
+            <a href="#reflection">Lessons</a>
+          </nav>
+        )}
       </section>
 
-      <section className="ct-section ct-detail-story">
+      <section className="ct-section ct-case-section ct-case-context" id="overview" aria-labelledby="project-overview">
         <RuleFlowers position="top" />
-
-        <div className="ct-detail-grid">
-          <div className="ct-detail-copy">
-            <p className="ct-section-kicker">overview</p>
-            <h2 className="ct-detail-title">
-              what i built
-              <Flower
-                className="ct-title-flower"
-                variant="lavender"
-                size={14}
-                rotate={-10}
-              />
-            </h2>
-            <p className="ct-detail-body">
-              {detail?.overview ?? project.longDescription ?? project.description}
-            </p>
+        {detail ? (
+          <div>
+            <h2 className="ct-case-title" id="project-overview">Why I built it</h2>
+            <p className="ct-case-prose">{detail.motivation}</p>
           </div>
-
-          <aside className="ct-meta-card">
-            <div className="ct-meta-row">
-              <span>
-                <UserRound size={14} aria-hidden="true" /> role
-              </span>
-              <strong>{project.role ?? 'Developer'}</strong>
-            </div>
-            <div className="ct-meta-row">
-              <span>
-                <CalendarDays size={14} aria-hidden="true" /> year
-              </span>
-              <strong>{project.year ?? '—'}</strong>
-            </div>
-            <div className="ct-meta-row">
-              <span>
-                <Globe2 size={14} aria-hidden="true" /> status
-              </span>
-              <strong className="ct-meta-status">
-                <i aria-hidden="true" />
-                {status}
-              </strong>
-            </div>
-          </aside>
+        ) : (
+          <h2 className="ct-case-title" id="project-overview">Project details</h2>
+        )}
+        <div className="ct-case-stack">
+          <h3>Tech stack</h3>
+          <ul aria-label="Technologies">
+            {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
+          </ul>
         </div>
       </section>
 
-      {detail ? <ProjectCaseStudy detail={detail} /> : null}
-
+      {detail && <>
+        <ProjectCaseStudy detail={detail} />
+        <LearningSection detail={detail} />
+      </>}
       <MoreProjects currentId={project.id} />
-
-      {detail ? <LearningSection detail={detail} /> : null}
     </main>
   );
 }

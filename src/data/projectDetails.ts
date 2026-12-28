@@ -3,7 +3,7 @@
 export interface WorkflowStep {
   num: string;
   title: string;
-  body: string;
+  points: string[];
 }
 
 export interface ArchitectureHighlight {
@@ -12,54 +12,73 @@ export interface ArchitectureHighlight {
 }
 
 export interface ProjectDetailContent {
-  overview: string;
+  category: string;
+  summary: string;
+  previewAlt: string;
+  accent: 'mint' | 'blue' | 'lavender' | 'peach' | 'pink' | 'butter';
+  motivation: string;
   howItWorks: WorkflowStep[];
   underTheHood: {
     intro: string;
-    flow: string[];
+    layers: ArchitectureHighlight[];
     parts: ArchitectureHighlight[];
   };
-  learnings: string;
+  learnings: string[];
 }
 
-export const projectDetails: Record<number, ProjectDetailContent> = {
+export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
   6: {
-    overview:
-      'I built SwachDrishti because most civic complaint systems stop at "someone reported something." I wanted the full loop: a citizen drops a pin and a photo, the system decides how urgent it is, a worker gets a clear route, and the citizen can actually confirm the cleanup happened. AI helps with triage and before/after scoring, but the app never depends on it — if Gemini is down, a simple rule engine still does the job.',
+    category: 'Waste reporting and cleanup',
+    summary: 'SwachDrishti is a web app for reporting and clearing neighbourhood waste. Residents pin a location and upload a photo, sanitation supervisors decide which jobs to assign first, and crews upload proof so residents can verify the cleanup.',
+    previewAlt: 'SwachDrishti home page with links to the dashboard and demo beside a sample cleanup score.',
+    accent: 'mint',
+    motivation: 'A complaint form can tell a resident their report was received. I wanted them to be able to see what happened next. I connected that form to a dispatch queue so supervisors could explain why a job came first, crews could see where to go, and residents could see the result.',
     howItWorks: [
       {
         num: '01',
         title: 'Report',
-        body:
-          'Open the map, drop a GPS pin, add a photo. The system suggests a category and severity (Gemini vision when available, keyword rules otherwise) and quietly checks for near-duplicates within about 100 metres.',
+        points: [
+          'The citizen drops a GPS pin and uploads a photo. Gemini vision or keyword rules suggest a category and severity.',
+          'The app checks for near-duplicate reports within about 100 metres.',
+        ],
       },
       {
         num: '02',
         title: 'Prioritise & dispatch',
-        body:
-          'Severity, how many nearby reports exist, age, recurrence and whether it\'s a sensitive area all feed a single priority score. The score comes with a plain-English "why this priority" list. Supervisors assign from a live map; workers see a priority-weighted route.',
+        points: [
+          'Severity, nearby reports, age, recurrence, and sensitive areas determine the score. The app shows a plain-English breakdown.',
+          'Supervisors assign work from a live map. Workers see a priority-weighted route.',
+        ],
       },
       {
         num: '03',
         title: 'Close the loop',
-        body:
-          'Worker uploads an after-photo and gets an AI cleanup score from 0–100. The original reporter can confirm the fix or reopen it with a reason. Admins get ward cleanliness, hotspot clusters and short forecasts.',
+        points: [
+          'The worker uploads an after-photo for a 0–100 AI cleanup score.',
+          'The original reporter confirms the fix or reopens it with a reason.',
+          'Admins can review ward cleanliness, hotspot clusters, and short forecasts.',
+        ],
       },
     ],
     underTheHood: {
       intro:
-        'React + Vite on the front, Django + DRF + PostgreSQL on the back, Gemini as an optional layer behind deterministic rules.',
-      flow: ['React + Leaflet UI', 'Django REST API', 'PostgreSQL / Neon', 'Gemini + heuristics'],
+        'Reporting, dispatch, and verification share the same record. That lets a supervisor see what drove an assignment and what evidence came back from the crew.',
+      layers: [
+        { title: 'Role workspaces', body: 'React and Leaflet for report pins, dispatch, and crew routes.' },
+        { title: 'Report and dispatch API', body: 'Django REST Framework handles the workflow and priority score.' },
+        { title: 'Report history', body: 'PostgreSQL on Neon stores reports, assignments, and scoring factors.' },
+        { title: 'AI and fallback rules', body: 'Gemini assists with triage and photo comparison. Rules cover unavailable responses.' },
+      ],
       parts: [
         {
-          title: 'AI that fails open',
+          title: 'Triage that survives an AI outage',
           body:
-            'One service tries Gemini first for text, vision and cleanup comparison. If the key is missing or the response is messy, the heuristic path runs and the result still records which source was used.',
+            'The same service handles text, photos, and cleanup comparisons. It falls back to rules if Gemini is missing or returns an unusable result, and records which method ran.',
         },
         {
           title: 'Explainable priority',
           body:
-            'The scoring function returns the number, the level (CRITICAL → LOW) and the list of factors that produced it. Those factors are stored on the report so the UI can show them.',
+            'I stored the score, the level from Critical to Low, and the factors behind it. Supervisors can explain an assignment from the report itself.',
         },
         {
           title: 'Map-first operations',
@@ -68,42 +87,60 @@ export const projectDetails: Record<number, ProjectDetailContent> = {
         },
       ],
     },
-    learnings:
-      'The biggest lesson was that AI is useful only when the product still works without it. Designing the heuristic path forced me to write down the actual domain rules instead of hiding behind the model. I also learned that a priority number is useless to a supervisor unless you can explain it in one sentence. And building four different role surfaces (citizen, worker, supervisor, admin) taught me how quickly permission logic spreads if you don\'t centralise it early.',
+    learnings: [
+      'Write down the triage rules before adding AI, so the workflow can fall back to them.',
+      'Show supervisors the factors behind a priority score.',
+      'Centralise checks early when citizens, workers, supervisors, and admins share a workflow.',
+    ],
   },
 
   7: {
-    overview:
-      'CivicConnect started from a simple frustration: most public issue trackers either hide what happens after you submit, or they publish more personal data than they should. I wanted a system where every status change is auditable, staff can only see what their role and location allow, and the public map only ever shows privacy-safe information. AI can suggest a category or priority, but it is always labelled as a suggestion — never a decision.',
+    category: 'Civic issue reporting',
+    summary: 'CivicConnect helps residents report civic problems such as damaged roads, water leaks, and broken streetlights. A resident files a report and follows its progress while staff review it and assign an officer. The resident can confirm the fix or reopen the issue. Anyone can explore public reports and outcomes through Civic Pulse.',
+    previewAlt: 'CivicConnect’s light blue homepage with an illustrated city, map pins, a Report an issue button, and a live updates card.',
+    accent: 'blue',
+    motivation: 'I wanted a complaint to stay useful after it was submitted. Residents need a way to follow the response, and staff need a clear record of who took action and when. I added Civic Pulse so the public could see how work is progressing without seeing the reporter’s identity, exact location, or internal notes.',
     howItWorks: [
       {
         num: '01',
         title: 'File the issue',
-        body:
-          'Photo + map pin. EXIF location is pulled when present and metadata is stripped. Before you submit, the system can offer a category and priority suggestion (Gemini or plain rules).',
+        points: [
+          'Choose a category, describe the problem, and mark the location. The form can show nearby duplicate reports and suggest a category or priority before submission.',
+          'Residents can follow the timeline, comment, and upvote. Gemini photo checks require configuration, and text suggestions can use built-in rules.',
+        ],
       },
       {
         num: '02',
-        title: 'Move it through a real lifecycle',
-        body:
-          'Officers and admins change status through a fixed transition matrix. Every change is scoped by role, state and department, and the status update plus its audit event are written in the same database transaction.',
+        title: 'Review and update the report',
+        points: [
+          'Staff can triage, assign, and update reports within their role, state, and department. Their work queues include filters, bulk actions, internal notes, CSV exports, and alerts for response deadlines.',
+          'Officers see their assigned work. Every allowed status change writes an audit event in the same transaction.',
+        ],
       },
       {
         num: '03',
-        title: 'Resolve and show the public only what is safe',
-        body:
-          'Hazard reports take a short SLA and escalation path. Citizens can confirm or reopen a resolution. Civic Pulse shows rounded coordinates and blurred photos — never exact location, name or internal notes.',
+        title: 'Resolve and share',
+        points: [
+          'Officers can attach an after photo. The resident can confirm, rate, or reopen the resolution.',
+          'Civic Pulse shows filters, public metrics, trends, and a map with rounded coordinates. Public photos are blurred when available.',
+          'Optional features cover urgent hazard escalation, resolution photo comparisons, public data questions, and estimates based on past reports.',
+        ],
       },
     ],
     underTheHood: {
       intro:
-        'Django (server-rendered views + DRF API) sharing one service layer, PostgreSQL, Docker, CSP headers and rate limits.',
-      flow: ['Django views + DRF', 'Shared services', 'PostgreSQL', 'Civic Pulse (public)'],
+        'The staff dashboards and API share the same rules for access and status changes. Civic Pulse reads a limited view of the data for public display.',
+      layers: [
+        { title: 'Interface and API', body: 'Django 5.2 templates, vanilla JavaScript, Leaflet, and Django REST Framework.' },
+        { title: 'Shared workflow', body: 'Permission checks, scoped queries, and report transitions run in common services.' },
+        { title: 'Live deployment', body: 'A Docker service on Render runs Django and uses Supabase PostgreSQL for report data.' },
+        { title: 'Optional background work', body: 'Gemini features are enabled separately. Redis and RQ can queue AI and email work when configured.' },
+      ],
       parts: [
         {
-          title: 'Atomic lifecycle',
+          title: 'Keep the report and history in sync',
           body:
-            'select_for_update locks the row; status and StatusEvent are saved together so the timeline cannot lie.',
+            'Django’s select_for_update locks the report row while its status and StatusEvent are written in one transaction. The two records succeed or fail together.',
         },
         {
           title: 'One permission source',
@@ -111,43 +148,61 @@ export const projectDetails: Record<number, ProjectDetailContent> = {
             'Role, state and department checks live in a single module and are reused by dashboards, maps, exports and the API.',
         },
         {
-          title: 'Privacy by allow-list',
+          title: 'Publish only approved fields',
           body:
             'The public queryset only exposes approved fields. Coordinates are rounded, photos are blurred, and tests check that sensitive keys never appear.',
         },
+        {
+          title: 'Validate and protect photos',
+          body: 'The server size-limits and re-encodes uploads to remove EXIF metadata. Original images are served through permission checks. The Render deployment persists reports in Supabase, while uploaded files still use the service’s local filesystem.',
+        },
       ],
     },
-    learnings:
-      'I used to think "hide the button in the template" was enough for permissions. This project forced me to treat every queryset and mutation as a security boundary. I also learned that auditability is not just logging — it is making it structurally hard for the current state and the history to disagree. And designing the public surface taught me that privacy is easier when you decide the allow-list first instead of trying to strip things later.',
+    learnings: [
+      'Enforce permissions in server queries and mutations, even when the UI hides restricted actions.',
+      'Write the status change and its audit event in one transaction.',
+      'Start with an explicit list of fields the public can see.',
+    ],
   },
 
   1: {
-    overview:
-      'TWEET is the project where I learned how the basic social primitives actually fit together in a relational database. Profiles, tweets with photos, hashtags that stay clean when you edit, likes that toggle without duplicates, comments, and reposts that still point back to the original.',
+    category: 'Microblogging',
+    summary: 'TWEET is a small social app where people create a profile, publish short posts and photos, and discover other users by username. They can like, comment on, and repost what others share.',
+    previewAlt: 'TWEET home page with buttons to create an account, browse posts, and log in.',
+    accent: 'lavender',
+    motivation: 'I used TWEET to learn how familiar social features fit together in a relational database. Editing a post has to update its hashtags, a like has to belong to a specific user and post, and a repost has to keep pointing to the original.',
     howItWorks: [
       {
         num: '01',
         title: 'Account & post',
-        body:
-          'Sign up creates a user and a linked profile with an optional avatar. You can write a tweet with a photo; only the owner can edit or delete it.',
+        points: [
+          'Sign-up creates a user and a linked profile with an optional avatar.',
+          'Users can publish a tweet with a photo. Only the owner can edit or delete it.',
+        ],
       },
       {
         num: '02',
         title: 'Tags & engagement',
-        body:
-          'Hashtags are pulled from the text on every save, lowercased, and kept in sync. Likes toggle, comments attach to the tweet, and a repost creates a new tweet that still remembers the original.',
+        points: [
+          'On save, hashtags are extracted from the text, lowercased, and synced.',
+          'Likes toggle, comments attach to the post, and a repost creates a new tweet linked to the original.',
+        ],
       },
       {
         num: '03',
         title: 'Find people',
-        body:
-          'Search ranks exact username matches above partial ones. Each profile shows that person’s tweets.',
+        points: ['Search ranks exact username matches first. Each profile shows that person’s tweets.'],
       },
     ],
     underTheHood: {
       intro:
-        'A server-rendered Django MVT app with Tailwind templates, relational models for the social graph, Cloudinary for media, and PostgreSQL in production (SQLite locally).',
-      flow: ['Django views + templates', 'Tweet / Tag / Like models', 'PostgreSQL', 'Cloudinary media'],
+        'The app renders its pages on the server. Relationships in the database track who owns a post, how people engage with it, and which post a repost came from.',
+      layers: [
+        { title: 'Pages', body: 'Django views and Tailwind templates render account and publishing screens.' },
+        { title: 'Social data', body: 'Django models connect profiles, tweets, tags, likes, and comments.' },
+        { title: 'Database', body: 'PostgreSQL in production and SQLite for local development.' },
+        { title: 'Images', body: 'Cloudinary stores uploaded media.' },
+      ],
       parts: [
         {
           title: 'Clean hashtag sync',
@@ -157,46 +212,57 @@ export const projectDetails: Record<number, ProjectDetailContent> = {
         {
           title: 'Ownership in the query',
           body:
-            'Edit and delete look up the tweet with user=request.user, so another person’s tweet simply does not exist for that request.',
+            'The edit and delete views fetch the tweet using both its ID and the signed-in user. The lookup enforces ownership before either action runs.',
         },
         {
-          title: 'Idempotent likes',
+          title: 'A like toggle without duplicate rows',
           body:
             'get_or_create plus delete gives a clean toggle without duplicate rows.',
         },
       ],
     },
-    learnings:
-      'I learned how easy it is for many-to-many data to drift if you only ever add and never clean up. Forcing the hashtag list to rebuild on every save was a small decision that saved a lot of inconsistency later. I also got comfortable with self-referential foreign keys (reposts) and with putting ownership checks in the lookup itself instead of after the fact.',
+    learnings: [
+      'Rebuild hashtag links on save so edits remove tags that are no longer in the post.',
+      'Use a self-referencing relationship to keep reposts connected to their original post.',
+      'Check ownership in the same query that loads the post for editing.',
+    ],
   },
 
   2: {
-    overview:
-      'I wanted to see how far I could get building a link-in-bio editor with nothing but the browser. No React, no backend — just HTML, Tailwind and a single JavaScript file that creates blocks, makes them draggable, and lets you style them live.',
+    category: 'Link-in-bio editor',
+    summary: 'Dev LinkTree is a browser editor for developers who want to lay out their own link-in-bio page. Its demo gives you a canvas for arranging images and editable notes, resizing blocks, and choosing a background.',
+    previewAlt: 'Dev LinkTree home page with Start Building and View Examples buttons.',
+    accent: 'peach',
+    motivation: 'I wanted to see how much control a link page could give its owner, starting with a free-form layout. I built the prototype with HTML, Tailwind, and a single vanilla JavaScript file. The current version runs entirely in the browser and clears the canvas on refresh.',
     howItWorks: [
       {
         num: '01',
         title: 'Add blocks',
-        body:
-          'A floating “+” menu lets you drop image blocks and editable notes onto the canvas. Images stay local via FileReader.',
+        points: ['Add image blocks or editable notes from the floating “+” menu. FileReader keeps images local.'],
       },
       {
         num: '02',
         title: 'Move and style',
-        body:
-          'Drag any block, resize it, open a small panel for border radius, size, shadow and colour. The drag logic deliberately ignores the controls so they don’t fight each other.',
+        points: [
+          'Drag or resize blocks and adjust border radius, size, shadow, and colour in the style panel.',
+          'The drag handler ignores inputs and resize handles so controls stay usable.',
+        ],
       },
       {
         num: '03',
         title: 'Background',
-        body:
-          'Solid colour, CSS gradient or your own image. Everything is session-only for now; refresh clears it.',
+        points: ['Choose a colour, gradient, or image. The current version keeps edits only until a refresh.'],
       },
     ],
     underTheHood: {
       intro:
-        'Pure DOM. One script builds the UI imperatively and keeps state in the elements themselves.',
-      flow: ['index.html', 'script.js DOM builders', 'FileReader', 'Session-only DOM state'],
+        'One script creates the blocks, attaches the editor controls, and stores the current state in the DOM elements. That kept the first version small enough to build without a framework.',
+      layers: [
+        { title: 'Page', body: 'HTML and Tailwind provide the canvas and controls.' },
+        { title: 'Editor', body: 'Vanilla JavaScript builds and moves blocks in the DOM.' },
+        { title: 'Images', body: 'FileReader loads files directly into the browser.' },
+        { title: 'State', body: 'Edits live in the page and reset on refresh.' },
+      ],
       parts: [
         {
           title: 'Drag that respects controls',
@@ -215,37 +281,48 @@ export const projectDetails: Record<number, ProjectDetailContent> = {
         },
       ],
     },
-    learnings:
-      'Working without a framework makes you feel every event listener and every layout decision. I learned how easy drag-and-drop is to get almost right and how many edge cases (resize vs drag, panel hover, contentEditable) appear the moment you try to make it feel smooth. It also made me appreciate why libraries exist — and when you might still choose not to use them.',
+    learnings: [
+      'Give dragging, resizing, and editing separate interaction targets.',
+      'Keep the style panel open while the pointer moves from a block to its controls.',
+      'Building the interactions by hand made it clearer when a library could reduce event and layout complexity.',
+    ],
   },
 
   3: {
-    overview:
-      'Sometimes you need to share something sensitive and be reasonably sure it will not sit on a server forever. One-Time Secret encrypts the message in the browser, stores only the ciphertext, and deletes the record the first time someone successfully opens the link (or when the short timer runs out).',
+    category: 'Private message sharing',
+    summary: 'One-Time Secret lets someone share a private message or image using a link with an expiry time. The sender creates and shares the link. The recipient opens it to read the message, and the app deletes the record after a successful read or when an unused link expires.',
+    previewAlt: 'One-Time Secret home page with Get Started and Learn How It Works buttons.',
+    accent: 'pink',
+    motivation: 'Some messages are only useful for a short time. I designed the experience around three actions: create the message, share the link, and read it. The browser encrypts the content before upload, and the app tells the recipient clearly when a link has already been used or has expired.',
     howItWorks: [
       {
         num: '01',
         title: 'Write',
-        body:
-          'Type the secret, optionally attach an image, choose a short lifetime.',
+        points: ['Type the message, optionally attach an image, and choose a short lifetime.'],
       },
       {
         num: '02',
         title: 'Encrypt & store',
-        body:
-          'The payload is encrypted with AES-256 in the browser, then sent to Appwrite. You get a one-time link.',
+        points: ['The browser encrypts the payload with AES-256 and uploads it to Appwrite. The app returns a one-time link.'],
       },
       {
         num: '03',
         title: 'Read once',
-        body:
-          'Opening the link decrypts the content and deletes the record. If nobody opens it in time, the TTL removes it. Spent or expired links show a clear “already gone” state.',
+        points: [
+          'Opening the link decrypts the content and deletes the record. The TTL removes unread records when they expire.',
+          'Spent or expired links get a clear “already gone” state.',
+        ],
       },
     ],
     underTheHood: {
       intro:
-        'React + Vite front end, Appwrite for storage, no custom server.',
-      flow: ['React + Vite routes', 'Browser AES-256', 'Appwrite DB + Storage', 'One-time /view/:token'],
+        'The browser handles encryption and decryption. Appwrite stores the encrypted content, and a dedicated link route handles opening the message.',
+      layers: [
+        { title: 'Interface', body: 'React and Vite serve the landing, create, and read screens.' },
+        { title: 'Encryption', body: 'The browser encrypts the payload with AES-256 before upload.' },
+        { title: 'Storage', body: 'Appwrite Database and Storage hold the encrypted content.' },
+        { title: 'Read route', body: '/view/:token opens the message and handles the used-link or expired state.' },
+      ],
       parts: [
         {
           title: 'Client-side encryption',
@@ -258,89 +335,114 @@ export const projectDetails: Record<number, ProjectDetailContent> = {
             'A successful view is also a delete.',
         },
         {
-          title: 'Deliberately small surface',
+          title: 'Keep sharing account-free',
           body:
-            'Only landing, create and view. No accounts, no history.',
+            'The experience has just three screens for landing, creating, and reading. There is no account setup or message history.',
         },
       ],
     },
-    learnings:
-      'I learned the difference between “the server promises not to look” and “the server never receives the plaintext.” Designing the destructive-read path also forced me to think carefully about race conditions and about what the user should see when a link is already spent.',
+    learnings: [
+      'Encrypt the message in the browser before it reaches storage.',
+      'Consider what happens when two readers open the same link at once.',
+      'Explain clearly when a link has already been used or has expired.',
+    ],
   },
 
   4: {
-    overview:
-      'A single-page marketing site for a fictional coffee shop. I wanted to practise layout and visual hierarchy with nothing but HTML and CSS — no JavaScript, no framework.',
+    category: 'Responsive storefront',
+    summary: 'Coffee Shop is a responsive landing page for a fictional café. It gives visitors a quick introduction to the shop, then takes them through the coffee and dessert menus and customer reviews. I designed and built the page using HTML and CSS.',
+    previewAlt: 'Coffee Shop welcome banner with a coffee photo and icons for coffee and dessert categories.',
+    accent: 'butter',
+    motivation: 'I set myself a layout exercise: build a café page that makes sense at a glance and still feels organised as the screen gets narrower. I kept the build to one HTML file with embedded CSS, so the main decisions were about type, spacing, images, and the order of the sections.',
     howItWorks: [
       {
         num: '01',
         title: 'Hero & icons',
-        body:
-          'Full-width image, headline, call-to-action, then a row of feature icons.',
+        points: ['A full-width image, headline, and call to action lead into a row of feature icons.'],
       },
       {
         num: '02',
         title: 'Menu & social proof',
-        body:
-          'Product and dessert card grids, a mid-page banner, and review cards.',
+        points: ['Product and dessert grids, a mid-page banner, and review cards organise the centre of the page.'],
       },
       {
         num: '03',
         title: 'Close',
-        body:
-          'Newsletter-style form (visual only) and a multi-column footer with social links. Layout reflows at 1024, 768 and 480 px.',
+        points: [
+          'A visual-only newsletter form leads to a multi-column footer with social links.',
+          'Layout reflows at 1024, 768, and 480 px.',
+        ],
       },
     ],
     underTheHood: {
       intro:
-        'One HTML file, embedded CSS, Grid for the card sections, Flexbox for the rest.',
-      flow: ['index.html', 'Embedded CSS', 'Grid / Flexbox', '1024 / 768 / 480px'],
+        'The page runs from one HTML file with embedded CSS. Grid handles repeated cards, and Flexbox groups smaller elements like the navigation and category icons.',
+      layers: [
+        { title: 'Page structure', body: 'One file contains the hero, menu sections, reviews, and footer.' },
+        { title: 'Responsive rules', body: 'Media queries at 1024, 768, and 480 px adjust the layout.' },
+      ],
       parts: [
         {
-          title: 'Layout',
-          body: 'Grid and Flexbox doing the heavy lifting.',
+          title: 'Keep menu cards aligned',
+          body: 'A grid gives the product and dessert sections a consistent rhythm as their columns reflow.',
         },
         {
-          title: 'Responsive',
-          body: 'Three hand-tuned breakpoints.',
+          title: 'Tune spacing as the layout reflows',
+          body: 'I adjusted spacing and type at the breakpoints so the menu stays easy to scan when it takes up fewer columns.',
         },
         {
-          title: 'Polish',
+          title: 'Use CSS for interaction details',
           body: 'Hover states and tooltips done entirely in CSS.',
         },
       ],
     },
-    learnings:
-      'Constraints are useful. Limiting myself to plain CSS made me pay attention to spacing, type scale and how sections feel when the viewport shrinks. It is still the project I point to when someone asks whether I can make a clean page without a component library.',
+    learnings: [
+      'Use Grid for the menu cards and Flexbox for smaller groups of elements.',
+      'Adjust spacing and type alongside the column layout on narrow screens.',
+    ],
   },
 
   5: {
-    overview:
-      'Most travel sites ship with hard-coded photos and “best time to visit” text that is years out of date. I built Travel Explorer so the only things stored in code are stable place IDs and coordinates. Everything else — photos, weather, climate history, hotels, restaurants, sights — is fetched live from free public APIs, with caching and retries so a flaky response never blanks the page.',
+    category: 'Destination planning',
+    summary: 'Travel Explorer helps travellers decide where to go, when to visit, and what to do there. Visitors browse 24 destinations across six regions, check live weather and nearby places, and compare the best months to travel based on temperature and rainfall.',
+    previewAlt: 'Travel Explorer landing page with destination search, trending destinations, and coverage across six regions.',
+    accent: 'blue',
+    motivation: 'I wanted to put the information I’d normally check in several tabs into one destination guide. The app keeps stable place IDs and coordinates in code and fetches the changing information from public APIs. Caching and retries help the guide stay useful when one of those sources is slow.',
     howItWorks: [
       {
         num: '01',
         title: 'Choose a place',
-        body:
-          'Search, trending chips and region cards. Filters and sort live in the URL so a view is shareable. Hovering a card starts prefetching its detail data.',
+        points: [
+          'Find destinations through search, trending options, or region cards. Filters and sort are shareable through the URL.',
+          'Hovering over a card prefetches its detail data.',
+        ],
       },
       {
         num: '02',
         title: 'Live facts',
-        body:
-          'Wikipedia for photos and summaries, Open-Meteo for current weather and forecast, Overpass for real hotels, restaurants and sights (including diet tags so veg filters actually work).',
+        points: [
+          'Wikipedia supplies photos and summaries. Open-Meteo supplies current weather and forecasts.',
+          'Overpass provides hotels, restaurants, and sights, including diet tags for vegetarian filters.',
+        ],
       },
       {
         num: '03',
         title: 'Best months',
-        body:
-          'A climate engine looks at a year of archive data, scores each month for temperature comfort versus rain, and ranks the top three with short human reasons. Budget numbers are clearly labelled as estimates.',
+        points: [
+          'A year of climate archive data goes into monthly comfort and rainfall scores.',
+          'The guide ranks the best three months with short explanations and labels budget numbers as estimates.',
+        ],
       },
     ],
     underTheHood: {
       intro:
-        'React + Vite + React Router + Leaflet. Small library modules for fetching, caching and scoring. No custom backend.',
-      flow: ['React + Router', 'lib/api · pois · climate', 'Wikipedia / Open-Meteo / Overpass', 'sessionStorage cache'],
+        'The React app fetches public data directly, without a custom backend. It separates network requests and caching from the climate calculations so each source can be handled on its own.',
+      layers: [
+        { title: 'Explore views', body: 'React Router keeps the list filters and Leaflet map in sync.' },
+        { title: 'Data sources', body: 'Wikipedia for photos and summaries, Open-Meteo for weather, and Overpass for places.' },
+        { title: 'Cache', body: 'sessionStorage keeps recently fetched data for each destination.' },
+        { title: 'Climate ranking', body: 'A separate module scores archived records by temperature and rain.' },
+      ],
       parts: [
         {
           title: 'Resilient data layer',
@@ -359,7 +461,10 @@ export const projectDetails: Record<number, ProjectDetailContent> = {
         },
       ],
     },
-    learnings:
-      'I learned to treat third-party APIs as unreliable by default. Building the cache and retry layer made the difference between a demo that works on a good day and one that still feels solid when an endpoint is slow. The climate scorer also taught me that a simple, transparent scoring function is often more useful (and easier to explain) than a black-box model.',
+    learnings: [
+      'Give weather, climate, and places separate cache lifetimes.',
+      'Use timeouts and limited retries so a slow data source does not hold up the guide.',
+      'Show how temperature and rainfall affect the month ranking.',
+    ],
   },
 };
