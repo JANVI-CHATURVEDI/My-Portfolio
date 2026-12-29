@@ -203,6 +203,35 @@ html.ct-intro-active .floating-puff :is(#tb, .dt, .pt, .puff-hit) {
   animation: intro-pop .85s .58s both;
 }
 
+@media (max-width: 600px) {
+  html {
+    --intro-size: min(19vw, 24vh, 5.6rem);
+    --intro-lift: clamp(4px, 1.25vh, 10px);
+    --intro-puff-offset: calc(var(--intro-size) * .72);
+    --intro-puff-bottom: calc(50% + var(--intro-size) * .86);
+  }
+
+  .intro-scene {
+    width: min(5.15em, calc(100vw - 36px));
+  }
+
+  .intro-trail {
+    stroke: color-mix(in srgb, var(--ct-ink) 32%, transparent);
+    stroke-width: 2;
+  }
+
+  .intro-violet {
+    left: 87.167%;
+    top: 48.333%;
+    width: .32em;
+  }
+
+  .intro-mark {
+    --bloom-width: .4em;
+    --bloom-gap: .1em;
+  }
+}
+
 .intro-scene > :not(.intro-mark) {
   transition: opacity .26s, translate .35s ease-in;
 }
