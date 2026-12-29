@@ -8,7 +8,6 @@ export default function SmoothScroll() {
   const pathname = usePathname();
 
   useEffect(() => {
-    window.__ctIntroShown = true;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const lenis = new Lenis({
       lerp: 0.14,
@@ -19,7 +18,7 @@ export default function SmoothScroll() {
       syncTouch: false,
     });
     setLenis(lenis);
-    if (document.documentElement.classList.contains('ct-daisy-active')) {
+    if (document.documentElement.classList.contains('ct-intro-active')) {
       lenis.stop();
     }
     let frame = 0;

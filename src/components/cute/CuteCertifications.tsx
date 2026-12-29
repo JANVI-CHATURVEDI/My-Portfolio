@@ -77,6 +77,7 @@ export default function CuteCertifications() {
                 {cert.href ? (
                   <a
                     className="ct-cert-card ct-host"
+                    data-puff-control="credential"
                     data-kind={kind}
                     href={cert.href}
                     target="_blank"

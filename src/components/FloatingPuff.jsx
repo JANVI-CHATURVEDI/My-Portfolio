@@ -1,9 +1,15 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import {
+    AMBIENT_LINES, CONTROL_LINES, MOMENT_LINES, PROJECT_LINES, PUFF_LINES, ROUTE_LINES,
+    SECTION_LINES, SHAPE_LINES, parsePuffThought, puffDayPart, readPuffVisit, savePuffVisit,
+} from './puff-dialogue';
+const CLOUD_CIRCLES = [[-62, 22, 28], [-24, 26, 30], [18, 26, 30], [56, 22, 28], [-78, 0, 26], [-44, -14, 34], [-4, -26, 40], [36, -14, 36], [72, 0, 26], [-20, 6, 34], [22, 4, 34], [-88, 18, 14], [88, 16, 14], [-26, -44, 18], [22, -42, 20], [0, 0, 40]];
 const SEEN = new Set();
 const POS_KEY = 'puff:placement:v1';
 const INTRO_KEY = 'puff:introduced:v1';
+let greetedThisPage = false;
 export default function FloatingPuff() {
     const pathname = usePathname();
     const rootRef = useRef(null);
@@ -55,7 +61,7 @@ export default function FloatingPuff() {
         const Z = [0, 0, 0];
         const SH = {
             cloud: {
-                c: [[-62, 22, 28], [-24, 26, 30], [18, 26, 30], [56, 22, 28], [-78, 0, 26], [-44, -14, 34], [-4, -26, 40], [36, -14, 36], [72, 0, 26], [-20, 6, 34], [22, 4, 34], [-88, 18, 14], [88, 16, 14], [-26, -44, 18], [22, -42, 20], [0, 0, 40]],
+                c: CLOUD_CIRCLES,
                 a: [Z, Z, Z, Z],
                 f: [0, 6, 1],
                 t: [255, 255, 255],
@@ -68,7 +74,7 @@ export default function FloatingPuff() {
                 t: [255, 255, 255],
                 k: [220, 160, 160],
                 mood: 'joy',
-                th: ['Meow? I said what I said.', 'A cat.~I have range.', 'Smug? Me?~Obviously.'],
+                th: SHAPE_LINES.cat,
             },
             dragon: {
                 c: [[0, 0, 48], [0, 36, 40], [-32, -6, 24], [32, -6, 24], [-70, -14, 26], [-92, -30, 16], [70, -14, 26], [92, -30, 16], [60, 50, 20], [84, 60, 15], [102, 52, 10], [-30, 66, 18], [30, 66, 18], [0, 14, 22], [0, -44, 22], [-48, 30, 24]],
@@ -77,7 +83,7 @@ export default function FloatingPuff() {
                 t: [255, 255, 255],
                 k: [201, 169, 110],
                 mood: 'excited',
-                th: ['Tiny dragon.~Big opinions.', 'I breathe sparkles.~Fire is so much admin.', 'Fear me.~Or bring snacks.'],
+                th: SHAPE_LINES.dragon,
             },
             bunny: {
                 c: [[-24, -86, 14], [-26, -64, 16], [-26, -44, 18], [24, -86, 14], [26, -64, 16], [26, -44, 18], [0, -14, 42], [-26, -4, 24], [26, -4, 24], [0, 44, 44], [-32, 52, 28], [32, 52, 28], [-22, 68, 15], [22, 68, 15], [62, 56, 16], [0, 16, 32]],
@@ -86,7 +92,7 @@ export default function FloatingPuff() {
                 t: [255, 255, 255],
                 k: [222, 165, 170],
                 mood: 'happy',
-                th: ['Bunny mode.~Ears: immaculate.', 'Boing. That’s the whole review.', 'Carrots?~I was promised clouds.'],
+                th: SHAPE_LINES.bunny,
             },
             whale: {
                 c: [[-10, 10, 50], [-50, 10, 40], [30, 6, 44], [60, 0, 34], [82, -10, 22], [98, -28, 18], [108, -46, 14], [120, -56, 15], [20, 40, 16], [0, 34, 38], [-30, 34, 34], [-70, 14, 30], [-18, -20, 34], [-52, -12, 26], [40, -20, 30], [-84, 28, 18]],
@@ -95,7 +101,7 @@ export default function FloatingPuff() {
                 t: [255, 255, 255],
                 k: [150, 176, 205],
                 mood: 'joy',
-                th: ['Whale hello there!', 'Sky ocean.~I called dibs.', 'Tiny whale.~Massive entrance.'],
+                th: SHAPE_LINES.whale,
             },
             heart: {
                 c: [[-38, -22, 40], [38, -22, 40], [0, 10, 50], [-34, 10, 40], [34, 10, 40], [-22, 36, 34], [22, 36, 34], [0, 56, 26], [0, -12, 36], [-60, -8, 26], [60, -8, 26], [0, 72, 14], [-48, -42, 22], [48, -42, 22], [-48, 20, 28], [48, 20, 28]],
@@ -104,7 +110,7 @@ export default function FloatingPuff() {
                 t: [255, 255, 255],
                 k: [255, 255, 255],
                 mood: 'love',
-                th: ['A heart.~Subtle. I love it.', 'Heart cloud.~Very on brand.', 'Okay, that’s actually sweet.'],
+                th: SHAPE_LINES.heart,
             },
         };
         const FORMS = ['cat', 'dragon', 'bunny', 'whale', 'heart'];
@@ -117,13 +123,8 @@ export default function FloatingPuff() {
         };
         let TG = SH.cloud;
         let shape = 'cloud';
-        const pf = $('#pf');
         const acg = $('#ac');
-        const pcs = S.c.map(() => {
-            const c = document.createElementNS(NS, 'circle');
-            pf.appendChild(c);
-            return c;
-        });
+        const pcs = $$('#pf circle');
         const acs = S.a.map(() => {
             const c = document.createElementNS(NS, 'circle');
             acg.appendChild(c);
@@ -149,232 +150,18 @@ export default function FloatingPuff() {
         let cur = { ...D };
         let tg = MD.calm;
         let mt = 0;
-        let mname = 'calm';
         const setMood = (n, d) => {
             tg = MD[n] || MD.calm;
-            mname = n;
             CT(mt);
             if (d)
-                mt = ST(() => { tg = MD.calm; mname = 'calm'; }, d);
+                mt = ST(() => { tg = MD.calm; }, d);
         };
         const CH = { love: '♥', happy: '♪', joy: '✿', curious: '?', thinking: '…', sleepy: 'z', surprised: '!', excited: '✦', shy: '♥', sad: '·', calm: '✿' };
-        const G = `happy|Cloud report: still fluffy.
-happy|I’m floating. Hold the applause.
-happy|This is my good side.~They’re all good sides.
-joy|Tiny spin. Huge main-character energy.
-curious|That word looks important.~I won’t interrupt.
-curious|I wonder where that link goes.
-thinking|I had a thought.~It drifted away.
-thinking|My head is mostly decorative.
-shy|Oh, hi. I was practicing that.
-shy|You saw nothing.~Except this excellent face.
-surprised|A new section! I’m emotionally prepared.
-surprised|The page moved.~I remained adorable.
-excited|Ooh, a detail! My favourite genre.
-love|Thanks for sharing your sky with me.
-happy|I’m here for moral support and mild gossip.
-curious|Do you read every page this carefully?
-joy|Wheee! That was a very small wheee.
-thinking|Cloud thought of the day: hmm.
-happy|I’m not lost.~Taking the scenic route.
-shy|Was that a smile? I’ll take it.
-curious|I saw that click.~Very decisive.
-love|I saved you a little patch of quiet.
-happy|I can multitask.~Float and mind my business.
-thinking|I made a to-do list.~The wind has it now.
-curious|What’s your favourite corner so far?
-joy|Plot twist: still a cloud.
-happy|This page has excellent taste in clouds.
-shy|I had a witty reply.~You made me forget it.
-love|Janvi built the place.~I provide atmosphere.
-curious|Need a hint? I have, like, three.
-excited|I can be a cat.~I contain multitudes.
-happy|No rush. I’m on cloud time.
-thinking|I’m 90% fluff.~The rest is opinions.
-happy|Sunshine on my puffs. Life is good.
-happy|Floating is my favourite hobby.~Second favourite is also floating.
-happy|Everything is better from up here.
-joy|I found a perfect spot once.~Then I moved.
-love|If I were a sunset, I’d be pink for you.
-happy|If you see a rainbow, that’s me showing off.
-joy|I did a tiny spin.~You missed it. It was excellent.
-love|I like you.~That’s the whole thought.
-love|You’re doing great, you know that?
-love|You stayed.~That’s all I wanted.
-thinking|A cloud has no corners.~That’s the secret.
-happy|Slow scrolling is a love language.
-shy|I had a clever line ready.~Then you showed up.
-love|I’m not saying you’re my favourite visitor…~But you are currently winning.
-love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
-        const SEC = {
-            home: [
-                'Hi, I’m Puff.~Janvi lets me float here. ☁️',
-                'Projects have their own story pages.~Go on, peek.',
-                'The stack reacts when you hover a skill.~Show-offy, in a good way.',
-                'Scroll slowly.~The words brighten as they arrive.',
-                'There’s a tiny interactive tree in Components.~It likes company.',
-                'Quick Note makes doodles for Janvi.~Pick the colours. Be bold.',
-                'I’m your little friend around here.~Very unofficial.',
-                'Take your time.~I have nowhere to be.',
-            ],
-            about: [
-                'The invisible work.~Schemas, access rules, sturdy systems.',
-                'She fixes the tricky bits.~I specialize in floating.',
-                'That résumé has receipts.~I brought no paperwork.',
-                'She contributes to open source.~I contribute to the forecast.',
-                'The details matter here.~Janvi is particular. Compliment.',
-                'Curious builder.~Professional cloud enthusiast. That’s me.',
-                'Short version?~She makes useful things feel thoughtful.',
-            ],
-            work: [
-                'SwachDrishti routes cleanup reports to crews.~Civic good, with a map.',
-                'CivicConnect makes reporting easier.~I report excellent cloud cover.',
-                'TWEET keeps the conversation anonymous.~I’m anonymous-ish.',
-                'Travel Explorer brings live weather along.~Finally, my expertise.',
-                'One-Time Secret disappears after a peek.~Relatable.',
-                'Every project solves a different little problem.~Pick a story.',
-                'You paused here.~Excellent taste. Probably.',
-                'Open a project for the build notes.~I’ll wait right here.',
-            ],
-            skills: [
-                'Python, Django, React, PostgreSQL.~A capable little toolkit.',
-                'Hover or click a skill.~The pointer follows along. Neat, right?',
-                'Tools are grouped by what they do.~No mystery-meat stack.',
-                'Java and data structures.~My structure is mostly circles.',
-                'She picks tools with a reason.~I pick clouds by vibe.',
-                'Go on, explore the stack.~I can keep up. Mostly.',
-            ],
-            experience: [
-                'Real APIs, payments, logistics.~The serious stuff.',
-                'She fixed production bugs.~I once fixed my own frown.',
-                'Open-source PRs, reviews, teamwork.~Good work travels.',
-                'She keeps shipping.~I keep drifting. Balanced.',
-                'The details are down there.~Yes, I read ahead.',
-            ],
-            offclock: [
-                'Off the clock: books, music, anime, kho-kho.~Good range.',
-                'Kho-kho medalist.~I’d compete, but I have no knees.',
-                'She likes a good story.~I like a good breeze.',
-                'Guitar, headphones, printed matter.~A considered vibe.',
-                'A whole life outside the editor.~I respect the tab switch.',
-                'One more episode?~I’m not judging. I’m also watching.',
-            ],
-            contact: [
-                'Want to say hi?~This is the right place.',
-                'Email, GitHub, LinkedIn.~Choose your portal.',
-                'A kind note goes a long way.~I have data. (Vibes.)',
-                'The copy button is the shy option.~No pressure.',
-                'I’ll be your tiny email wing-cloud.',
-            ],
-            foot: [
-                'You made it to the bottom.~Strong scrolling.',
-                'That’s the page.~The sky continues.',
-                'Thanks for hanging out with me.~I’m keeping this spot.',
-                'Bye for now!~Try not to miss me too much.',
-            ],
-        };
-        SEC.projects = SEC.work;
-        const SECMOOD = { home: 'happy', about: 'curious', work: 'excited', projects: 'excited', skills: 'thinking', experience: 'curious', offclock: 'calm', contact: 'love', foot: 'sleepy' };
-        const ROUTE = {
-            '/': {
-                mood: 'happy',
-                hi: ['happy|Back at the homepage?~Your little cloud-friend approves.'],
-                pool: [
-                    'curious|Project cards open full stories.~Much more than a screenshot.',
-                    'happy|Hover a skill and the pointer follows.~Show-offy. I approve.',
-                    'love|Scroll gently.~The words brighten as they arrive.',
-                    'joy|There’s a tiny tree that follows your cursor.~It lives in Components.',
-                    'curious|Quick Note makes doodles for Janvi.~Pick the colours. Be bold.',
-                ],
-            },
-            '/projects': {
-                mood: 'excited',
-                hi: ['excited|Project time!~Each card has its own story page.'],
-                pool: [
-                    'curious|Search by project name or tech.~Tiny librarian, at your service.',
-                    'happy|Live and source links sit beside each project.~Choose your portal.',
-                    'thinking|Open a card for the why and how.~The good bits are inside.',
-                    'love|Pick a project.~I won’t play favourites out loud.',
-                ],
-            },
-            '/projects/:detail': {
-                mood: 'curious',
-                hi: ['curious|You opened the project story!~Let’s see what’s under the hood.'],
-                pool: [
-                    'happy|Live preview and source links are right here.~Go explore.',
-                    'thinking|The build notes explain the choices behind the pixels.',
-                    'curious|Want another?~The all-projects link knows the way back.',
-                ],
-            },
-            '/components': {
-                mood: 'happy',
-                hi: ['happy|Welcome to the tiny lab.~Full guides included. Fancy, right?'],
-                pool: [
-                    'curious|Search the component shelf.~I’ll help you snoop.',
-                    'joy|The Forest Tree sways with your cursor.~Give it a little wave.',
-                    'love|Quick Note has doodles, paper colours, and custom ink.~Make a tiny masterpiece.',
-                    'thinking|Guides include the complete code.~No scavenger hunt.',
-                ],
-            },
-            '/components/forest-tree': {
-                mood: 'happy',
-                hi: ['joy|You found the Forest Tree!~Move nearby. The leaves get curious.'],
-                pool: ['happy|The guide has the full code and setup.~Every leafy detail.'],
-            },
-            '/components/quick-note': {
-                mood: 'love',
-                hi: ['love|A postcard for Janvi!~Pick your paper, ink, and doodle.'],
-                pool: ['curious|Custom colours for paper and ink.~Yes, both. Go wild.'],
-            },
-        };
-        const SLP = ['sleepy|I’m off to cloud-nap.~Wake me if you need a friend.'];
-        const GH = ['curious|Ooh, a button.~I am resisting the urge.', 'happy|That looks promising.~You first.', 'excited|A tiny adventure?~Press away.', 'shy|I’m peeking. Very professionally.', 'curious|Where does this one go?', 'happy|Excellent click form. 10/10.'];
-        const HV = {
-            shape: ['excited|New shape, new me.~Same excellent face.', 'curious|Pick a form for me.~I’ll commit to the bit.', 'joy|Cat mode? Say less.'],
-            keep: ['curious|More page below.~I checked. Very thorough.', 'happy|I’ll drift along.~Try to keep up.', 'shy|Down we go. Cute of us.'],
-            cat: ['joy|Meow? I said what I said.', 'curious|A cat.~I have range.'],
-            dragon: ['excited|Tiny dragon, big opinions.', 'curious|I promise not to toast the navbar.'],
-            bunny: ['happy|Bunny ears? Excellent choice.', 'joy|Boing. That’s the whole review.'],
-            whale: ['joy|A whale!~Sky ocean, here I come.', 'curious|Do I need a tiny snorkel?'],
-            heart: ['love|A heart.~Subtle. I love it.', 'shy|Okay, that’s actually sweet.'],
-            work: ['excited|Project spotted.~I have questions.', 'curious|Which build are we admiring?', 'happy|I won’t pick a favourite.~Unless you ask.', 'love|Good eye.~That one has a story.'],
-            email: ['love|A message for Janvi?~I’ll hype you up.', 'shy|I’ll look away while you write.~Mostly.', 'curious|A nice email starts with hello.~Groundbreaking, I know.'],
-            puff: ['love|Yes, this is my page.~I have excellent branding.', 'excited|You found my little corner!', 'happy|Welcome to my cloud-shaped office.'],
-            project: ['curious|This one? Excellent browsing instincts.', 'happy|Want the story behind this build?', 'thinking|Code, choices, tiny details.~The good stuff.', 'love|You paused here.~I noticed. I’m observant.'],
-            skill: ['curious|A skill!~She actually uses this one.', 'happy|The pointer follows your pick.~I’m a little jealous.', 'thinking|Tools with a purpose.~Very grown-up.', 'joy|Click another.~I can keep up. Probably.'],
-            about: ['love|A little Janvi lore.~The good kind.', 'curious|There’s a person behind all these pixels.', 'happy|Thoughtful work, thoughtful human.~Seems fair.'],
-            social: ['happy|A little bridge to the outside world.', 'curious|Choose a link.~I won’t eavesdrop.', 'love|Say hello from me.~Actually, say hello from you.'],
-            form: ['shy|I’ll give you writing space.~Mostly.', 'curious|Take your time.~Good notes aren’t rushed.', 'happy|I’m looking respectfully at the clouds.'],
-            copy: ['joy|Copied!~Now it has places to be.', 'curious|One click, yours.~Tiny magic.', 'happy|The clipboard did its little job.'],
-        };
-        const HOVER_COPY = {
-            home: ['happy|Your fluffy friend checking in.~Where to first?', 'curious|What caught your eye?', 'shy|I’m here for company.~And mild gossip.'],
-            about: ['curious|Janvi lore, freshly uncovered.', 'love|A person behind the pixels.~Plot twist.', 'happy|This bit has good details.'],
-            projects: ['excited|A project!~Open the story.', 'curious|Every build has a little why.', 'happy|Live link or source?~Decisions, decisions.'],
-            skills: ['thinking|A useful tool in the toolkit.', 'curious|That one caught your eye.', 'happy|The stack is having a moment.'],
-            experience: ['curious|Proof of work.~With receipts.', 'love|Good things grow one merge at a time.', 'happy|Quietly cheering over here.'],
-            offclock: ['happy|Life outside the code.~We love range.', 'curious|Any shared hobbies?~I float.'],
-            contact: ['shy|A possible hello?~No pressure.', 'love|This could be a nice conversation.', 'happy|Tiny email wing-cloud, reporting in.'],
-            components: ['curious|A tiny interactive thing.~My favourite kind.', 'joy|The tree likes cursor visits.~So do I.', 'happy|Full code in the guide.~Very generous.'],
-            foot: ['sleepy|Bottom of the page.~Top of the sky.', 'love|Thanks for hanging out.', 'happy|Come back whenever.~I live here.'],
-        };
-        const PICK = ['surprised|Oh! I’m being carried.', 'joy|Wheee! Field trip!', 'happy|Careful, I’m mostly fluff.', 'curious|Where are we going?', 'shy|A little warning next time?~I had a nap planned.', 'excited|Cloud taxi! Finally.'];
-        const DROP = ['happy|Nice spot.~I’ll allow it.', 'joy|Parked. Very graceful.', 'curious|New coordinates.~Fancy.', 'love|You put me somewhere nice.~Thanks.', 'shy|Gentle landing. I noticed.', 'excited|My own little corner!', 'thinking|A cloud with an address.~Classy.'];
-        const DROP_EDGE = ['surprised|The edge!~Excellent view.', 'happy|Corner office. Cloud edition.', 'curious|Am I hiding?~You can still see me.', 'joy|Best seat in the sky.'];
-        const DROP_TEXT = ['curious|On the words?~I’ll tiptoe.', 'shy|I’ll scoot over.~Reading comes first.', 'happy|Sorry, I got carried away.~Literally.'];
-        const CURSOR = ['curious|Following the cursor.~Casually.', 'happy|You go, I float.', 'shy|I’m nearby.~Not clingy. Cloudy.', 'curious|What are we looking at?', 'love|Focused visitor.~I’ll keep you company.', 'thinking|Cursor and cloud.~A classic duo.'];
-        const DRAGFAST = ['surprised|Wheee!~Tiny cloud, huge speed.', 'excited|I’m a comet now!', 'joy|Fast!~Okay, gently fast.', 'surprised|My fluff is buffering.'];
-        const LV = ['love|You booped me.~I shall remember.', 'shy|Again?~You’re making this a thing.', 'love|Two touches. That’s basically a proposal.', 'joy|Boop received.~Boop appreciated.', 'happy|My puffs are blushing.', 'curious|Was that a hello?~I accept.', 'love|You have excellent boop technique.', 'shy|Stop it.~Don’t stop it.', 'love|I like you.~That’s the whole thought.', 'love|Fine, I like you too.~Don’t tell the other clouds.'];
-        const PET = ['shy|Oh! Hello, you.', 'curious|Come to say hi?', 'happy|A visitor! I was just floating.', 'shy|Not blushing.~It’s the lighting.'];
-        const BACK = ['happy|Cloud mode.~Classic me.', 'joy|Poof! Back to my usual self.', 'curious|Did you like my little costume?', 'happy|Same cloud, fewer accessories.'];
-        const FAST = ['surprised|The page is zooming!', 'happy|Whoa, speedy scroll.', 'curious|Easy there, navigator.', 'excited|Wheee! I’m keeping up.'];
-        const WELC = ['happy|Back again.~I kept your spot.', 'love|Oh, you came back!', 'curious|Welcome back.~Anything new?'];
-        const WAKE = ['surprised|Oh! I was just resting my eyes.', 'happy|You’re back.~I’m awake-ish.', 'joy|Hello again!'];
-        const ASK = ['curious|Double-tap me.~I might do a trick.', 'shy|Psst. I have a secret.~Tap twice.', 'excited|Want a tiny surprise?~Double-tap me.'];
         const used = SEEN;
         let lastRaw = '';
         let Q = [];
-        let thoughts = 0;
+        let thoughtSource = '';
+        let bubbleStartedAt = 0;
         const fresh = (pool) => {
             let f = pool.filter((s) => !used.has(s));
             if (!f.length) {
@@ -387,15 +174,6 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             used.add(s);
             lastRaw = s;
             return s;
-        };
-        const parse = (raw, def) => {
-            const m = raw.match(/^([a-z]+)\|([\s\S]*)$/);
-            const mood = m && MD[m[1]] ? m[1] : def;
-            const txt = m && MD[m[1]] ? m[2] : raw;
-            return txt.split('~').map((l) => {
-                const q = l.match(/^@([a-z]+) ([\s\S]*)$/);
-                return q && MD[q[1]] ? [q[1], q[2]] : [mood, l];
-            });
         };
         const W = $('#cw');
         const hitEl = $('#ph');
@@ -414,38 +192,60 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
         let puffPositioned = false;
         let rectsAt = 0;
         let secsAt = 0;
-        let sectionSayAt = 0;
+        let sectionChangedAt = 0;
         const tEls = [
-            ...document.querySelectorAll('main h1,main h2,main h3,main p,.pj-card,.puff-teaser,footer p,.display-hero,.display-xl,.display-lg,.display-md,.statement'),
+            ...document.querySelectorAll('main h1,main h2,main h3,main p,[data-puff-discovery],footer p'),
         ].filter((el) => el !== W && el !== tb && !root.contains(el));
         let vw = innerWidth;
         let vh = innerHeight;
         const routeKey = pathname.replace(/\/+$/, '') || '/';
-        const route = ROUTE[routeKey] || (routeKey.startsWith('/projects/') ? ROUTE['/projects/:detail'] : null);
+        const projectLines = (href) => {
+            const slug = href?.match(/^\/projects\/([^/?#]+)/)?.[1];
+            return slug && Object.hasOwn(PROJECT_LINES, slug) ? PROJECT_LINES[slug] : undefined;
+        };
+        const detailLines = projectLines(routeKey);
+        const routeLines = detailLines ? detailLines.slice(0, 1) : ROUTE_LINES[routeKey];
+        let storage;
         let firstVisit = false;
         try {
-            firstVisit = localStorage.getItem(INTRO_KEY) !== 'true';
+            storage = window.localStorage;
+            firstVisit = storage.getItem(INTRO_KEY) !== 'true';
         }
         catch {
             firstVisit = false;
         }
-        const stageEl = document.querySelector('[data-puff-stage]');
-        const ZONE_PAD = 30;
-        const stageDefault = () => {
-            if (stageEl) {
-                const r = stageEl.getBoundingClientRect();
-                if (r.width > 80 && r.height > 80 && r.bottom > 60 && r.top < vh - 60) {
-                    return {
-                        l: Math.max(8, r.left - ZONE_PAD),
-                        r: Math.min(vw - 8, r.right + ZONE_PAD),
-                        t: Math.max(8, r.top - ZONE_PAD),
-                        b: Math.min(vh - 8, r.bottom + ZONE_PAD),
-                    };
-                }
-            }
-            return null;
+        const previousVisit = !greetedThisPage ? readPuffVisit(storage, Date.now()) : null;
+        const introButton = document.querySelector('#ct-intro .intro-puff');
+        let inIntro = Boolean(introButton) && document.documentElement.classList.contains('ct-intro-active');
+        let introPose = null;
+        let boops = 0;
+        const reactToBoop = () => {
+            if (!inIntro || introButton.disabled) return;
+            const reactions = ['love', 'joy', 'surprised'];
+            setMood(reactions[boops % reactions.length], 680);
+            boops++;
         };
-        const initialStage = stageDefault();
+        const finishIntro = () => {
+            inIntro = false;
+            const now = performance.now();
+            if (introPose) {
+                P.x = T.x = introPose.x;
+                const bob = RM ? 0 : Math.sin(now / 1000 * 1.6) * 5;
+                P.y = T.y = introPose.y - bob;
+                P.vx = P.vy = 0;
+                sc = scT = base();
+                sq = 0;
+                restUntil = 0;
+                nextPick = now;
+            }
+            nextT = now + 1500;
+            ST(greet, 400);
+        };
+        if (inIntro) {
+            setMood('happy');
+            introButton.addEventListener('click', reactToBoop);
+            addEventListener('intro:done', finishIntro, { once: true });
+        }
         const zone = () => ({ l: 8, r: vw - 8, t: 8, b: vh - 8 });
         let ZN = zone();
         let R = [];
@@ -490,19 +290,12 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             catch {
             }
         };
-        const P = initialStage
-            ? {
-                x: (initialStage.l + initialStage.r) / 2,
-                y: (initialStage.t + initialStage.b) / 2,
-                vx: 0,
-                vy: 0,
-            }
-            : {
-                x: vw * (vw < 768 ? 0.5 : 0.72),
-                y: vh * (vw < 768 ? 0.12 : 0.32),
-                vx: 0,
-                vy: 0,
-            };
+        const P = {
+            x: vw * (vw < 768 ? 0.5 : 0.72),
+            y: vh * (vw < 768 ? 0.12 : 0.32),
+            vx: 0,
+            vy: 0,
+        };
         const T = { x: P.x, y: P.y };
         const saved = readPos();
         if (saved) {
@@ -552,23 +345,26 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             return false;
         }
         let NOW = performance.now();
+        let dayPart = puffDayPart(new Date().getHours());
+        let nightAsideShared = false;
         let tUntil = 0;
         let nextT = NOW + 1500;
         let sec = null;
-        let pend = null;
+        const spokenSections = new Set();
+        let sharedTrick = false;
+        let nextAsideAt = NOW + 22000;
         let lastAct = NOW;
         let asleep = false;
         let nextPlace = 0;
         let cool = 0;
         let off = { x: 0, y: -130 };
         let loves = 0;
-        let look = { x: 0, y: 0, u: 0 };
-        const secs = [...document.querySelectorAll('[data-chapter], footer, section[id]')]
-            .filter((e, i, arr) => arr.indexOf(e) === i && (SEC[e.id] || e.tagName === 'FOOTER'))
-            .map((e) => {
-            const k = SEC[e.id] ? e.id : 'foot';
-            return { e, k, m: SECMOOD[k] || 'calm', s: SEC[k] };
-        });
+        const sections = [...document.querySelectorAll('main section, footer')]
+            .map((element) => ({
+                element,
+                key: element.matches('footer') ? 'foot' : element.dataset.puffSection || element.id,
+            }))
+            .filter(({ key }) => SECTION_LINES[key]);
         let drag = null;
         let restUntil = saved ? NOW + rnd(5000, 8500) : 0;
         let tapAt = 0;
@@ -589,6 +385,7 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             for (let i = 0; i < n; i++) {
                 const s = document.createElement('span');
                 s.className = 'pt';
+                s.setAttribute('aria-hidden', 'true');
                 s.textContent = ch;
                 s.style.color = ch === '♥' ? '#d6453d' : 'var(--fg)';
                 s.style.setProperty('--x', P.x + rnd(E.a, E.b) * sc + 'px');
@@ -599,7 +396,8 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
         }
         function line() {
             const [m, t] = Q.shift();
-            const dur = 1500 + t.length * 45;
+            bubbleStartedAt = NOW;
+            const dur = Math.min(2900, 1200 + t.length * 31);
             tb.textContent = t;
             tb.style.transform = 'translate(-9999px,-9999px)';
             dots.forEach((x) => {
@@ -610,39 +408,34 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             dots.forEach((x) => x.classList.add('on'));
             measureBubble();
             setMood(m, dur + 300);
-            tUntil = NOW + dur + (Q.length ? 500 : 0);
-            nextT = NOW + dur + (Q.length ? 0 : rnd(6500, 10500));
+            tUntil = NOW + dur;
+            nextT = tUntil + (Q.length ? 180 : rnd(6500, 10500));
             nextPlace = 0;
             spawn(CH[m] || '✿', 1);
         }
-        function say(raw, def) {
-            Q = parse(raw, def || 'happy');
-            thoughts++;
+        function say(raw, def, source = 'direct') {
+            Q = parsePuffThought(raw, def || 'happy', MD);
+            if (!Q.length) return;
+            thoughtSource = source;
             line();
         }
         function start() {
-            if (drag || hasSel()) {
-                nextT = NOW + 1400;
+            nextT = NOW + 2500;
+            if (drag || quietReading() || asleep || NOW - lastAct > 18000) return;
+            if (loves > 0 && !sharedTrick) {
+                sharedTrick = true;
+                say(fresh(PUFF_LINES.trick));
                 return;
             }
-            if (asleep || NOW - lastAct > 20000) {
-                nextT = NOW + 18000;
-                return;
+            if (NOW >= nextAsideAt && NOW - lastAct < 6000 && !watchedTarget) {
+                nextAsideAt = NOW + rnd(28000, 42000);
+                const key = sec?.key || routeKey.split('/')[1] || 'home';
+                const pool = dayPart === 'night' && !nightAsideShared
+                    ? MOMENT_LINES.lateAside : AMBIENT_LINES[key] || AMBIENT_LINES.home;
+                if (pool === MOMENT_LINES.lateAside) nightAsideShared = true;
+                say(fresh(pool), 'happy', 'aside');
             }
-            if (pend) {
-                const p = pend;
-                pend = null;
-                return say(fresh(p.s), p.m);
-            }
-            if (Math.random() < 0.12)
-                return say(fresh(ASK), 'love');
-            if (sec && Math.random() < 0.45)
-                return say(fresh(sec.s), sec.m);
-            if (route && Math.random() < 0.62)
-                return say(fresh(route.pool), route.mood);
-            say(fresh(G), 'happy');
         }
-        let nextMorph = NOW + 8000;
         let backAt = 0;
         function morph(n) {
             if (n === shape)
@@ -652,19 +445,12 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             sq = 1;
             spawn('✦', 7);
             if (n === 'cloud')
-                say(fresh(BACK), 'happy');
+                say(fresh(PUFF_LINES.back), 'happy');
             else {
                 say(fresh(TG.th), TG.mood);
                 backAt = NOW + rnd(8500, 11500);
             }
-            nextMorph = NOW + rnd(15000, 25000);
         }
-        const shapeBtn = document.querySelector('#shape');
-        if (shapeBtn)
-            shapeBtn.onclick = () => morph(pick(FORMS.filter((x) => x !== shape)));
-        document.querySelectorAll('.chip').forEach((b) => {
-            b.onclick = () => morph(b.dataset.s);
-        });
         function touch() {
             const n = performance.now();
             sq = 1;
@@ -677,7 +463,7 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             }
             tapAt = n;
             loves++;
-            say(fresh(LV), 'love');
+            say(fresh(PUFF_LINES.boop), 'love');
             spawn('♥', 8);
             P.vy -= 2.5;
         }
@@ -727,7 +513,7 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
                 setMood('surprised', 1200);
                 if (!drag.said) {
                     drag.said = true;
-                    say(fresh(PICK), 'surprised');
+                    say(fresh(PUFF_LINES.pickUp), 'surprised');
                 }
             }
             const n = performance.now();
@@ -781,133 +567,274 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             nextPick = restUntil + rnd(1500, 3800);
             savePos();
             if (overText && Math.random() < 0.55)
-                say(fresh(DROP_TEXT), 'shy');
+                say(fresh(PUFF_LINES.dropText), 'shy');
             else if (edge < 96 && Math.random() < 0.6)
-                say(fresh(DROP_EDGE), 'happy');
+                say(fresh(PUFF_LINES.dropEdge), 'happy');
             else if (Math.random() < 0.9)
-                say(fresh(DROP), 'happy');
+                say(fresh(PUFF_LINES.drop), 'happy');
         };
         const onEnter = () => {
-            if (drag)
+            if (!drag && !quietReading() && NOW >= tUntil) setMood('happy', 950);
+        };
+        const onKeyboardBoop = (event) => {
+            if (event.type === 'click') {
+                if (event.detail === 0) touch();
                 return;
-            if (NOW > cool && !Q.length && NOW > tUntil) {
-                cool = NOW + 7000;
-                say(fresh(PET), 'shy');
             }
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            if (!event.repeat) touch();
         };
         if (hitEl) {
             hitEl.addEventListener('pointerdown', onDown);
             hitEl.addEventListener('pointerenter', onEnter);
+            hitEl.addEventListener('click', onKeyboardBoop);
+            hitEl.addEventListener('keydown', onKeyboardBoop);
         }
         addEventListener('pointermove', onDragMove, { passive: true });
         addEventListener('pointerup', endDrag);
         addEventListener('pointercancel', endDrag);
-        let hoverSayAt = 0;
-        function hv(e) {
-            const origin = e.target instanceof Element ? e.target : null;
-            if (!origin || root.contains(origin))
-                return;
-            const el = origin.closest('[data-hv],button,a,[role="button"],input,select,textarea,[tabindex]:not([tabindex="-1"]),.pj-card,.skill-card,[data-skill]');
-            if (!el || root.contains(el) || el.matches(':disabled,[aria-disabled="true"]'))
-                return;
-            if (e.relatedTarget instanceof Node && el.contains(e.relatedTarget))
-                return;
-            if (el === hv.last)
-                return;
-            hv.last = el;
-            const r = el.getBoundingClientRect();
-            look = { x: r.left + r.width / 2, y: r.top + r.height / 2, u: NOW + 1400 };
-            sq = Math.max(sq, 0.48);
-            P.vy -= 1.4;
-            const section = el.closest('[data-chapter],section[id],footer');
-            const context = (section?.tagName === 'FOOTER' ? 'foot' : section?.id && SEC[section.id] ? section.id : sec?.k) || (routeKey.startsWith('/components') ? 'components' : route ? 'projects' : 'home');
-            const tagged = el.dataset.hv;
-            const label = (el.getAttribute('aria-label') || el.getAttribute('title') || el.innerText || el.value || '').replace(/\s+/g, ' ').trim().toLowerCase();
-            const targetName = (el.querySelector('h1,h2,h3,.v2-project-window-address,[data-project-title]')?.textContent || el.closest('article')?.querySelector('h1,h2,h3')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 28);
-            const key = tagged ||
-                (el.matches('.pj-card,[data-project]') || el.closest('.pj-card,[data-project]') ? 'project' :
-                    el.matches('.skill-card,[data-skill]') || el.closest('.skill-card,[data-skill]') ? 'skill' :
-                        /email|mail|contact/.test(label) ? 'email' :
-                            /copy/.test(label) ? 'copy' :
-                                /github|linkedin|leetcode|\bx\b|social|resume|résumé/.test(label) ? 'social' :
-                                    (el.matches('a[href^="mailto:"]') ? 'email' : null));
-            setMood(key === 'social' || key === 'email' ? 'love' : 'curious', 850);
-            if (NOW < hoverSayAt || Q.length) {
-                if (Math.random() < 0.22)
-                    spawn('✦', 1);
-                return;
-            }
-            hoverSayAt = NOW + 5500;
-            const namedTarget = targetName
-                ? [`curious|${targetName} caught your eye.~Good choice.`, `happy|${targetName}?~I approve of this detour.`]
-                : null;
-            const customProject = key === 'project' && targetName
-                ? [`curious|${targetName} caught your eye.~Want the story?`, `happy|${targetName}.~An excellent little rabbit hole.`]
-                : null;
-            const pool = customProject || (key && HV[key]) || namedTarget || HOVER_COPY[context] || GH;
-            say(fresh(pool), key ? 'excited' : (SECMOOD[context] || 'curious'));
+
+        const targetSelector = '[data-puff-control], [data-puff-project], [data-puff-discovery], a[href], button, [role="button"], [role="tab"], summary';
+        const writingSelector = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+        const quietReading = () => hasSel() || Boolean(
+            document.activeElement?.closest(writingSelector) || document.querySelector('dialog[open]')
+        );
+        const hoverTarget = (node) => node instanceof Element ? node.closest(targetSelector) : null;
+        function hoverLines(element) {
+            const control = element.closest('[data-puff-control]')?.dataset.puffControl;
+            if (control) return CONTROL_LINES[control];
+            const link = element.closest('a[href]')?.getAttribute('href');
+            const project = element.closest('[data-puff-project]')?.dataset.puffProject;
+            const aboutProject = projectLines(link) || projectLines(project);
+            if (aboutProject) return aboutProject;
+            if (link === '/#quick-note') return CONTROL_LINES['note-link'];
+            if (/^(mailto:|https:\/\/mail\.google\.com\/)/.test(link)) return CONTROL_LINES.email;
+            if (link?.startsWith('https://github.com/')) return CONTROL_LINES.github;
+            if (/^https:\/\/(www\.)?linkedin\.com\//.test(link)) return CONTROL_LINES.linkedin;
+            if (link?.startsWith('https://x.com/')) return CONTROL_LINES['social-x'];
+            if (link?.startsWith('https://leetcode.com/')) return CONTROL_LINES.leetcode;
+            if (link?.startsWith('#')) return SECTION_LINES[link.slice(1)];
+            return ROUTE_LINES[link];
         }
-        hv.last = null;
-        const onHoverLeave = (e) => {
-            const origin = e.target instanceof Element ? e.target : null;
-            const el = origin?.closest('[data-hv],button,a,[role="button"],input,select,textarea,[tabindex]:not([tabindex="-1"]),.pj-card,.skill-card,[data-skill]');
-            if (el && !(e.relatedTarget instanceof Node && el.contains(e.relatedTarget)) && hv.last === el)
-                hv.last = null;
-        };
-        document.addEventListener('pointerover', hv);
-        document.addEventListener('pointerout', onHoverLeave);
-        document.addEventListener('focusin', hv);
-        const onOutsideTap = (e) => {
-            if (!tb || !tb.classList.contains('on'))
-                return;
-            if (e.target?.closest?.('#tb, #cw, .puff-hit'))
-                return;
+        function clearThought() {
+            thoughtSource = '';
             Q = [];
             tUntil = 0;
-            nextT = performance.now() + 1800;
             tb.classList.remove('on');
-            dots.forEach((x) => x?.classList.remove('on'));
+            dots.forEach((dot) => dot.classList.remove('on'));
+        }
+        let hoverSayAt = 0;
+        let targetEnteredAt = 0;
+        let watchedTarget = null;
+        let watchedLines;
+        let keyboardFocus = false;
+        let inputMode = matchMedia('(hover: none)').matches ? 'touch' : 'mouse';
+        let glanceTarget = null;
+        let glanceUntil = 0;
+        const spokenTargets = new Map();
+        const medal = document.querySelector('[data-puff-discovery="medal"]');
+        let medalVisibleAt = 0;
+        let medalOpenedAt = 0;
+        let offeredMedalHint = false;
+        let celebratedMedal = false;
+        const projectPools = new Set(Object.values(PROJECT_LINES));
+        const recentlySpoken = (lines, now) =>
+            now - (spokenTargets.get(lines) ?? -Infinity) < (projectPools.has(lines) ? 3500 : 18000);
+        function leaveTarget(event) {
+            const element = hoverTarget(event.target);
+            if (element !== watchedTarget || (event.relatedTarget instanceof Node && element?.contains(event.relatedTarget))) return;
+            watchedTarget = null;
+            watchedLines = undefined;
+        }
+        function watchTarget(event) {
+            if (inIntro || drag || event.pointerType === 'touch' || root.contains(event.target)) return;
+            if (!(event.target instanceof Element)) return;
+            if (event.type === 'focusin' && !event.target.matches(':focus-visible')) {
+                if (event.target.closest(writingSelector)) clearThought();
+                return;
+            }
+            const element = hoverTarget(event.target);
+            keyboardFocus = event.type === 'focusin';
+            if (!element || element.matches(':disabled,[aria-disabled="true"]')) return;
+            if (element === watchedTarget) return;
+            watchedTarget = element;
+            watchedLines = hoverLines(element);
+            targetEnteredAt = performance.now();
+            if (!quietReading() && NOW >= tUntil) setMood(watchedLines ? 'curious' : 'happy', 700);
+        }
+        function respondToHover(now) {
+            if (!watchedLines || !watchedTarget?.isConnected || recentlySpoken(watchedLines, now)) return;
+            if (now < hoverSayAt || now - targetEnteredAt < 420 || quietReading()) return;
+            if ((Q.length || now < tUntil) && (
+                now - bubbleStartedAt < 850 || !['hover', 'aside', 'section'].includes(thoughtSource)
+            )) return;
+            spokenTargets.set(watchedLines, now);
+            hoverSayAt = now + 1200;
+            const section = watchedTarget.closest('main section');
+            if (section === sec?.element) spokenSections.add(sec.key);
+            const project = watchedTarget.closest('[data-puff-project]') || watchedTarget.matches('a[href^="/projects/"]');
+            if (project && !RM) spawn('✦', 2);
+            say(fresh(watchedLines), 'curious', 'hover');
+        }
+        function updateMedal(now) {
+            if (!medal) return;
+            const rect = medal.getBoundingClientRect();
+            const visible = rect.width > 0 && rect.height > 0 &&
+                Math.min(rect.bottom, vh - 16) - Math.max(rect.top, 16) >= Math.min(40, rect.height * .6);
+            medalVisibleAt = visible ? medalVisibleAt || now : 0;
+            medalOpenedAt = visible && medal.getAttribute('aria-expanded') === 'true' ? medalOpenedAt || now : 0;
+        }
+        function respondToMedal(now) {
+            if (!medalVisibleAt || quietReading()) return;
+            const otherTarget = watchedLines && !medal.contains(watchedTarget);
+            if (otherTarget && !recentlySpoken(watchedLines, now)) return;
+            if (medalOpenedAt && !celebratedMedal && now - medalOpenedAt >= 460) {
+                if (Q.length && thoughtSource !== 'discovery') return;
+                if (now < tUntil && now - bubbleStartedAt < 850) return;
+                celebratedMedal = true;
+                offeredMedalHint = true;
+                glanceTarget = medal;
+                glanceUntil = now + 1200;
+                if (!RM) spawn('✿', 4);
+                say(fresh(CONTROL_LINES['medal-open']), 'joy', 'discovery');
+            } else if (!offeredMedalHint && !medalOpenedAt && !Q.length && now >= tUntil && now - medalVisibleAt >= 650) {
+                offeredMedalHint = true;
+                glanceTarget = medal;
+                glanceUntil = now + 1650;
+                say(fresh(CONTROL_LINES['medal-' + inputMode]), 'excited', 'discovery');
+            }
+        }
+        function respondToSection(now) {
+            if (!sec || spokenSections.has(sec.key) || now - sectionChangedAt < 1100) return;
+            if (sec.key === 'certifications' && medalVisibleAt && !offeredMedalHint) return;
+            if (Q.length || now < tUntil || (watchedLines && !recentlySpoken(watchedLines, now)) || quietReading()) return;
+            spokenSections.add(sec.key);
+            if (sec.key === 'foot' && dayPart === 'night') {
+                say(fresh(MOMENT_LINES.goodbye), 'love', 'section');
+                return;
+            }
+            say(fresh(SECTION_LINES[sec.key]), 'curious', 'section');
+        }
+        const onOutsideTap = (event) => {
+            inputMode = event.pointerType === 'touch' ? 'touch' : 'mouse';
+            if (root.contains(event.target)) return;
+            const target = hoverTarget(event.target);
+            if (target && medal?.contains(target)) return;
+            clearThought();
+            nextT = performance.now() + 3200;
+            if (!target || inIntro || target.matches(':disabled,[aria-disabled="true"]') || quietReading()) return;
+            glanceTarget = target;
+            glanceUntil = performance.now() + 450;
+            if (!RM) sq = Math.max(sq, .22);
+            setMood(hoverLines(target) ? 'excited' : 'happy', 620);
         };
+        const onEditorOpen = () => {
+            watchedTarget = null;
+            watchedLines = undefined;
+            clearThought();
+            nextT = performance.now() + 3500;
+        };
+        document.addEventListener('pointerover', watchTarget);
+        document.addEventListener('pointerout', leaveTarget);
+        document.addEventListener('focusin', watchTarget);
+        document.addEventListener('focusout', leaveTarget);
+        window.addEventListener('quick-note-dialog-open', onEditorOpen);
         document.addEventListener('pointerdown', onOutsideTap, { passive: true });
         const act = () => {
             const was = asleep;
             lastAct = performance.now();
             if (was) {
                 asleep = false;
-                say(fresh(WAKE), 'surprised');
+                setMood('happy', 1000);
+                nextT = lastAct + 1800;
             }
         };
         const onAct = () => act();
-        ['pointermove', 'keydown', 'touchstart'].forEach((e) => addEventListener(e, onAct, { passive: true }));
+        const onKeyboard = (event) => {
+            if (event.key === 'Tab') inputMode = 'keyboard';
+            act();
+        };
+        ['pointermove', 'touchstart'].forEach((e) => addEventListener(e, onAct, { passive: true }));
+        addEventListener('keydown', onKeyboard);
         const onPointer = (e) => {
+            if (e.pointerType === 'touch') return;
+            inputMode = 'mouse';
+            keyboardFocus = false;
+            glanceUntil = 0;
             lastPointer.x = e.clientX;
             lastPointer.y = e.clientY;
             lastPointerMove = performance.now();
         };
         addEventListener('pointermove', onPointer, { passive: true });
         let ly = scrollY;
-        let lt = NOW;
         const onScroll = () => {
             act();
-            const n = performance.now();
-            const v = (Math.abs(scrollY - ly) / Math.max(8, n - lt)) * 1000;
-            ly = scrollY;
-            lt = n;
-            if (v > 2600 && n > cool) {
-                cool = n + 8000;
-                if (!Q.length)
-                    say(fresh(FAST), 'surprised');
-            }
+            watchedTarget = null;
+            watchedLines = undefined;
+            const top = scrollY;
+            if (Math.abs(top - ly) > 36 && tb.classList.contains('on')) clearThought();
+            ly = top;
+            nextT = performance.now() + 1200;
         };
         addEventListener('scroll', onScroll, { passive: true });
-        const onVisibility = () => {
-            if (!document.hidden) {
-                asleep = false;
-                lastAct = performance.now();
-                say(fresh(WELC), 'happy');
+        let hiddenAt = 0;
+        let previousTheme = document.documentElement.dataset.theme;
+        let pendingMoment = null;
+        const queueMoment = (lines, delay = 420) => {
+            const now = performance.now();
+            pendingMoment = { lines, readyAt: now + delay, expiresAt: now + 12000 };
+        };
+        function respondToMoment(now) {
+            if (!pendingMoment) return;
+            if (now > pendingMoment.expiresAt) {
+                pendingMoment = null;
+                return;
+            }
+            if (now < pendingMoment.readyAt || now < tUntil || Q.length || quietReading()) return;
+            const { lines } = pendingMoment;
+            pendingMoment = null;
+            say(fresh(lines), 'happy', 'moment');
+        }
+        const themeObserver = new MutationObserver(() => {
+            const theme = document.documentElement.dataset.theme;
+            if (theme === previousTheme) return;
+            previousTheme = theme;
+            if (inIntro || document.hidden || !MOMENT_LINES.theme[theme]) return;
+            if (!drag && !quietReading()) setMood(theme === 'dark' ? 'shy' : 'joy', 700);
+            queueMoment(MOMENT_LINES.theme[theme], 780);
+        });
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+        const rememberDeparture = () => {
+            hiddenAt ||= Date.now();
+            if (!routeKey.startsWith('/admin')) savePuffVisit(storage, Date.now(), routeKey);
+            pendingMoment = null;
+            watchedLines = undefined;
+            watchedTarget = null;
+            clearThought();
+        };
+        const resumeVisit = () => {
+            if (!hiddenAt || document.hidden) return;
+            const awayFor = Date.now() - hiddenAt;
+            hiddenAt = 0;
+            dayPart = puffDayPart(new Date().getHours());
+            asleep = false;
+            lastAct = performance.now();
+            nextT = lastAct + 3500;
+            if (!inIntro && awayFor >= 15000) {
+                if (!quietReading()) setMood('happy', 900);
+                queueMoment(awayFor >= 180000 ? MOMENT_LINES.resumed.long : MOMENT_LINES.resumed.short);
             }
         };
+        const onVisibility = () => {
+            if (document.hidden) rememberDeparture();
+            else resumeVisit();
+        };
         document.addEventListener('visibilitychange', onVisibility);
+        window.addEventListener('pagehide', rememberDeparture);
+        window.addEventListener('pageshow', resumeVisit);
+        let nextClockCheck = NOW + 30000;
         let last = NOW;
         let nextB = NOW + 2500;
         let blinkT = -1;
@@ -918,9 +845,6 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
         let nextS = 0;
         let nextDot = 0;
         let nextPick = 0;
-        let lm = '';
-        let lt2 = -1;
-        let lf = '';
         function spot(w, h, bb, order) {
             const cx = (bb.l + bb.r) / 2;
             const cy = (bb.t + bb.b) / 2;
@@ -980,46 +904,45 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
                         R.push({ l: r.left - 8, r: r.right + 8, t: r.top - 8, b: r.bottom + 8 });
                 }
             }
-            let cs;
-            if (now - secsAt > 400) {
+            if (!inIntro && now - secsAt > 320) {
                 secsAt = now;
-                cs = secs.find((s) => {
-                    const r = s.e.getBoundingClientRect();
-                    return r.top < vh * 0.55 && r.bottom > vh * 0.45;
+                updateMedal(now);
+                const readingLine = vh * .48;
+                const current = sections.find(({ element }) => {
+                    const rect = element.getBoundingClientRect();
+                    return rect.top <= readingLine && rect.bottom >= readingLine;
                 });
-            }
-            if (cs && cs !== sec) {
-                sec = cs;
-                if (now > 2500 && now - sectionSayAt > 8000) {
-                    sectionSayAt = now;
-                    if (Q.length || now < tUntil) {
-                        pend = cs;
-                        setMood(cs.m, 1500);
-                        spawn(CH[cs.m] || '✿', 3);
-                    }
-                    else
-                        say(fresh(cs.s), cs.m);
+                if (current !== sec) {
+                    sec = current;
+                    sectionChangedAt = now;
+                    if (!tb.classList.contains('on')) nextT = now + 1150;
                 }
+                if (quietReading() && tb.classList.contains('on')) clearThought();
             }
-            if (NOW - lastAct > 20000 && !asleep) {
+            if (now - lastAct > 20000 && !asleep) {
                 asleep = true;
-                setMood('sleep');
-                nextT = NOW + 2500;
-                if (!Q.length)
-                    say(fresh(SLP), 'sleepy');
+                if (!tb.classList.contains('on')) setMood('sleep');
+                nextT = NOW + 3000;
             }
-            if (shape !== 'cloud' && now > backAt)
+            if (shape !== 'cloud' && now > backAt && !quietReading())
                 morph('cloud');
-            else if (shape === 'cloud' && now > nextMorph && !asleep && !Q.length)
-                morph(pick(FORMS));
-            if (now > tUntil && !Q.length && tb.classList.contains('on')) {
+            if (now > tUntil && tb.classList.contains('on')) {
                 tb.classList.remove('on');
                 dots.forEach((x) => x.classList.remove('on'));
-                if (!asleep)
+                if (!asleep && !Q.length)
                     setMood('calm');
             }
-            if (now > nextT)
-                Q.length ? line() : start();
+            if (now >= nextClockCheck) {
+                dayPart = puffDayPart(new Date().getHours());
+                nextClockCheck = now + 30000;
+            }
+            if (!inIntro && !drag && !document.hidden) {
+                respondToMoment(now);
+                respondToHover(now);
+                respondToMedal(now);
+                respondToSection(now);
+                if (now > nextT && !quietReading()) Q.length ? line() : start();
+            }
             TG.c.forEach((q, i) => {
                 const r = 1 - Math.pow(1 - (0.045 + i * 0.003), dt);
                 for (let j = 0; j < 3; j++)
@@ -1053,7 +976,7 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
                 P.vy *= Math.pow(0.86, dt);
                 if (Math.abs(drag.vx) > 34 && now > cool && !Q.length) {
                     cool = now + 6000;
-                    say(fresh(DRAGFAST), 'surprised');
+                    say(fresh(PUFF_LINES.dragFast), 'surprised');
                 }
             }
             else if (now < restUntil) {
@@ -1089,8 +1012,6 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
                         T.y = cy;
                         scT = sc;
                         nextCompany = now + rnd(18000, 28000);
-                        if (Math.random() < 0.55)
-                            say(fresh(CURSOR), 'curious');
                     }
                     else {
                         nextCompany = now + 7000;
@@ -1112,10 +1033,25 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             const bob = RM ? 0 : Math.sin(t * 1.6) * 5;
             const tiltV = drag ? drag.tilt : P.vx;
             const puffRot = cl(tiltV * 1.5, -10, 10) + cur.tilt;
-            W.style.transform = `translate(${P.x - 140}px,${P.y - 102.5 + bob}px) rotate(${puffRot}deg) scale(${psx},${psy})`;
+            let drawX = P.x;
+            let drawY = P.y + bob;
+            let scaleX = psx;
+            let scaleY = psy;
+            let rotation = puffRot;
+            if (inIntro) {
+                const rect = introButton.getBoundingClientRect();
+                const size = base();
+                drawX = rect.left + rect.width / 2;
+                drawY = rect.top + rect.height / 2 + size * 5;
+                introPose = { x: drawX, y: drawY };
+                scaleX = scaleY = size;
+                rotation = 0;
+            }
+            W.style.transform = `translate(${drawX - 140}px,${drawY - 102.5}px) rotate(${rotation}deg) scale(${scaleX},${scaleY})`;
             if (!puffPositioned) {
                 W.classList.add('is-positioned');
                 puffPositioned = true;
+                window.dispatchEvent(new Event('puff:ready'));
             }
             for (const k in D)
                 cur[k] += (tg[k] - cur[k]) * f;
@@ -1126,13 +1062,17 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             }
             let ax = cl(P.vx * 0.9 + sx, -1, 1);
             let ay = cl(P.vy * 0.9 + sy, -1, 1);
-            if (now < look.u) {
-                const dx = look.x - P.x;
-                const dy = look.y - P.y;
-                const d = Math.hypot(dx, dy) || 1;
-                const m = Math.min(1, d / 200);
-                ax = (dx / d) * m;
-                ay = (dy / d) * m;
+            const focusRect = keyboardFocus && watchedTarget?.isConnected
+                ? watchedTarget.getBoundingClientRect() : null;
+            const attentionRect = focusRect || (now < glanceUntil && glanceTarget?.isConnected
+                ? glanceTarget.getBoundingClientRect() : null);
+            const pointerRecent = lastPointer.x >= 0 && (inIntro || now - lastPointerMove < 5000);
+            if (!asleep && !drag && (attentionRect || pointerRecent)) {
+                const dx = (attentionRect ? attentionRect.left + attentionRect.width / 2 : lastPointer.x) - drawX;
+                const dy = (attentionRect ? attentionRect.top + attentionRect.height / 2 : lastPointer.y) - drawY;
+                const distance = Math.max(48, Math.hypot(dx, dy));
+                ax = dx / distance;
+                ay = dy / distance;
             }
             gx = lp(gx, ax, 0.15);
             gy = lp(gy, ay, 0.15);
@@ -1175,14 +1115,10 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
                 el.style.opacity = cl(cur.bl, 0, 1);
             });
             att(face, { transform: `translate(${S.f[0] + px * 3} ${S.f[1] + py * 2.5}) scale(${S.f[2]})` });
-            if (now > nextDot && !tb.classList.contains('on')) {
+            if (!inIntro && now > nextDot && !tb.classList.contains('on')) {
                 nextDot = now + rnd(1400, 2600);
-                if (!asleep || Math.random() < 0.5)
-                    spawn(CH[mname] || '✿', 1);
+                if (asleep && !quietReading()) spawn('z', 1);
             }
-            lm = mname;
-            lt2 = thoughts;
-            lf = shape;
             const bb = { l: P.x + E.a * sc, r: P.x + E.b * sc, t: P.y + E.c * sc, b: P.y + E.d * sc };
             const on = tb.classList.contains('on');
             const bw = tbW || tb.offsetWidth;
@@ -1314,28 +1250,49 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             raf = requestAnimationFrame(frame);
         }
         raf = requestAnimationFrame(frame);
-        ST(() => {
-            if (firstVisit) {
+        function greet() {
+            if (quietReading() || tb.classList.contains('on')) return;
+            const newPageVisit = !greetedThisPage;
+            greetedThisPage = true;
+            if (firstVisit && newPageVisit) {
                 try {
-                    localStorage.setItem(INTRO_KEY, 'true');
-                }
-                catch {
+                    storage?.setItem(INTRO_KEY, 'true');
+                } catch {
                     console.debug('Puff could not save the introduction preference.');
                 }
-                say('happy|Hi! I’m Puff, Janvi’s little cloud. ☁️~I’m your little friend around here.', 'happy');
-                return;
             }
-            say(fresh(route ? route.hi : SEC.home), route ? route.mood : 'happy');
-        }, 1100);
+            if (routeKey === '/') spokenSections.add('home');
+            if (scrollY >= 80) return;
+            const returning = newPageVisit && previousVisit && Date.now() - previousVisit.at >= 60000;
+            const localPart = puffDayPart(new Date().getHours());
+            let lines = routeLines;
+            if (routeKey === '/' && newPageVisit) {
+                if (returning) lines = MOMENT_LINES.return[localPart];
+                else if (firstVisit) lines = MOMENT_LINES.hello[localPart];
+            } else if (returning && previousVisit.path === routeKey) {
+                if (detailLines) {
+                    lines = MOMENT_LINES.sameProject;
+                } else if (routeLines) {
+                    lines = MOMENT_LINES.samePlace;
+                }
+            }
+            if (lines) {
+                if (sec && SECTION_LINES[sec.key] === lines) spokenSections.add(sec.key);
+                say(fresh(lines));
+            }
+        }
+        if (!inIntro) ST(greet, 1100);
         return () => {
             alive = false;
+            introButton?.removeEventListener('click', reactToBoop);
+            removeEventListener('intro:done', finishIntro);
             cancelAnimationFrame(raf);
             timers.forEach((id) => window.clearTimeout(id));
             timers.clear();
             CT(mt);
             removeEventListener('resize', onResize);
             removeEventListener('pointermove', onAct);
-            removeEventListener('keydown', onAct);
+            removeEventListener('keydown', onKeyboard);
             removeEventListener('touchstart', onAct);
             removeEventListener('pointermove', onPointer);
             removeEventListener('pointermove', onDragMove);
@@ -1345,55 +1302,65 @@ love|Fine, I like you too.~Don’t tell the other clouds.`.split('\n');
             if (hitEl) {
                 hitEl.removeEventListener('pointerdown', onDown);
                 hitEl.removeEventListener('pointerenter', onEnter);
+                hitEl.removeEventListener('click', onKeyboardBoop);
+                hitEl.removeEventListener('keydown', onKeyboardBoop);
             }
             document.removeEventListener('visibilitychange', onVisibility);
-            document.removeEventListener('pointerover', hv);
-            document.removeEventListener('pointerout', onHoverLeave);
-            document.removeEventListener('focusin', hv);
+            window.removeEventListener('pagehide', rememberDeparture);
+            window.removeEventListener('pageshow', resumeVisit);
+            themeObserver.disconnect();
+            document.removeEventListener('pointerover', watchTarget);
+            document.removeEventListener('pointerout', leaveTarget);
+            document.removeEventListener('focusin', watchTarget);
+            document.removeEventListener('focusout', leaveTarget);
+            window.removeEventListener('quick-note-dialog-open', onEditorOpen);
             document.removeEventListener('pointerdown', onOutsideTap);
-            pcs.forEach((el) => el.remove());
+            W.style.removeProperty('transform');
+            W.classList.remove('is-positioned');
             acs.forEach((el) => el.remove());
             root.querySelectorAll('.pt').forEach((el) => el.remove());
         };
     }, [pathname]);
     if (pathname === '/puff')
         return null;
-    return (<div className="floating-puff" ref={rootRef} aria-hidden="true">
+    return (<div className="floating-puff" ref={rootRef}>
       <div id="cw">
-        <svg id="cl" viewBox="-140 -102 280 205">
+        <svg id="cl" aria-hidden="true" viewBox="-140 -102 280 205">
           <defs>
             <filter id="goo" x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="3"/>
               <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/>
             </filter>
-            <g id="pf"/>
+            <g id="pf">
+              {CLOUD_CIRCLES.map(([x, y, radius]) => <circle key={`${x},${y}`} cx={x} cy={y} r={radius}/>)}
+            </g>
           </defs>
           <use href="#pf" filter="goo"/>
           <use href="#pf" id="body" fill="#fff" filter="goo"/>
           <g id="ac" fill="#d6a8a0"/>
-          <g id="fc">
+          <g id="fc" transform="translate(0 6)">
             <ellipse id="b1" cx="-37" cy="12" rx="9" ry="5.5" fill="#e2a79c"/>
             <ellipse id="b2" cx="37" cy="12" rx="9" ry="5.5" fill="#e2a79c"/>
-            <g id="e1"><ellipse rx="6.5" ry="8" fill="#151413"/><circle cx="-2" cy="-3" r="2.6" fill="#fff"/><circle cx="2.6" cy="3" r="1.2" fill="#fff"/></g>
-            <g id="e2"><ellipse rx="6.5" ry="8" fill="#151413"/><circle cx="-2" cy="-3" r="2.6" fill="#fff"/><circle cx="2.6" cy="3" r="1.2" fill="#fff"/></g>
+            <g id="e1" transform="translate(-22 -2)"><ellipse rx="6.5" ry="8" fill="#151413"/><circle cx="-2" cy="-3" r="2.6" fill="#fff"/><circle cx="2.6" cy="3" r="1.2" fill="#fff"/></g>
+            <g id="e2" transform="translate(22 -2)"><ellipse rx="6.5" ry="8" fill="#151413"/><circle cx="-2" cy="-3" r="2.6" fill="#fff"/><circle cx="2.6" cy="3" r="1.2" fill="#fff"/></g>
             <g fill="none" stroke="#151413" strokeWidth="2.8" strokeLinecap="round">
-              <path id="a1" d="M-30 0Q-22 -10 -14 0"/>
-              <path id="a2" d="M14 0Q22 -10 30 0"/>
+              <path id="a1" style={{ opacity: 0 }} d="M-30 0Q-22 -10 -14 0"/>
+              <path id="a2" style={{ opacity: 0 }} d="M14 0Q22 -10 30 0"/>
             </g>
-            <path id="h1" fill="#d6453d" d="M0 7C-12 -1-10 -9-4 -9C-1 -9 0 -6 0 -5C0 -6 1 -9 4 -9C10 -9 12 -1 0 7Z"/>
-            <path id="h2" fill="#d6453d" d="M0 7C-12 -1-10 -9-4 -9C-1 -9 0 -6 0 -5C0 -6 1 -9 4 -9C10 -9 12 -1 0 7Z"/>
+            <path id="h1" fill="#d6453d" opacity="0" transform="translate(-22 -2)" d="M0 7C-12 -1-10 -9-4 -9C-1 -9 0 -6 0 -5C0 -6 1 -9 4 -9C10 -9 12 -1 0 7Z"/>
+            <path id="h2" fill="#d6453d" opacity="0" transform="translate(22 -2)" d="M0 7C-12 -1-10 -9-4 -9C-1 -9 0 -6 0 -5C0 -6 1 -9 4 -9C10 -9 12 -1 0 7Z"/>
             <g fill="none" stroke="#151413" strokeWidth="2.4" strokeLinecap="round">
-              <path id="w1" d="M-7 0Q0 -3 7 0"/>
-              <path id="w2" d="M-7 0Q0 -3 7 0"/>
+              <path id="w1" transform="translate(-22 -19)" d="M-7 0Q0 -3 7 0"/>
+              <path id="w2" transform="translate(22 -19)" d="M-7 0Q0 -3 7 0"/>
             </g>
-            <g transform="translate(0 14)"><path id="mf" stroke="#151413" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round"/></g>
+            <g transform="translate(0 14)"><path id="mf" d="M-7 -1.5Q0 1.5 7 -1.5Q0 3.1 -7 -1.5Z" stroke="#151413" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round"/></g>
           </g>
         </svg>
-        <div className="puff-hit" id="ph" data-cursor="drag"/>
+        <button type="button" className="puff-hit" id="ph" data-cursor="drag" aria-label="Say hi to Puff"/>
       </div>
       <div id="tb" aria-live="polite"/>
-      <i className="dt" id="d1"/>
-      <i className="dt" id="d2"/>
-      <i className="dt" id="d3"/>
+      <i className="dt" id="d1" aria-hidden="true"/>
+      <i className="dt" id="d2" aria-hidden="true"/>
+      <i className="dt" id="d3" aria-hidden="true"/>
     </div>);
 }

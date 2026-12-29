@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Heart, X } from 'lucide-react';
-import QuickNoteComposer from './QuickNoteComposer';
+import dynamic from 'next/dynamic';
+
+const QuickNoteComposer = dynamic(() => import('./QuickNoteComposer'), {
+  ssr: false,
+  loading: () => <p role="status">Opening your note…</p>,
+});
 
 const papers = [
   { id: 'light', name: 'Everyday', message: 'Hello, sunshine!', color: '#fbf8f1', ink: '#211d29', line: 'rgba(33,29,41,.12)' },
@@ -48,6 +53,7 @@ export default function QuickNoteShelf({ sectionId = 'quick-note' }: { sectionId
             style={{ '--note-paper': paper.color, '--note-ink': paper.ink, '--note-line': paper.line } as React.CSSProperties}
             onClick={() => setSelected(paper)}
             aria-label={`Write on ${paper.name} paper`}
+            data-puff-control="paper"
           >
             <span className="v2-note-paper-top"><span>TO: JANVI</span><Heart size={14} aria-hidden="true" /></span>
             <span className="v2-note-paper-message">{paper.message}</span>

@@ -85,6 +85,7 @@ export default function CuteHero({
         <a
           className="ct-btn ct-btn--soft"
           href={RESUME_URL}
+          data-puff-control="resume"
           target="_blank"
           rel="noopener noreferrer"
         >

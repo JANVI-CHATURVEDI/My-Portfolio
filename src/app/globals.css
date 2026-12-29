@@ -316,17 +316,17 @@ img {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html.custom-cursor:not(.ct-daisy-active), html.custom-cursor:not(.ct-daisy-active) * {
+  html.custom-cursor:not(.ct-intro-active), html.custom-cursor:not(.ct-intro-active) * {
     cursor: none !important;
   }
-  html.custom-cursor:not(.ct-daisy-active) input, html.custom-cursor:not(.ct-daisy-active) textarea {
+  html.custom-cursor:not(.ct-intro-active) input, html.custom-cursor:not(.ct-intro-active) textarea {
     cursor: text !important;
   }
 }
 
 
 @media (hover: none), (pointer: coarse) {
-  html.custom-cursor:not(.ct-daisy-active), html.custom-cursor:not(.ct-daisy-active) * {
+  html.custom-cursor:not(.ct-intro-active), html.custom-cursor:not(.ct-intro-active) * {
     cursor: auto !important;
   }
 }
@@ -414,6 +414,17 @@ img {
   -webkit-tap-highlight-color: transparent;
 }
 
+.floating-puff .puff-hit {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.floating-puff .puff-hit:focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: -18px;
+}
+
 .floating-puff.dragging .puff-hit {
   cursor: grabbing;
 }
@@ -447,26 +458,6 @@ img {
   transition:
     opacity 0.3s var(--ease-out),
     scale 0.3s var(--ease-out);
-}
-
-.puff-teaser {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 22px 26px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--paper-soft);
-  transition:
-    border-color 0.4s var(--ease-out),
-    transform 0.4s var(--ease-out),
-    background-color 0.4s var(--ease-out);
-}
-
-.puff-teaser:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--c1) 45%, var(--line));
-  background: var(--paper-deep);
 }
 
 .floating-puff .dt,
@@ -1317,13 +1308,6 @@ img {
     height: 44px !important;
   }
 
-  .puff-teaser {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 18px;
-  }
-
   @keyframes chapter-menu-in {
     from {
       opacity: 0;
@@ -1351,10 +1335,11 @@ img {
 
 @media (max-width: 767px) {
 
-  
-  .floating-puff #tb,
-  .floating-puff .dt {
-    display: none !important;
+  .floating-puff #tb {
+    width: 166px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    font-size: 12px;
   }
 
   .floating-puff {

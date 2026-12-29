@@ -15,7 +15,7 @@ export default function CuteHomePage({
   today: string;
 }) {
   return (
-    <main className="ct-main" tabIndex={-1} data-daisy-focus-target>
+    <main className="ct-main" tabIndex={-1} data-intro-focus-target>
       <CuteHero github={github} leetcode={leetcode} today={today} />
       <CuteExperience />
       <CuteCertifications />

@@ -3,7 +3,7 @@ import './portfolio.css';
 import '../components/features/activity-footer/activity-footer.css';
 import '../components/features/quick-note.css';
 import '../components/cute/cute.css';
-import '../components/daisy-reveal.css';
+import '../components/sequential-preloader.css';
 import type { Metadata, Viewport } from 'next';
 import {
   Baloo_2,
@@ -28,11 +28,12 @@ const caveat = Caveat({
   subsets: ['latin'],
   variable: '--font-hand',
   display: 'swap',
+  preload: false,
 });
 
 const baloo = Baloo_2({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+  weight: 'variable',
   variable: '--font-friendly',
   display: 'swap',
 });
@@ -71,14 +72,56 @@ const themeInitScript = `
     else root.classList.remove('dark');
     root.style.colorScheme = theme;
   } catch (e) {}
-  if (location.pathname === '/') root.classList.add('ct-daisy-active');
+  if (location.pathname !== '/' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.classList.add('ct-intro-active');
+
+  var boopTimer;
+  function previewButton() {
+    if (!root.classList.contains('ct-intro-active') || document.querySelector('.floating-puff #cw.is-positioned')) return null;
+    return document.querySelector('#ct-intro[data-stage="enter"] .intro-puff');
+  }
+  function followPointer(event) {
+    var button = previewButton();
+    if (!button) return;
+    var rect = button.getBoundingClientRect();
+    var x = event.clientX - rect.left - rect.width / 2;
+    var y = event.clientY - rect.top - rect.height / 2;
+    var distance = Math.max(48, Math.hypot(x, y));
+    root.style.setProperty('--puff-preview-x', (x / distance * 5) + 'px');
+    root.style.setProperty('--puff-preview-y', (y / distance * 4) + 'px');
+  }
+  function boop(event) {
+    if (event.target !== previewButton()) return;
+    event.stopPropagation();
+    root.style.setProperty('--puff-preview-hearts', '1');
+    window.clearTimeout(boopTimer);
+    boopTimer = window.setTimeout(function () {
+      root.style.removeProperty('--puff-preview-hearts');
+    }, 520);
+  }
+  function stopPreview() {
+    window.removeEventListener('pointermove', followPointer);
+    window.removeEventListener('click', boop, true);
+    window.removeEventListener('puff:ready', stopPreview);
+    window.removeEventListener('intro:done', stopPreview);
+    window.clearTimeout(boopTimer);
+    root.style.removeProperty('--puff-preview-x');
+    root.style.removeProperty('--puff-preview-y');
+    root.style.removeProperty('--puff-preview-hearts');
+  }
+  window.addEventListener('pointermove', followPointer, { passive: true });
+  window.addEventListener('click', boop, true);
+  window.addEventListener('puff:ready', stopPreview);
+  window.addEventListener('intro:done', stopPreview);
 })();
 `;
 
 const introCriticalCss = `
-#ct-daisy{position:fixed;inset:0;z-index:9998;overflow:hidden;background:#fff}
-#ct-daisy>*{visibility:hidden}
-html.ct-daisy-active,html.ct-daisy-active body{overflow:hidden!important}
+#ct-intro{position:fixed;inset:0;z-index:9998;overflow:hidden;background-color:var(--ct-intro-bg,#fff);color:var(--ct-intro-fg,#191919)}
+[data-theme=dark] #ct-intro{--ct-intro-bg:#000;--ct-intro-fg:#fff}
+#ct-intro>*{visibility:hidden}
+html.ct-intro-active,html.ct-intro-active body{overflow:hidden!important}
+@media(prefers-reduced-motion:reduce){#ct-intro{display:none!important}}
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -99,7 +142,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript
           dangerouslySetInnerHTML={{
             __html:
-              '<style>#ct-daisy{display:none!important}html.ct-daisy-active,html.ct-daisy-active body{overflow:visible!important}</style>',
+              '<style>#ct-intro{display:none!important}html.ct-intro-active,html.ct-intro-active body{overflow:visible!important}</style>',
           }}
         />
         <ThemeProvider>

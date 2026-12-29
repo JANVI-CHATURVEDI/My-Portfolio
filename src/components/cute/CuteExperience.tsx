@@ -50,6 +50,7 @@ export default function CuteExperience() {
                 <button
                   type="button"
                   className="ct-timeline-button"
+                  data-puff-control="experience"
                   onClick={() => setOpen(isOpen ? -1 : index)}
                   aria-expanded={isOpen}
                   aria-controls={`ct-record-${index}`}

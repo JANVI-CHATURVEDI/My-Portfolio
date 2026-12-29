@@ -23,6 +23,7 @@ export default function CuteNavFolder() {
   return (
     <span
       className="ct-nav-folder"
+      data-puff-control="projects-nav"
       title="projects"
       onClick={open}
       onMouseEnter={() => setHovered(true)}

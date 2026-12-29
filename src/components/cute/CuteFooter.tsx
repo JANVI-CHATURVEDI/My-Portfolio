@@ -14,6 +14,7 @@ import {
   X_URL,
 } from '../../lib/socials';
 import VisitorCount from '../features/activity-footer/VisitorCount';
+import BannerVideo from './BannerVideo';
 import { RuleFlowers } from './Flower';
 import LocalTime from './LocalTime';
 
@@ -89,14 +90,7 @@ export default function CuteFooter() {
       </div>
 
       <div className="ct-footer-video" aria-hidden="true">
-        <video
-          src="/videos/portfolio-bg.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="ct-video"
-        />
+        <BannerVideo />
       </div>
     </footer>
   );

@@ -179,6 +179,7 @@ export const PhotoGallery = ({
               type="button"
               className="gallery-marquee-item"
               onClick={() => setSelected(photo)}
+              data-puff-control="gallery"
               aria-label={`View ${photo.alt}`}
             >
               <Image src={photo.src} alt="" fill sizes="168px" className="object-cover" />

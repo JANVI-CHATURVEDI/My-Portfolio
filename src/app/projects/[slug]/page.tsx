@@ -47,12 +47,12 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
             {(project.link || project.github) && (
               <div className="ct-case-actions">
                 {project.link && (
-                  <a className="ct-btn ct-btn--primary" href={project.link} target="_blank" rel="noopener noreferrer">
+                  <a className="ct-btn ct-btn--primary" href={project.link} target="_blank" rel="noopener noreferrer" data-puff-control="project-live">
                     Open live project <ArrowUpRight size={15} aria-hidden="true" />
                   </a>
                 )}
                 {project.github && (
-                  <a className={`ct-btn ${project.link ? 'ct-btn--soft' : 'ct-btn--primary'}`} href={project.github} target="_blank" rel="noopener noreferrer">
+                  <a className={`ct-btn ${project.link ? 'ct-btn--soft' : 'ct-btn--primary'}`} href={project.github} target="_blank" rel="noopener noreferrer" data-puff-control="project-source">
                     <Github size={15} aria-hidden="true" /> View source
                   </a>
                 )}

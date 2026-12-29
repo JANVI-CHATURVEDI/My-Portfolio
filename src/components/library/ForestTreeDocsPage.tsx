@@ -83,8 +83,8 @@ export default function ForestTreeDocsPage() {
           <section className="v2-component-doc-section" id="preview-code">
             <div className="v2-component-preview-toolbar">
               <div className="v2-component-doc-tabs" role="tablist" aria-label="Component view">
-                <button type="button" role="tab" aria-selected={tab === 'preview'} onClick={() => setTab('preview')}>Preview</button>
-                <button type="button" role="tab" aria-selected={tab === 'code'} onClick={() => setTab('code')}>Code</button>
+                <button type="button" role="tab" data-puff-control="code-preview" aria-selected={tab === 'preview'} onClick={() => setTab('preview')}>Preview</button>
+                <button type="button" role="tab" data-puff-control="code-tab" aria-selected={tab === 'code'} onClick={() => setTab('code')}>Code</button>
               </div>
               <button className="v2-component-icon-button" type="button" onClick={() => setReplayKey((key) => key + 1)}>
                 <RotateCcw size={13} /> Replay
@@ -100,7 +100,7 @@ export default function ForestTreeDocsPage() {
                 <div className="v2-component-controls">
                   <div className="v2-component-controls-heading">
                     <div><span className="v2-component-index">LIVE PREVIEW</span><h2>Customize preview</h2></div>
-                    <button className="v2-component-icon-button" type="button" onClick={() => setSeed(Math.floor(Math.random() * 999) + 1)} aria-label="Generate a different tree" title="Generate a different tree">
+                    <button className="v2-component-icon-button" type="button" onClick={() => setSeed(Math.floor(Math.random() * 999) + 1)} data-puff-control="tree-variant" aria-label="Generate a different tree" title="Generate a different tree">
                       <Shuffle size={14} /> New tree
                     </button>
                   </div>
@@ -120,7 +120,7 @@ export default function ForestTreeDocsPage() {
               </div>
             ) : (
               <div className="v2-component-code-panel">
-                <div className="v2-component-code-topline"><span>ForestTree.tsx · Full source</span><button type="button" onClick={() => void copyCode(componentSource)} disabled={!componentSource}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? 'Copied' : 'Copy file'}</button></div>
+                <div className="v2-component-code-topline"><span>ForestTree.tsx · Full source</span><button type="button" data-puff-control="copy-code" onClick={() => void copyCode(componentSource)} disabled={!componentSource}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? 'Copied' : 'Copy file'}</button></div>
                 <pre className="v2-component-full-source"><code>{componentSource || 'Loading component source…'}</code></pre>
               </div>
             )}
@@ -132,7 +132,7 @@ export default function ForestTreeDocsPage() {
             <h2>Installation</h2>
             <p className="v2-component-section-copy">Run this in a project configured for shadcn/ui. The registry file is served by this portfolio.</p>
             <div className="v2-component-code-panel v2-component-install-code">
-              <div className="v2-component-code-topline"><span>Terminal</span><button type="button" onClick={() => void copyCode(`npx shadcn@latest add ${registryUrl}`)} disabled={!registryUrl}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? 'Copied' : 'Copy'}</button></div>
+              <div className="v2-component-code-topline"><span>Terminal</span><button type="button" data-puff-control="copy-code" onClick={() => void copyCode(`npx shadcn@latest add ${registryUrl}`)} disabled={!registryUrl}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? 'Copied' : 'Copy'}</button></div>
               <pre><code>{registryUrl ? `npx shadcn@latest add ${registryUrl}` : 'Preparing registry URL…'}</code></pre>
             </div>
             <div className="v2-component-manual-note"><strong>Manual installation</strong><span>Open the Code tab and copy the full <code>ForestTree.tsx</code> source into your React project. It uses React and the browser canvas API, with no extra packages.</span></div>
@@ -144,7 +144,7 @@ export default function ForestTreeDocsPage() {
             <h2>Usage</h2>
             <p className="v2-component-section-copy">After installation, import it from your configured UI alias. Place it in a relatively positioned container with a height; the canvas fills that space.</p>
             <div className="v2-component-code-panel">
-              <div className="v2-component-code-topline"><span>React</span><button type="button" onClick={() => void copyCode(USAGE_CODE)}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? 'Copied' : 'Copy'}</button></div>
+              <div className="v2-component-code-topline"><span>React</span><button type="button" data-puff-control="copy-code" onClick={() => void copyCode(USAGE_CODE)}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? 'Copied' : 'Copy'}</button></div>
               <pre><code>{USAGE_CODE}</code></pre>
             </div>
             <p className="v2-component-reduced-motion-note">The animation automatically respects <code>prefers-reduced-motion</code>.</p>

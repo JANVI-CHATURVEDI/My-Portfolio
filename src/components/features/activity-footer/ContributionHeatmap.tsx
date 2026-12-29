@@ -105,6 +105,7 @@ export default function ContributionHeatmap({
                       className="v2-af-cell"
                       data-level={cell.level}
                       data-future={cell.future ? 'true' : 'false'}
+                      data-puff-control={cell.future ? undefined : 'activity-day'}
                       onMouseEnter={(e) => showTip(cell, e)}
                       onMouseLeave={hideTip}
                       title={cell.future ? undefined : cellTooltipText(cell.count, cell.label, tooltipNoun)}

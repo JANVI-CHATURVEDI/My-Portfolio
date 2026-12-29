@@ -29,7 +29,7 @@ export default function ScrollIllumination() {
           element.textContent?.trim() &&
           !element.classList.contains('sr-only') &&
           !element.style.opacity &&
-          !element.closest('#ct-daisy') &&
+          !element.closest('#ct-intro') &&
           !element.querySelector(VISUAL_SELECTOR)
         );
       const candidateSet = new Set(candidates);

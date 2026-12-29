@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { MOMENT_LINES, PUFF_LINES, SECTION_LINES, SHAPE_LINES, parsePuffThought, puffDayPart } from './puff-dialogue';
 const Z = [0, 0, 0];
 const SH = {
     cloud: {
@@ -16,7 +17,7 @@ const SH = {
         t: [255, 255, 255],
         k: [220, 160, 160],
         mood: 'joy',
-        th: ['Meow? I said what I said.', 'A cat.~I have range.', 'Smug? Me?~Obviously.'],
+        th: SHAPE_LINES.cat,
     },
     dragon: {
         c: [[0, 0, 48], [0, 36, 40], [-32, -6, 24], [32, -6, 24], [-70, -14, 26], [-92, -30, 16], [70, -14, 26], [92, -30, 16], [60, 50, 20], [84, 60, 15], [102, 52, 10], [-30, 66, 18], [30, 66, 18], [0, 14, 22], [0, -44, 22], [-48, 30, 24]],
@@ -25,7 +26,7 @@ const SH = {
         t: [255, 255, 255],
         k: [201, 169, 110],
         mood: 'excited',
-        th: ['Tiny dragon.~Big opinions.', 'I breathe sparkles.~Fire is so much admin.', 'Fear me.~Or bring snacks.'],
+        th: SHAPE_LINES.dragon,
     },
     bunny: {
         c: [[-24, -86, 14], [-26, -64, 16], [-26, -44, 18], [24, -86, 14], [26, -64, 16], [26, -44, 18], [0, -14, 42], [-26, -4, 24], [26, -4, 24], [0, 44, 44], [-32, 52, 28], [32, 52, 28], [-22, 68, 15], [22, 68, 15], [62, 56, 16], [0, 16, 32]],
@@ -34,7 +35,7 @@ const SH = {
         t: [255, 255, 255],
         k: [222, 165, 170],
         mood: 'happy',
-        th: ['Bunny mode.~Ears: immaculate.', 'Boing. That’s the whole review.', 'Carrots?~I was promised clouds.'],
+        th: SHAPE_LINES.bunny,
     },
     whale: {
         c: [[-10, 10, 50], [-50, 10, 40], [30, 6, 44], [60, 0, 34], [82, -10, 22], [98, -28, 18], [108, -46, 14], [120, -56, 15], [20, 40, 16], [0, 34, 38], [-30, 34, 34], [-70, 14, 30], [-18, -20, 34], [-52, -12, 26], [40, -20, 30], [-84, 28, 18]],
@@ -43,7 +44,7 @@ const SH = {
         t: [255, 255, 255],
         k: [150, 176, 205],
         mood: 'joy',
-        th: ['Whale hello there!', 'Sky ocean.~I called dibs.', 'Tiny whale.~Massive entrance.'],
+        th: SHAPE_LINES.whale,
     },
     heart: {
         c: [[-38, -22, 40], [38, -22, 40], [0, 10, 50], [-34, 10, 40], [34, 10, 40], [-22, 36, 34], [22, 36, 34], [0, 56, 26], [0, -12, 36], [-60, -8, 26], [60, -8, 26], [0, 72, 14], [-48, -42, 22], [48, -42, 22], [-48, 20, 28], [48, 20, 28]],
@@ -52,7 +53,7 @@ const SH = {
         t: [255, 255, 255],
         k: [255, 255, 255],
         mood: 'love',
-        th: ['A heart.~Subtle. I love it.', 'Heart cloud.~Very on brand.', 'Okay, that’s actually sweet.'],
+        th: SHAPE_LINES.heart,
     },
 };
 function PuffShapePreview({ form }) {
@@ -184,54 +185,19 @@ export default function PuffExperience() {
                 mt = ST(() => { tg = MD.calm; mname = 'calm'; }, d);
         };
         const CH = { love: '♥', happy: '♪', joy: '✿', curious: '?', thinking: '…', sleepy: 'z', surprised: '!', excited: '✦', shy: '♥', sad: '·', calm: '✿' };
-        const G = `happy|Cloud report: still fluffy.
-happy|I’m floating. Hold the applause.
-happy|This is my good side.~They’re all good sides.
-joy|Tiny spin. Huge main-character energy.
-curious|That word looks important.~I won’t interrupt.
-thinking|I had a thought.~It drifted away.
-shy|Oh, hi. I was practicing that.
-surprised|The page moved.~I remained adorable.
-excited|Ooh, a detail! My favourite genre.
-love|Thanks for sharing your sky with me.
-happy|I’m here for moral support and mild gossip.
-joy|Wheee! That was a very small wheee.
-thinking|Cloud thought of the day: hmm.
-happy|I’m not lost.~Taking the scenic route.
-curious|Need a hint? I have, like, three.
-excited|I can be a cat.~I contain multitudes.
-happy|No rush. I’m on cloud time.
-love|I like you.~That’s the whole thought.
-love|You stayed.~That’s all I wanted.
-love|If I were a sunset, I’d be pink for you.`.split('\n');
         const SEC = {
-            hero: ['Hi, I’m Puff.~I’m your little cloud-friend. ☁️', 'Drag me around.~I promise to land softly.', 'Double-tap for a surprise.~I’m very tap-able.', 'Pick a shape for me.~I have range.'],
-            how: ['I check for words before I float over.~Manners.', 'A gap!~My new favourite spot.', 'I dodge the text.~You’re welcome.', 'I follow the cursor, not the rules.'],
-            think: ['I think in short lines.~Obviously.', 'One thought at a time.~They’re very small.', 'What’s a cloud thinking?~Mostly snacks.', 'I tried to focus.~Then I floated.'],
-            shape: ['New shape, new me.~Same excellent face.', 'Cat, dragon, bunny, whale, or heart?~Choose wisely.', 'Pick a shape.~I’ll commit to the bit.', 'Poof is my favourite special effect.'],
-            love: ['I’m made of sixteen circles and confidence.', 'No library. No audio.~Just premium fluff.', 'Double-tap me.~It’s a tiny cloud-boop.', 'I like you.~That’s the whole thought.', 'You stayed.~That’s all I wanted.', 'Thanks for visiting my tiny corner.'],
-            foot: ['You read the whole thing.~Strong focus.', 'The end.~Time for a tiny nap.', 'Come back any time.~I live here now.'],
+            hero: ['happy|Welcome to my sky. Try a little drag.'],
+            how: ['curious|I’ll float around the words.'],
+            think: ['thinking|I’ll tell it in little bits.'],
+            shape: ['happy|Pick a shape. I’ll try it on.'],
+            love: PUFF_LINES.trick,
+            foot: SECTION_LINES.foot,
         };
-        const SLP = ['sleepy|Cloud-nap time.~Wake me if you need me.'];
-        const GH = ['curious|Ooh, a button.~I am resisting the urge.', 'happy|That looks promising.~You first.', 'excited|A tiny adventure?~Press away.', 'shy|I’m peeking. Very professionally.', 'curious|Where does this one go?', 'happy|Excellent click form. 10/10.'];
         const HV = {
-            shape: ['excited|New shape, new me.~Same excellent face.', 'curious|Pick a form for me.~I’ll commit to the bit.', 'joy|Cat mode? Say less.'],
-            keep: ['curious|More page below.~I checked. Very thorough.', 'happy|I’ll drift along.~Try to keep up.'],
-            cat: ['joy|Meow? I said what I said.', 'curious|A cat.~I have range.'],
-            dragon: ['excited|Tiny dragon, big opinions.', 'curious|I won’t toast the navbar.'],
-            bunny: ['happy|Bunny ears? Excellent choice.', 'joy|Boing. That’s the whole review.'],
-            whale: ['joy|Sky ocean, here I come.', 'curious|Do I need a tiny snorkel?'],
-            heart: ['love|A heart.~Subtle. I love it.', 'shy|Okay, that’s actually sweet.'],
+            shape: ['curious|Want to see another shape?'],
+            keep: ['happy|I’ll follow you down.'],
+            ...SHAPE_LINES,
         };
-        const LV = ['love|You booped me.~I shall remember.', 'shy|Again?~You’re making this a thing.', 'love|Two touches. That’s basically a proposal.', 'joy|Boop received.~Boop appreciated.', 'happy|My puffs are blushing.', 'curious|Was that a hello?~I accept.', 'shy|Stop it.~Don’t stop it.', 'love|I like you.~That’s the whole thought.'];
-        const PICK = ['surprised|Oh! I’m being carried.', 'joy|Wheee! Field trip!', 'happy|Careful, I’m mostly fluff.', 'curious|Where are we going?', 'shy|A little warning?~I had a nap planned.', 'excited|Cloud taxi! Finally.'];
-        const DROP = ['happy|Nice spot.~I’ll allow it.', 'joy|Parked. Very graceful.', 'curious|New coordinates.~Fancy.', 'love|You put me somewhere nice.~Thanks.', 'shy|Gentle landing. I noticed.', 'excited|My own little corner!'];
-        const PET = ['shy|Oh! Hello, you.', 'curious|Come to say hi?', 'happy|A visitor! I was just floating.', 'shy|Not blushing.~It’s the lighting.'];
-        const BACK = ['happy|Cloud mode.~Classic me.', 'joy|Poof! Back to my usual self.', 'curious|Did you like my little costume?'];
-        const FAST = ['surprised|The page is zooming!', 'happy|Whoa, speedy scroll.', 'curious|Easy there, navigator.'];
-        const WELC = ['happy|Back again.~I kept your spot.', 'love|Oh, you came back!', 'curious|Welcome back.~Anything new?'];
-        const WAKE = ['surprised|I was resting my eyes.', 'happy|You’re back.~I’m awake-ish.', 'joy|Hello again!'];
-        const ASK = ['curious|Double-tap me.~I might do a trick.', 'shy|Psst. I have a secret.~Tap twice.', 'excited|Want a tiny surprise?~Double-tap me.'];
         const used = new Set();
         let lastRaw = '';
         let Q = [];
@@ -248,15 +214,6 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
             used.add(s);
             lastRaw = s;
             return s;
-        };
-        const parse = (raw, def) => {
-            const m = raw.match(/^([a-z]+)\|([\s\S]*)$/);
-            const mood = m && MD[m[1]] ? m[1] : def;
-            const txt = m && MD[m[1]] ? m[2] : raw;
-            return txt.split('~').map((l) => {
-                const q = l.match(/^@([a-z]+) ([\s\S]*)$/);
-                return q && MD[q[1]] ? [q[1], q[2]] : [mood, l];
-            });
         };
         const W = $('#cw');
         const hitEl = $('#ph');
@@ -346,7 +303,7 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
         }
         function line() {
             const [m, t] = Q.shift();
-            const dur = 1700 + t.length * 55;
+            const dur = Math.min(2900, 1200 + t.length * 31);
             tb.textContent = t;
             tb.style.transform = 'translate(-9999px,-9999px)';
             dots.forEach((x) => {
@@ -356,13 +313,14 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
             tb.classList.add('on');
             dots.forEach((x) => x.classList.add('on'));
             setMood(m, dur + 300);
-            tUntil = NOW + dur + (Q.length ? 500 : 0);
-            nextT = NOW + dur + (Q.length ? 0 : rnd(6500, 10500));
+            tUntil = NOW + dur;
+            nextT = tUntil + (Q.length ? 180 : rnd(6500, 10500));
             nextPlace = 0;
             spawn(CH[m] || '✿', 1);
         }
         function say(raw, def) {
-            Q = parse(raw, def || 'happy');
+            Q = parsePuffThought(raw, def || 'happy', MD);
+            if (!Q.length) return;
             thoughts++;
             line();
         }
@@ -376,11 +334,7 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
                 pend = null;
                 return say(fresh(p.s), p.m);
             }
-            if (Math.random() < 0.15)
-                return say(fresh(ASK), 'love');
-            if (sec && Math.random() < 0.45)
-                return say(fresh(sec.s), sec.m);
-            say(fresh(G), 'happy');
+            nextT = NOW + 3500;
         }
         let nextMorph = NOW + 10000;
         let backAt = 0;
@@ -392,7 +346,7 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
             sq = 1;
             spawn('✦', 7);
             if (n === 'cloud')
-                say(fresh(BACK), 'happy');
+                say(fresh(PUFF_LINES.back), 'happy');
             else {
                 say(fresh(TG.th), TG.mood);
                 backAt = NOW + rnd(8500, 11500);
@@ -414,7 +368,7 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
         });
         const keepBtn = $('[data-hv=keep]');
         if (keepBtn)
-            keepBtn.addEventListener('click', () => say(fresh(['excited|Off we go.~I hope you stretched.', 'joy|Scrolling together.~Try to keep up.']), 'excited'));
+            keepBtn.addEventListener('click', () => setMood('happy', 800));
         function touch() {
             const now = performance.now();
             if (now - tapAt < 430) {
@@ -426,7 +380,7 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
             }
             tapAt = now;
             loves++;
-            say(fresh(LV), 'love');
+            say(fresh(PUFF_LINES.boop), 'love');
             spawn('♥', 8);
             sq = 1;
             P.vy -= 2.5;
@@ -474,7 +428,7 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
                 setMood('surprised', 1200);
                 if (!drag.said) {
                     drag.said = true;
-                    say(fresh(PICK), 'surprised');
+                    say(fresh(PUFF_LINES.pickUp), 'surprised');
                 }
             }
             const n = performance.now();
@@ -518,7 +472,7 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
             spawn('✦', 5);
             restUntil = NOW + rnd(5000, 8000);
             nextPick = restUntil + rnd(1500, 3500);
-            say(fresh(DROP), 'happy');
+            say(fresh(PUFF_LINES.drop), 'happy');
         };
         hitEl.addEventListener('pointerdown', onDown);
         addEventListener('pointermove', onDragMove, { passive: true });
@@ -532,27 +486,28 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
         hitEl.onpointerenter = () => {
             if (!drag && NOW > cool && !Q.length && NOW > tUntil) {
                 cool = NOW + 6000;
-                say(fresh(PET), 'shy');
+                setMood('happy', 850);
             }
         };
-        function hv(e) {
-            const el = e.target.closest && e.target.closest('[data-hv]');
-            if (!el || (el === hv.last && NOW < hv.t))
-                return;
-            hv.last = el;
-            hv.t = NOW + 3500;
-            const r = el.getBoundingClientRect();
-            look = { x: r.left + r.width / 2, y: r.top + r.height / 2, u: NOW + 1800 };
-            sq = Math.max(sq, 0.6);
-            P.vy -= 2;
-            if (Q.length) {
-                setMood(pick(['excited', 'curious', 'surprised']), 1100);
-                spawn('✦', 2);
-                return;
-            }
-            say(fresh(HV[el.dataset.hv] || GH), 'excited');
+        let hoverTimer;
+        const introducedControls = new Set();
+        function hv(event) {
+            if (event.pointerType === 'touch') return;
+            const element = event.target.closest?.('[data-hv]');
+            if (!element || (event.relatedTarget instanceof Node && element.contains(event.relatedTarget))) return;
+            const key = element.dataset.hv;
+            const lines = HV[key];
+            if (!lines) return;
+            const rect = element.getBoundingClientRect();
+            look = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, u: NOW + 1800 };
+            CT(hoverTimer);
+            if (introducedControls.has(key)) return;
+            hoverTimer = ST(() => {
+                if (!element.matches(':hover, :focus-visible') || Q.length || NOW < tUntil || drag) return;
+                introducedControls.add(key);
+                say(fresh(lines), 'curious');
+            }, 520);
         }
-        hv.t = 0;
         root.addEventListener('pointerover', hv);
         root.addEventListener('focusin', hv);
         const onOutsideTap = (e) => {
@@ -572,7 +527,7 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
             lastAct = performance.now();
             if (was) {
                 asleep = false;
-                say(fresh(WAKE), 'surprised');
+                setMood('happy', 1000);
             }
         };
         const onAct = () => act();
@@ -588,13 +543,28 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
             if (v > 2600 && n > cool) {
                 cool = n + 8000;
                 if (!Q.length)
-                    say(fresh(FAST), 'surprised');
+                    setMood('curious', 700);
             }
         };
         addEventListener('scroll', onScroll, { passive: true });
+        let outSince = 0;
         const onVisibility = () => {
-            if (!document.hidden)
-                say(fresh(WELC), 'happy');
+            if (document.hidden) {
+                outSince = Date.now();
+                Q = [];
+                tb.classList.remove('on');
+                dots.forEach((dot) => dot.classList.remove('on'));
+                return;
+            }
+            const awayFor = outSince ? Date.now() - outSince : 0;
+            outSince = 0;
+            asleep = false;
+            lastAct = performance.now();
+            if (awayFor >= 15000) {
+                say(fresh(awayFor >= 180000 ? MOMENT_LINES.resumed.long : MOMENT_LINES.resumed.short));
+            } else {
+                setMood('happy', 850);
+            }
         };
         document.addEventListener('visibilitychange', onVisibility);
         let last = NOW;
@@ -680,17 +650,16 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
                 asleep = true;
                 setMood('sleep');
                 nextT = NOW + 2500;
-                if (!Q.length)
-                    say(fresh(SLP), 'sleepy');
+
             }
             if (shape !== 'cloud' && now > backAt)
                 morph('cloud');
             else if (shape === 'cloud' && now > nextMorph && !asleep && !Q.length)
                 morph(pick(FORMS));
-            if (now > tUntil && !Q.length && tb.classList.contains('on')) {
+            if (now > tUntil && tb.classList.contains('on')) {
                 tb.classList.remove('on');
                 dots.forEach((x) => x.classList.remove('on'));
-                if (!asleep)
+                if (!asleep && !Q.length)
                     setMood('calm');
             }
             if (now > nextT)
@@ -981,7 +950,11 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
             raf = requestAnimationFrame(frame);
         }
         raf = requestAnimationFrame(frame);
-        ST(() => say(fresh(SEC.hero), 'happy'), 900);
+        ST(() => {
+            if (!document.hidden && !tb.classList.contains('on')) {
+                say(fresh(MOMENT_LINES.hello[puffDayPart(new Date().getHours())]));
+            }
+        }, 900);
         return () => {
             alive = false;
             cancelAnimationFrame(raf);
@@ -1141,14 +1114,14 @@ love|If I were a sunset, I’d be pink for you.`.split('\n');
         <section className="block" data-sec="think" data-mood="thinking">
           <div className="split">
             <div className="thoughts">
-              <div className="bubble">Oh, a long paragraph. I love those.</div>
-              <div className="bubble">I’ll stay over here, out of your way.</div>
-              <div className="bubble">One more thought, then I’m done.</div>
+              <div className="bubble">Pick a project.</div>
+              <div className="bubble">I’ll come with you.</div>
+              <div className="bubble">Let’s see how Janvi built it.</div>
             </div>
             <div>
               <span className="block-label">02 · voice</span>
               <h2>Thoughts, <em>thoughts,</em> thoughts</h2>
-              <p>Long thoughts arrive as a little series, and she finishes every one. She won’t repeat herself until she has said everything she has. No voice, just her face and a bubble.</p>
+              <p>Puff shares longer thoughts in two or three short bubbles, one at a time.</p>
             </div>
           </div>
         </section>

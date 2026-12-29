@@ -8,6 +8,7 @@ import { Flower, RuleFlowers } from './Flower';
 import CuteNavFolder from './CuteNavFolder';
 import CuteNavAbout from './CuteNavAbout';
 import CuteNavSayHi from './CuteNavSayHi';
+import BannerVideo from './BannerVideo';
 
 export default function CuteHeader() {
   const { theme, toggleTheme } = useTheme();
@@ -25,14 +26,7 @@ export default function CuteHeader() {
   return (
     <header className="ct-header">
       <div className="ct-header-video" aria-hidden="true">
-        <video
-          src="/videos/portfolio-bg.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="ct-video"
-        />
+        <BannerVideo />
       </div>
 
       <div className="ct-header-row">
@@ -56,6 +50,7 @@ export default function CuteHeader() {
             ref={themeRef}
             type="button"
             className="ct-theme-toggle"
+            data-puff-control="theme"
             onClick={handleTheme}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
             title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}

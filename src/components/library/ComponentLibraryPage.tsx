@@ -36,7 +36,7 @@ export default function ComponentLibraryPage() {
               Small interactive pieces, with previews and everything you need to use them.
             </p>
           </div>
-          <button className="ct-lib-search-button" type="button" aria-expanded={searchOpen} aria-controls="component-search" onClick={() => {
+          <button className="ct-lib-search-button" data-puff-control="component-search" type="button" aria-expanded={searchOpen} aria-controls="component-search" onClick={() => {
             setSearchOpen((open) => !open);
             if (searchOpen) setQuery('');
           }}>

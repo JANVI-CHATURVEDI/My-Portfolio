@@ -17,7 +17,7 @@ export default function PageTransition({ children }: { children: React.ReactNode
     const scrollToCurrentHash = () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
-      if (document.documentElement.classList.contains('ct-daisy-active')) return;
+      if (document.documentElement.classList.contains('ct-intro-active')) return;
 
       const rawHash = window.location.hash.slice(1);
       if (!rawHash) return;
@@ -31,7 +31,7 @@ export default function PageTransition({ children }: { children: React.ReactNode
 
       frame = window.requestAnimationFrame(() => {
         timer = window.setTimeout(() => {
-          if (!document.documentElement.classList.contains('ct-daisy-active')) {
+          if (!document.documentElement.classList.contains('ct-intro-active')) {
             scrollToId(hash, -16);
           }
         }, isReduced ? 0 : 420);

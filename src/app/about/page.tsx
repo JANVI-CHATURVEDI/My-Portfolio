@@ -12,7 +12,7 @@ const INTERESTS = ['Kho-Kho medalist', 'Music', 'Open source', 'Film'];
 export default function AboutPage() {
   return (
     <main className="ct-main ct-about">
-      <section className="ct-section ct-about-hero">
+      <section className="ct-section ct-about-hero" data-puff-section="about">
         <div className="ct-about-top">
           <div className="ct-portrait-shell ct-about-portrait">
             <div className="ct-portrait">
@@ -64,7 +64,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="ct-section ct-education">
+      <section className="ct-section ct-education" data-puff-section="education">
         <RuleFlowers position="top" />
 
         <Reveal>
@@ -102,7 +102,7 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="ct-section ct-skills">
+      <section className="ct-section ct-skills" data-puff-section="skills">
         <RuleFlowers position="top" />
 
         <Reveal>
@@ -197,7 +197,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="ct-section ct-gallery-section" aria-label="Photo gallery">
+      <section className="ct-section ct-gallery-section" data-puff-section="gallery" aria-label="Photo gallery">
         <RuleFlowers position="top" />
         <Reveal>
           <div className="ct-section-head">

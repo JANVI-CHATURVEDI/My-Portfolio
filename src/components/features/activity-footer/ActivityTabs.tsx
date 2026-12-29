@@ -100,6 +100,7 @@ export default function ActivityTabs({ active, onChange }: ActivityTabsProps) {
               type="button"
               role="tab"
               id={`v2-af-tab-${tab.id}`}
+              data-puff-control={tab.id}
               aria-selected={selected}
               aria-controls="v2-af-panel-activity"
               tabIndex={selected ? 0 : -1}

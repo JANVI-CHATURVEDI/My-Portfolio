@@ -58,9 +58,11 @@ export default function BronzeMedalReveal({ children }: Props) {
         ref={cardRef}
         className="ct-cert-card ct-cert-card--static ct-cert-card--bronze"
         data-kind="bronze"
+        data-puff-discovery="medal"
         role="button"
         tabIndex={0}
         aria-expanded={open}
+        aria-keyshortcuts="Enter Space"
         aria-label="Bronze Medal, Inter-Branch Kho-Kho. Show the medal."
         onPointerOver={(event) => {
           const related = event.relatedTarget;

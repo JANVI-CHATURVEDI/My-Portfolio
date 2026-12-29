@@ -89,6 +89,7 @@ export default function ProjectsList({
           rel="noopener noreferrer"
           aria-label={`Open ${project.title} live site`}
           title="Live project"
+          data-puff-control="project-live"
         >
           <Globe2 size={16} aria-hidden="true" />
         </a>
@@ -101,6 +102,7 @@ export default function ProjectsList({
           rel="noopener noreferrer"
           aria-label={`Open ${project.title} source code`}
           title="Source code"
+          data-puff-control="project-source"
         >
           <Github size={16} aria-hidden="true" />
         </a>
@@ -118,6 +120,7 @@ export default function ProjectsList({
             type="button"
             className={view === 'cards' ? 'is-active' : undefined}
             onClick={() => setView('cards')}
+            data-puff-control="project-cards"
             aria-pressed={view === 'cards'}
             title="Card view"
           >
@@ -128,6 +131,7 @@ export default function ProjectsList({
             type="button"
             className={view === 'list' ? 'is-active' : undefined}
             onClick={() => setView('list')}
+            data-puff-control="project-list"
             aria-pressed={view === 'list'}
             title="List view"
           >
@@ -145,6 +149,7 @@ export default function ProjectsList({
               <article
                 key={project.id}
                 className="ct-project-row ct-host"
+                data-puff-project={project.detailHref}
                 style={{ '--row-i': index } as CSSProperties}
                 onMouseEnter={() => show(project)}
                 onMouseMove={handleTilt}
@@ -196,6 +201,7 @@ export default function ProjectsList({
                       aria-controls={`project-peek-${project.id}`}
                       aria-label={`${isExpanded ? 'Hide' : 'Show'} ${project.title} preview`}
                       title={isExpanded ? 'Hide preview' : 'Show preview'}
+                      data-puff-control="project-preview"
                     >
                       <Eye size={16} aria-hidden="true" />
                     </button>
@@ -233,6 +239,7 @@ export default function ProjectsList({
             <article
               key={project.id}
               className="ct-window-card"
+              data-puff-project={project.detailHref}
               onMouseLeave={scheduleHide}
               onBlurCapture={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -289,6 +296,7 @@ export default function ProjectsList({
                   {project.live ? (
                     <a
                       href={project.live}
+                      data-puff-control="project-live"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -299,6 +307,7 @@ export default function ProjectsList({
                   {project.github ? (
                     <a
                       href={project.github}
+                      data-puff-control="project-source"
                       target="_blank"
                       rel="noopener noreferrer"
                     >

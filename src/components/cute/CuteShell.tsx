@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import PageTransition from '../PageTransition';
 import CuteHeader from './CuteHeader';
 import CuteFooter from './CuteFooter';
-import DaisyReveal from '../DaisyReveal';
+import SequentialPreloader from '../SequentialPreloader';
 
 export default function CuteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -20,7 +20,7 @@ export default function CuteShell({ children }: { children: React.ReactNode }) {
         <PageTransition>{children}</PageTransition>
         <CuteFooter />
       </div>
-      {pathname === '/' ? <DaisyReveal /> : null}
+      {pathname === '/' ? <SequentialPreloader /> : null}
     </>
   );
 }
