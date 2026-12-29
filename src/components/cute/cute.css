@@ -2540,7 +2540,7 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
 }
 
 .ct-window-img {
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .ct-window-footer {
@@ -3167,6 +3167,16 @@ html.dark[data-design='cute'] .ct-hang-card {
   display: block;
   font-size: clamp(1.15rem, 2.1vw, 1.28rem);
   font-weight: 500;
+}
+
+.ct-about-highlight {
+  margin-inline: -0.55em;
+  border-inline: 0.55em solid transparent;
+  border-image: url('/images/pink-marker.svg') 0 18 fill / 0 0.55em / 0.2em 0 round stretch;
+  background: transparent;
+  color: #251923;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .ct-about-copy .ct-page-title svg {
@@ -3866,7 +3876,7 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
   }
 
   .ct-project-cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ct-about-top {

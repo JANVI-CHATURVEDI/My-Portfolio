@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="52" viewBox="0 0 156 52">
+  <defs>
+    <filter id="paper" x="0" y="-5%" width="100%" height="110%">
+      <feTurbulence baseFrequency=".32 .52" numOctaves="3" stitchTiles="stitch" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.8" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation=".38"/>
+    </filter>
+  </defs>
+  <g filter="url(#paper)">
+    <path fill="#ffcee1" d="M14 7 27 10 35 6 50 9 66 7 79 10 97 6 112 9 127 7 154 10 141 45 128 43 116 47 98 43 79 46 65 43 51 47 35 43 21 46 2 40Z"/>
+    <g fill="#fa84b2">
+      <path opacity=".4" d="M16 3 30 7 16 47 3 42Z"/>
+      <path opacity=".52" d="M24 9 40 5 28 49 13 45Z"/>
+      <path opacity=".36" d="M39 4 54 9 40 45 26 41Z"/>
+      <path opacity=".5" d="M49 9 66 6 54 48 38 45Z"/>
+      <path opacity=".42" d="M64 4 79 10 64 44 52 42Z"/>
+      <path opacity=".52" d="M75 8 92 6 78 49 62 45Z"/>
+      <path opacity=".4" d="M90 5 104 9 91 46 77 42Z"/>
+      <path opacity=".48" d="M102 8 117 5 105 48 89 44Z"/>
+      <path opacity=".36" d="M114 5 131 10 117 45 103 42Z"/>
+      <path opacity=".52" d="M127 8 142 6 131 49 116 45Z"/>
+      <path opacity=".42" d="M139 4 154 9 142 45 128 41Z"/>
+    </g>
+    <path fill="#ff8cb7" opacity=".26" d="M9 16 32 19 57 15 82 18 110 14 149 19 144 34 109 37 72 34 41 38 4 34Z"/>
+    <path fill="none" stroke="#ffeff6" stroke-width="1.5" opacity=".35" d="m23 11-5 12m28-8-8 24M62 7l-4 11m18-4-7 22m23-16-7 21m23-31-6 16m23-11-7 21m23-23-4 10"/>
+  </g>
+</svg>

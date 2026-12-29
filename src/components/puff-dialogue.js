@@ -4,7 +4,7 @@ export const PROJECT_LINES = {
   tweet: ['thinking|Got something to say?~Try posting without your name.', 'shy|I’d post a little hello.'],
   'dev-linktree': ['joy|Drag a link where you want it.', 'curious|Which link would you put first?'],
   'one-time-secret': ['shy|Send it for one read.~Open it before it disappears.', 'curious|One peek. Who would you send it to?'],
-  'coffee-shop': ['happy|Take a peek at the coffee menu.', 'love|I’d order a cupcake with my coffee.'],
+  'coffee-shop': ['happy|Found your roast yet?', 'love|I’d get the jaggery cappuccino.'],
   'travel-explorer': ['curious|Pick a place.~Check the weather before you pack.', 'joy|Can I come if it’s cloudy?'],
 };
 

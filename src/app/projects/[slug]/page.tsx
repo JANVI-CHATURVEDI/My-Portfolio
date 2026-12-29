@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react';
 import { projects } from '../../../data/content';
-import { loginSlug } from '../../../data/portfolio';
+import { getProjectSlug } from '../../../data/portfolio';
 import { projectDetails } from '../../../data/projectDetails';
 import { RuleFlowers } from '../../../components/cute/Flower';
 import ProjectCaseStudy from '../../../components/cute/ProjectCaseStudy';
@@ -12,11 +12,11 @@ import LearningSection from '../../../components/cute/LearningSection';
 import '../../../components/cute/project-detail.css';
 
 export function generateStaticParams() {
-  return projects.map((project) => ({ slug: loginSlug(project.name) }));
+  return projects.map((project) => ({ slug: getProjectSlug(project) }));
 }
 
 export function generateMetadata({ params }: { params: { slug: string } }) {
-  const project = projects.find((item) => loginSlug(item.name) === params.slug);
+  const project = projects.find((item) => getProjectSlug(item) === params.slug);
   if (!project) return {};
   const title = `${project.name} — Janvi`;
   const description = projectDetails[project.id]?.summary ?? project.longDescription ?? project.description;
@@ -24,7 +24,7 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
 }
 
 export default function ProjectDetailPage({ params }: { params: { slug: string } }) {
-  const project = projects.find((item) => loginSlug(item.name) === params.slug);
+  const project = projects.find((item) => getProjectSlug(item) === params.slug);
   if (!project) notFound();
 
   const detail = projectDetails[project.id];
@@ -68,7 +68,7 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
         </header>
 
         <figure className="ct-case-showcase">
-          <div className="ct-case-screenshot">
+          <div className="ct-case-screenshot" style={{ aspectRatio: detail?.previewAspectRatio }}>
             <Image
               src={project.image}
               alt={detail?.previewAlt ?? `${project.name} interface screenshot`}

@@ -1,7 +1,6 @@
 import Image from 'next/image';
-import type { CSSProperties } from 'react';
 import { GraduationCap, MapPin, Quote } from 'lucide-react';
-import { education, quote, stackLayers } from '../../data/content';
+import { education, quote } from '../../data/content';
 import { Flower, PortraitScatterFlowers, RuleFlowers } from '../../components/cute/Flower';
 import LocalTime from '../../components/cute/LocalTime';
 import Reveal from '../../components/cute/Reveal';
@@ -31,7 +30,9 @@ export default function AboutPage() {
 
           <div className="ct-about-copy">
             <h1 className="ct-page-title">
-              Most of my work is invisible. The rest is the part you can feel<span>.</span>
+              <mark className="ct-about-highlight">
+                Most of my work is invisible. The rest is the part you can feel.
+              </mark>
             </h1>
           </div>
           <p className="ct-lede ct-about-lede">
@@ -100,46 +101,6 @@ export default function AboutPage() {
             </Reveal>
           ))}
         </ul>
-      </section>
-
-      <section className="ct-section ct-skills" data-puff-section="skills">
-        <RuleFlowers position="top" />
-
-        <Reveal>
-          <div className="ct-section-head">
-            <h2 className="ct-section-title">
-              the stack<span>.</span>
-              <Flower
-                className="ct-title-flower"
-                variant="pink-layered"
-                size={15}
-                rotate={10}
-              />
-            </h2>
-            <span className="ct-section-note">tools I reach for</span>
-          </div>
-        </Reveal>
-
-        <div className="ct-stack-grid">
-          {stackLayers.map((layer, index) => (
-            <Reveal key={layer.title} delay={index * 0.05}>
-              <div
-                className="ct-stack-card ct-host"
-                style={{ '--stack-color': layer.color } as CSSProperties}
-              >
-                <p className="ct-stack-title">
-                  {layer.title}
-                  <span>{layer.note}</span>
-                </p>
-                <ul className="ct-tech-pills">
-                  {layer.skills.map((skill) => (
-                    <li key={skill}>{skill}</li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          ))}
-        </div>
       </section>
 
       <section id="offclock" className="ct-section ct-offclock">

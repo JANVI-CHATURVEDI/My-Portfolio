@@ -1,6 +1,7 @@
 export interface Project {
     id: number;
     name: string;
+    slug?: string;
     image: string;
     description: string;
     longDescription?: string;
@@ -70,12 +71,13 @@ export const projects: Project[] = [
     },
     {
         id: 7,
-        name: "CivicConnect AI",
-        image: "/images/project-civicconnect.jpg",
-        description: "Report a civic issue, track the response, and confirm the fix.",
-        longDescription: "Residents report civic issues and follow the response, staff review and assign work within their jurisdiction, and Civic Pulse shows public reports and outcomes on a map. The live Django app runs on Render with Supabase PostgreSQL.",
+        name: "CivicConnect",
+        slug: "civicconnect-ai",
+        image: "/images/project-civicconnect-hero.jpg",
+        description: "Report a street issue, follow the repair, and see local progress on a public map.",
+        longDescription: "A civic reporting platform that connects residents, officers, and state teams from the first report to the confirmed repair. The redesigned homepage brings recent reports and the public map into view, while Civic Pulse lets anyone explore local service data and outcomes.",
         status: "in-progress",
-        tags: ["Django", "Django REST Framework", "Supabase PostgreSQL", "Leaflet.js", "Docker", "Render", "Gemini AI"],
+        tags: ["Django", "Django REST Framework", "Supabase PostgreSQL", "Leaflet", "GSAP", "Docker", "Render", "Gemini AI"],
         link: "https://civicconnect-z7u1.onrender.com/",
         github: "https://github.com/JANVI-CHATURVEDI/CivicConnect",
         year: "2026",
@@ -121,15 +123,16 @@ export const projects: Project[] = [
     },
     {
         id: 4,
-        name: "Coffee Shop",
-        image: "/images/project-coffee.jpg",
-        description: "Modern, responsive coffee shop landing page.",
-        longDescription: "A single-page coffee shop landing page built with plain HTML and hand-written CSS — no JavaScript. It uses Grid/Flexbox and three breakpoints to stay clean from desktop down to phone.",
+        name: "Sāra Coffee Roasters",
+        slug: "coffee-shop",
+        image: "/images/project-sara-roasters-hero.jpg",
+        description: "An illustrated coffee storefront with a guided coffee finder, brew timer, and demo checkout.",
+        longDescription: "An interactive storefront for a fictional Bengaluru café. Explore Indian coffees, choose a grind, follow a timed brew guide, or put together a café order. The catalogue, saved items, bag, and simulated orders run entirely in the browser.",
         status: "completed",
-        tags: ["HTML", "CSS"],
-        link: "https://cofeeshop-kappa.vercel.app/",
+        tags: ["React", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion", "Zustand", "React Hook Form", "Zod"],
+        link: "https://sara-roasters.vercel.app/",
         github: "https://github.com/JANVI-CHATURVEDI/Cofeeshop",
-        year: "2024",
+        year: "2026",
         role: "Designer & Developer",
     },
     {

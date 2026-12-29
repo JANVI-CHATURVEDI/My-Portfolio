@@ -14,6 +14,7 @@ export interface ProjectDetailContent {
   category: string;
   summary: string;
   previewAlt: string;
+  previewAspectRatio?: string;
   accent: 'mint' | 'blue' | 'lavender' | 'peach' | 'pink' | 'butter';
   motivation: string;
   howItWorks: WorkflowStep[];
@@ -95,16 +96,18 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
 
   7: {
     category: 'Civic issue reporting',
-    summary: 'CivicConnect helps residents report civic problems such as damaged roads, water leaks, and broken streetlights. A resident files a report and follows its progress while staff review it and assign an officer. The resident can confirm the fix or reopen the issue. Anyone can explore public reports and outcomes through Civic Pulse.',
-    previewAlt: 'CivicConnect’s light blue homepage with an illustrated city, map pins, a Report an issue button, and a live updates card.',
+    summary: 'CivicConnect connects residents and municipal teams from the first report to the confirmed repair. Residents can pin a pothole or water leak, follow the assigned work, and confirm the fix or reopen the report. The redesigned homepage puts recent reports, service metrics, and a live map within reach, with a fuller public view in Civic Pulse.',
+    previewAlt: 'CivicConnect homepage with the Mumbai skyline, a Report an Issue button, a live pothole update, and public service metrics.',
+    previewAspectRatio: '16 / 10',
     accent: 'blue',
-    motivation: 'I wanted a complaint to stay useful after it was submitted. Residents need a way to follow the response, and staff need a clear record of who took action and when. I added Civic Pulse so the public could see how work is progressing without seeing the reporter’s identity, exact location, or internal notes.',
+    motivation: 'I built CivicConnect so residents could follow a report all the way to a verified fix. The revamp brings that journey onto the homepage. A first-time visitor can choose a category, watch how reporting works, or open a recent update and see what happened. Staff get clearer queues for triage and assignment, and Civic Pulse gives the public a view of progress with identifying details removed.',
     howItWorks: [
       {
         num: '01',
-        title: 'File the issue',
+        title: 'Find and report a local issue',
         points: [
-          'Choose a category, describe the problem, and mark the location. The form can show nearby duplicate reports and suggest a category or priority before submission.',
+          'Start with the reporting categories, the walkthrough, or a nearby report on the homepage map.',
+          'Describe the issue, attach a photo, and pin the location. The form can surface nearby duplicates and suggest a category or priority before submission.',
           'Residents can follow the timeline, comment, and upvote. Gemini photo checks require configuration, and text suggestions can use built-in rules.',
         ],
       },
@@ -121,16 +124,16 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
         title: 'Resolve and share',
         points: [
           'Officers can attach an after photo. The resident can confirm, rate, or reopen the resolution.',
-          'Civic Pulse shows filters, public metrics, trends, and a map with rounded coordinates. Public photos are blurred when available.',
+          'Civic Pulse offers a filterable map, status counts, and trends. A searchable directory and marker previews let visitors follow individual public reports. Locations are rounded and public photos are blurred when available.',
           'Optional features cover urgent hazard escalation, resolution photo comparisons, public data questions, and estimates based on past reports.',
         ],
       },
     ],
     underTheHood: {
       intro:
-        'The staff dashboards and API share the same rules for access and status changes. Civic Pulse reads a limited view of the data for public display.',
+        'I redesigned the public pages and staff screens around the same Django workflow. Dashboards and the API share rules for access and status changes, and Civic Pulse reads a limited view of the data for public display.',
       layers: [
-        { title: 'Interface and API', body: 'Django 5.2 templates, vanilla JavaScript, Leaflet, and Django REST Framework.' },
+        { title: 'Interface and API', body: 'Django 5.2 templates and Django REST Framework, with Leaflet for maps and GSAP for the reporting walkthrough. A static step layout supports reduced motion.' },
         { title: 'Shared workflow', body: 'Permission checks, scoped queries, and report transitions run in common services.' },
         { title: 'Live deployment', body: 'A Docker service on Render runs Django and uses Supabase PostgreSQL for report data.' },
         { title: 'Optional background work', body: 'Gemini features are enabled separately. Redis and RQ can queue AI and email work when configured.' },
@@ -160,7 +163,7 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
     learnings: [
       'Enforce permissions in server queries and mutations, even when the UI hides restricted actions.',
       'Write the status change and its audit event in one transaction.',
-      'Start with an explicit list of fields the public can see.',
+      'Start with an explicit list of public fields so the homepage, map, and directory can all use the same safe record.',
     ],
   },
 
@@ -348,56 +351,66 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
   },
 
   4: {
-    category: 'Responsive storefront',
-    summary: 'Coffee Shop is a responsive landing page for a fictional café. It gives visitors a quick introduction to the shop, then takes them through the coffee and dessert menus and customer reviews. I designed and built the page using HTML and CSS.',
-    previewAlt: 'Coffee Shop welcome banner with a coffee photo and icons for coffee and dessert categories.',
+    category: 'Specialty coffee storefront',
+    summary: 'Sāra Coffee Roasters is an interactive storefront for a fictional Bengaluru café. Visitors can find a roast, choose a grind for their brewer, start a timed recipe, and build a bag of coffee, drinks, or bakery items. The experience includes a simulated checkout and browser-local order history.',
+    previewAlt: 'Sāra Coffee homepage with a Bengaluru greeting, hand-drawn coffee beans, taped café photos, and a Shop our coffee button.',
+    previewAspectRatio: '16 / 10',
     accent: 'butter',
-    motivation: 'I set myself a layout exercise: build a café page that makes sense at a glance and still feels organised as the screen gets narrower. I kept the build to one HTML file with embedded CSS, so the main decisions were about type, spacing, images, and the order of the sections.',
+    motivation: 'I started with a one-page café design and rebuilt it around the things I’d want to do at a real coffee counter. The coffee finder helps narrow down the beans, the product page explains the grind options, and the brew guide carries that choice home. I used taped photos, hand-drawn details, and regional coffee language to give the storefront a distinct Bengaluru identity.',
     howItWorks: [
       {
         num: '01',
-        title: 'Hero & icons',
-        points: ['A full-width image, headline, and call to action lead into a row of feature icons.'],
+        title: 'Discover the café',
+        points: [
+          'Swipe or use the illustrated hero controls to browse coffee, drinks, and bakery items.',
+          'Use the coffee finder to narrow down the beans, or explore the journal, café story, and opening hours.',
+        ],
       },
       {
         num: '02',
-        title: 'Menu & social proof',
-        points: ['Product and dessert grids, a mid-page banner, and review cards organise the centre of the page.'],
+        title: 'Choose a roast and brew it',
+        points: [
+          'Search and filter the catalogue, save a favourite, and choose a size or grind on the product page.',
+          'Pick a brewing method, follow the recipe, and use its timer while the coffee brews.',
+        ],
       },
       {
         num: '03',
-        title: 'Close',
+        title: 'Build a bag and check out',
         points: [
-          'A visual-only newsletter form leads to a multi-column footer with social links.',
-          'Layout reflows at 1024, 768, and 480 px.',
+          'Adjust quantities in the bag and see discounts and delivery totals update.',
+          'The demo checkout validates the form, shows an order confirmation, and saves the order in the current browser.',
         ],
       },
     ],
     underTheHood: {
       intro:
-        'The page runs from one HTML file with embedded CSS. Grid handles repeated cards, and Flexbox groups smaller elements like the navigation and category icons.',
+        'I built the storefront in React and TypeScript, with a shared product catalogue and commerce calculations behind the shop, bag, and checkout. Keeping state in the browser makes the full demo usable without an account setup.',
       layers: [
-        { title: 'Page structure', body: 'One file contains the hero, menu sections, reviews, and footer.' },
-        { title: 'Responsive rules', body: 'Media queries at 1024, 768, and 480 px adjust the layout.' },
+        { title: 'Pages and navigation', body: 'React Router and Vite split the storefront, product pages, checkout, and journal into route bundles.' },
+        { title: 'Design and motion', body: 'Tailwind CSS, responsive WebP photos, and Framer Motion support the illustrated layout, with reduced-motion controls.' },
+        { title: 'Commerce state', body: 'Zustand persists the bag, wishlist, and demo account. Order history stays in local browser storage.' },
+        { title: 'Form validation', body: 'React Hook Form and Zod validate the simulated checkout. The demo has no payment provider or order fulfilment.' },
       ],
       parts: [
         {
-          title: 'Keep menu cards aligned',
-          body: 'A grid gives the product and dessert sections a consistent rhythm as their columns reflow.',
+          title: 'Reuse the same commerce rules',
+          body: 'The bag and checkout share calculations for subtotals, coupon thresholds, delivery charges, and order totals.',
         },
         {
-          title: 'Tune spacing as the layout reflows',
-          body: 'I adjusted spacing and type at the breakpoints so the menu stays easy to scan when it takes up fewer columns.',
+          title: 'Let visitors control the hero',
+          body: 'The hero supports swipes, direct slide selection, and playback controls. Reduced-motion preferences disable autoplay.',
         },
         {
-          title: 'Use CSS for interaction details',
-          body: 'Hover states and tooltips done entirely in CSS.',
+          title: 'Keep photo-heavy pages responsive',
+          body: 'I generated smaller WebP variants for narrower screens and split routes so visitors load the sections they open.',
         },
       ],
     },
     learnings: [
-      'Use Grid for the menu cards and Flexbox for smaller groups of elements.',
-      'Adjust spacing and type alongside the column layout on narrow screens.',
+      'Keep the bag and checkout on the same pricing rules so totals stay consistent.',
+      'Put the coffee finder, grind selection, and brew guide where they can support a decision.',
+      'Give visitors control over motion, especially on a homepage they may want to read at their own pace.',
     ],
   },
 

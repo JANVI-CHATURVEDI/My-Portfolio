@@ -13,11 +13,12 @@ export interface ProjectCardData {
   status?: Project['status'];
 }
 
-export const loginSlug = (name: string) =>
-  name
+export function getProjectSlug(project: Project) {
+  return project.slug ?? project.name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
+}
 
 export function toProjectCard(project: Project): ProjectCardData {
   return {
@@ -25,7 +26,7 @@ export function toProjectCard(project: Project): ProjectCardData {
     title: project.name,
     tagline: project.description,
     image: project.image,
-    detailHref: `/projects/${loginSlug(project.name)}`,
+    detailHref: `/projects/${getProjectSlug(project)}`,
     live: project.link,
     github: project.github,
     tech: project.tags,
@@ -47,14 +48,18 @@ export const profile = {
     })),
 };
 
-const SELECTED_PROJECT_IDS = [6, 5, 7, 1];
-
-export const allProjectCards: ProjectCardData[] = [...projects]
-  .sort((a, b) => Number(b.year ?? 0) - Number(a.year ?? 0))
-  .map(toProjectCard);
+const SELECTED_PROJECT_IDS = [7, 5, 4, 6];
 
 export const selectedProjects: ProjectCardData[] = SELECTED_PROJECT_IDS.map((id) =>
   projects.find((p) => p.id === id)
 )
   .filter((p): p is NonNullable<typeof p> => Boolean(p))
   .map(toProjectCard);
+
+export const allProjectCards: ProjectCardData[] = [
+  ...selectedProjects,
+  ...projects
+    .filter((project) => !SELECTED_PROJECT_IDS.includes(project.id))
+    .sort((a, b) => Number(b.year ?? 0) - Number(a.year ?? 0))
+    .map(toProjectCard),
+];
