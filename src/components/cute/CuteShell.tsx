@@ -15,12 +15,12 @@ export default function CuteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      {pathname === '/' ? <SequentialPreloader /> : null}
       <div className="ct-shell">
         <CuteHeader />
         <PageTransition>{children}</PageTransition>
         <CuteFooter />
       </div>
-      {pathname === '/' ? <SequentialPreloader /> : null}
     </>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getLenis } from '../lib/scroll';
 import { Flower } from './cute/Flower';
 
@@ -19,7 +19,7 @@ export default function SequentialPreloader() {
   const markRef = useRef<HTMLSpanElement>(null);
   const revealedRef = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (finished) return;
 
     const root = document.documentElement;

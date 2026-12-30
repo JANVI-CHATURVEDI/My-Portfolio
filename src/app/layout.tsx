@@ -121,6 +121,9 @@ const introCriticalCss = `
 [data-theme=dark] #ct-intro{--ct-intro-bg:#000;--ct-intro-fg:#fff}
 #ct-intro>*{visibility:hidden}
 html.ct-intro-active,html.ct-intro-active body{overflow:hidden!important}
+@media(prefers-reduced-motion:no-preference){
+  html.ct-intro-active:not(:has(#ct-intro[data-stage=exit])) .ct-shell{visibility:hidden;opacity:0}
+}
 @media(prefers-reduced-motion:reduce){#ct-intro{display:none!important}}
 `;
 
