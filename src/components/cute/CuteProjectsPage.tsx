@@ -88,7 +88,7 @@ export default function CuteProjectsPage() {
       <section className="ct-section ct-archive-list" aria-label="All projects">
         <RuleFlowers position="top" />
 
-        {featured.length > 0 && <ProjectsList projects={featured} />}
+        {featured.length > 0 && <ProjectsList projects={featured} aboveFold />}
         {inDevelopment.length > 0 && (
           <div className={featured.length > 0 ? 'ct-archive-development ct-archive-development--after-grid' : 'ct-archive-development'}>
             <h2 className="ct-section-title">In development</h2>

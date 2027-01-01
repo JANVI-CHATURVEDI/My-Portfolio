@@ -20,8 +20,10 @@ type ViewMode = 'list' | 'cards';
 
 export default function ProjectsList({
   projects,
+  aboveFold = false,
 }: {
   projects: ProjectCardData[];
+  aboveFold?: boolean;
 }) {
   const [active, setActive] = useState<ProjectCardData | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -68,7 +70,7 @@ export default function ProjectsList({
     const rect = el.getBoundingClientRect();
     const px = (event.clientX - rect.left) / rect.width - 0.5;
     const py = (event.clientY - rect.top) / rect.height - 0.5;
-    const strength = view === 'cards' ? 4 : 1;
+    const strength = view === 'cards' ? 2 : 1;
     el.style.setProperty('--ct-rx', `${(-py * 1.6 * strength).toFixed(2)}deg`);
     el.style.setProperty('--ct-ry', `${(px * 2.2 * strength).toFixed(2)}deg`);
   };
@@ -274,7 +276,7 @@ export default function ProjectsList({
                       alt={`${project.title} preview`}
                       sizes="(max-width: 767px) 90vw, 340px"
                       imageClassName="ct-window-img"
-                      priority={index < 2}
+                      priority={aboveFold && index < 2}
                     />
                   </Link>
                 </div>

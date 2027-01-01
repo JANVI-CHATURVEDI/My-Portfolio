@@ -16,8 +16,9 @@ export function scrollToId(id: string, offset = 0) {
   const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY + offset);
   if (lenis) {
     lenis.resize();
-    lenis.scrollTo(top, { duration: 1.2 });
+    lenis.scrollTo(top, { duration: 0.85 });
   } else {
-    window.scrollTo({ top, behavior: 'smooth' });
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
   }
 }

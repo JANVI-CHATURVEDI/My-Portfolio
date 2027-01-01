@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Image from 'next/image';
+import PreviewImage from '../PreviewImage';
 import { motion, useInView, useReducedMotion, type Variants } from 'framer-motion';
 
 import { cn } from '@/lib/utils';
@@ -182,7 +182,7 @@ export const PhotoGallery = ({
               data-puff-control="gallery"
               aria-label={`View ${photo.alt}`}
             >
-              <Image src={photo.src} alt="" fill sizes="168px" className="object-cover" />
+              <PreviewImage src={photo.src} alt="" fill sizes="168px" className="object-cover" />
             </button>
           ))}
         </div>
@@ -339,11 +339,10 @@ export const Photo = ({
       aria-label={alt}
     >
       <div className="relative h-full w-full overflow-hidden rounded-3xl border border-dashed border-[var(--ct-line)] bg-[var(--ct-surface)] shadow-[var(--ct-shadow)]">
-        <Image
+        <PreviewImage
           className="rounded-3xl object-cover"
           fill
-          sizes="1200px"
-          quality={100}
+          sizes="220px"
           src={src}
           alt={alt}
           draggable={false}

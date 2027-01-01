@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import PreviewImage from '../PreviewImage';
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -163,7 +163,7 @@ export default function ProjectMedia({
 
   return (
     <>
-      <Image ref={imageRef} src={image} alt={alt} fill sizes={sizes} className={imageClassName} priority={priority} />
+      <PreviewImage ref={imageRef} src={image} alt={alt} fill sizes={sizes} className={imageClassName} priority={priority} />
       {demoSrc && (
         <video
           key={demoSrc}

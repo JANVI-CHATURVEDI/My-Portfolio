@@ -57,13 +57,13 @@ export default function PageTransition({ children }: { children: React.ReactNode
     <motion.div
       key={pathname}
       className="ct-page-transition"
-      initial={mounted && !isReduced ? { opacity: 0, y: 6 } : false}
+      initial={mounted && !isReduced ? { opacity: 0.4, y: 9 } : false}
       animate={{
         opacity: 1,
         y: 0,
         transition: isReduced
           ? { duration: 0 }
-          : { duration: 0.18, ease: 'easeOut' },
+          : { duration: 0.34, ease: [0.2, 0.75, 0.2, 1] },
       }}
     >
       {children}

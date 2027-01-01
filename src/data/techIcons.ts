@@ -17,15 +17,19 @@ import {
   SiLeaflet,
   SiMongodb,
   SiNextdotjs,
+  SiNodedotjs,
   SiPostgresql,
   SiPostman,
   SiPython,
   SiReact,
+  SiReactrouter,
   SiRazorpay,
   SiSqlite,
   SiTailwindcss,
+  SiThreedotjs,
   SiTypescript,
   SiVercel,
+  SiVite,
 } from 'react-icons/si';
 
 export interface TechIconMeta {
@@ -36,6 +40,30 @@ export interface TechIconMeta {
 }
 
 export const TECH_ICONS: Record<string, TechIconMeta> = {
+  'Three.js': {
+    name: 'Three.js',
+    icon: SiThreedotjs,
+    colorDark: '#F2F2F2',
+    colorLight: '#0A0A0A',
+  },
+  'Node.js': {
+    name: 'Node.js',
+    icon: SiNodedotjs,
+    colorDark: '#83CD29',
+    colorLight: '#39782C',
+  },
+  'React Router': {
+    name: 'React Router',
+    icon: SiReactrouter,
+    colorDark: '#FF7777',
+    colorLight: '#C82735',
+  },
+  Vite: {
+    name: 'Vite',
+    icon: SiVite,
+    colorDark: '#B79AFF',
+    colorLight: '#7254DA',
+  },
   Django: {
     name: 'Django',
     icon: SiDjango,
@@ -237,5 +265,7 @@ export const TECH_ICONS: Record<string, TechIconMeta> = {
 };
 
 export function getTechIcon(name: string): TechIconMeta | null {
+  if (name === 'Leaflet') return TECH_ICONS['Leaflet.js'];
+  if (name === 'Django Channels') return { ...TECH_ICONS.Django, name };
   return TECH_ICONS[name] ?? null;
 }

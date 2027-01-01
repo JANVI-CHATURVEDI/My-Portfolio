@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import PreviewImage from '../PreviewImage';
 import Link from 'next/link';
 import { ArrowUpRight, FileText, MapPin } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
@@ -34,9 +34,9 @@ export default function CuteHero({
       <div className="ct-hero-top">
         <div className="ct-portrait-shell">
           <div className="ct-portrait">
-            <Image
+            <PreviewImage
               src="/images/hero-portrait.jpg"
-              alt="Portrait of Janvi Chaturvedi"
+              alt="Janvi’s illustrated avatar wearing sunglasses and sipping bubble tea"
               width={180}
               height={180}
               priority
@@ -68,11 +68,11 @@ export default function CuteHero({
 
       <div className="ct-bio">
         <p>
-          Hey, I&apos;m Janvi. Curious by nature, developer by choice. I enjoy exploring
+          Hey, I&apos;m Janvi. <strong>Curious by nature, developer by choice.</strong> I enjoy exploring
           ideas, solving problems and turning them into useful software.
         </p>
         <p>
-          Mostly working with Django, React and PostgreSQL, I&apos;m always learning,
+          Mostly working with <strong>Django, React and PostgreSQL</strong>, I&apos;m always learning,
           experimenting and looking for what&apos;s next.
         </p>
       </div>

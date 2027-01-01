@@ -9,7 +9,7 @@ export default function CuteNavSayHi() {
       rel="noopener noreferrer"
       className="ct-nav-object ct-nav-letter"
       aria-label="Say hi by email"
-      title="say hi"
+      data-label="say hi"
     >
       <span className="ct-letter" aria-hidden="true">
         <span className="ct-letter-note">

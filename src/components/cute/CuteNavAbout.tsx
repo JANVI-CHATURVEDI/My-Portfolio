@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import PreviewImage from '../PreviewImage';
 import Link from 'next/link';
 import { Flower } from './Flower';
 
@@ -8,11 +8,12 @@ export default function CuteNavAbout() {
       href="/about"
       className="ct-nav-object ct-nav-photos"
       aria-label="About Janvi"
-      title="about"
+      data-label="about"
     >
       <span className="ct-photo-stack" aria-hidden="true">
         <span className="ct-photo ct-photo--back">
-          <Image
+          <PreviewImage
+            loading="eager"
             src="/images/College Atrium Event with Music Overlay.jpg"
             alt=""
             width={64}
@@ -20,10 +21,10 @@ export default function CuteNavAbout() {
           />
         </span>
         <span className="ct-photo ct-photo--mid">
-          <Image src="/images/about-portrait.jpg" alt="" width={64} height={72} />
+          <PreviewImage src="/images/about-portrait.jpg" alt="" width={64} height={72} loading="eager" />
         </span>
         <span className="ct-photo ct-photo--front">
-          <Image src="/images/hero-portrait.jpg" alt="" width={64} height={72} />
+          <PreviewImage src="/images/hero-portrait.jpg" alt="" width={64} height={72} loading="eager" />
         </span>
         <span className="ct-photo-pin">
           <Flower variant="sakura" size={11} rotate={-14} />

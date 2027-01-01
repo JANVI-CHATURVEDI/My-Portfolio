@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import PreviewImage from '../../components/PreviewImage';
 import { GraduationCap, MapPin, Quote } from 'lucide-react';
 import { education, quote } from '../../data/content';
 import { Flower, PortraitScatterFlowers, RuleFlowers } from '../../components/cute/Flower';
@@ -15,7 +15,7 @@ export default function AboutPage() {
         <div className="ct-about-top">
           <div className="ct-portrait-shell ct-about-portrait">
             <div className="ct-portrait">
-              <Image
+              <PreviewImage
                 src="/images/about-portrait.jpg"
                 alt="Portrait of Janvi Chaturvedi"
                 width={200}
@@ -125,7 +125,10 @@ export default function AboutPage() {
           <Reveal>
             <figure className="ct-offclock-photo ct-host">
               <div className="ct-offclock-photo-media">
-                <Image
+                <PreviewImage
+                  unoptimized
+                  loading="eager"
+                  fetchPriority="low"
                   src="/images/hero-bg.jpg"
                   alt="Guitar, headphones and printed matter on the wall"
                   fill
