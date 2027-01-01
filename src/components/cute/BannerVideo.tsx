@@ -10,12 +10,20 @@ export default function BannerVideo() {
     if (!video) return;
 
     let observer: IntersectionObserver | undefined;
+    let started = false;
     const play = () => {
       if (!video.hasAttribute('src')) video.src = '/videos/portfolio-bg.mp4';
       void video.play().catch(() => {});
     };
 
     const observe = () => {
+      if (
+        started ||
+        document.readyState !== 'complete' ||
+        document.documentElement.classList.contains('ct-intro-active')
+      ) return;
+
+      started = true;
       if (!('IntersectionObserver' in window)) {
         play();
         return;
@@ -28,11 +36,13 @@ export default function BannerVideo() {
       observer.observe(video);
     };
 
-    if (document.readyState === 'complete') observe();
-    else window.addEventListener('load', observe, { once: true });
+    window.addEventListener('load', observe, { once: true });
+    window.addEventListener('intro:done', observe);
+    observe();
 
     return () => {
       window.removeEventListener('load', observe);
+      window.removeEventListener('intro:done', observe);
       observer?.disconnect();
       video.pause();
     };

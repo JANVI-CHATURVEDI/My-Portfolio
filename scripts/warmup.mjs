@@ -69,6 +69,7 @@ process.on('SIGTERM', shutdown);
 const running = await ping();
 
 if (!running && WITH_DEV) {
+  await import('./clear-dev-cache.mjs');
   console.log(`[warmup] nothing on port ${PORT} — starting \`next dev\`…`);
   child = spawn('npx', ['next', 'dev'], {
     cwd: ROOT,

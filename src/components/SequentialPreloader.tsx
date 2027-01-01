@@ -1,20 +1,21 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
+import { INTRO_SEEN_KEY } from '../lib/intro';
 import { getLenis } from '../lib/scroll';
 import { createPuffDrive } from './puff-drive';
 
-let introPlayed = false;
-
 export default function SequentialPreloader() {
-  const [finished, setFinished] = useState(() => introPlayed);
+  const [finished, setFinished] = useState(false);
+  const startedRef = useRef(false);
+  const completedRef = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
 
   const skip = () => {
-    introPlayed = true;
+    completedRef.current = true;
     setFinished(true);
   };
 
@@ -27,13 +28,39 @@ export default function SequentialPreloader() {
     const hint = hintRef.current;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const embedded = window.self !== window.top && new URLSearchParams(location.search).has('puff-drive');
-    const context = canvas?.getContext('2d');
-    if (motion.matches || embedded || !dialog || !context || !canvas || !hint || !window.Path2D) {
+    const dismiss = () => {
+      const wasActive = root.classList.contains('ct-intro-active');
       root.classList.remove('ct-intro-active');
-      introPlayed = true;
       setFinished(true);
-      window.dispatchEvent(new Event('intro:done'));
-      if (!embedded) window.dispatchEvent(new Event('puff:arrived'));
+      if (wasActive) {
+        getLenis()?.start();
+        window.dispatchEvent(new Event('intro:done'));
+        window.dispatchEvent(new Event('puff:arrived'));
+      }
+    };
+
+    if (motion.matches || embedded || !dialog || !canvas || !hint || !window.Path2D) {
+      dismiss();
+      return;
+    }
+
+    if (!startedRef.current) {
+      try {
+        if (localStorage.getItem(INTRO_SEEN_KEY) === '1') {
+          dismiss();
+          return;
+        }
+        localStorage.setItem(INTRO_SEEN_KEY, '1');
+        startedRef.current = true;
+      } catch {
+        dismiss();
+        return;
+      }
+    }
+
+    const context = canvas.getContext('2d');
+    if (!context) {
+      dismiss();
       return;
     }
 
@@ -115,7 +142,7 @@ export default function SequentialPreloader() {
       blocked.forEach((element) => { element.inert = false; });
       root.classList.remove('ct-intro-active');
       getLenis()?.start();
-      if (introPlayed) {
+      if (completedRef.current) {
         document.querySelector<HTMLElement>('[data-intro-focus-target]')?.focus({ preventScroll: true });
         window.dispatchEvent(new Event('puff:arrived'));
         window.dispatchEvent(new Event('intro:done'));

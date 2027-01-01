@@ -2,6 +2,10 @@
   outline: none;
 }
 
+html[data-design='cute'] main[data-intro-focus-target]:focus {
+  outline: none;
+}
+
 #ct-intro canvas {
   display: block;
   width: 100%;

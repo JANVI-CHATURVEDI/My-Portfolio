@@ -68,8 +68,9 @@ export default function ProjectsList({
     const rect = el.getBoundingClientRect();
     const px = (event.clientX - rect.left) / rect.width - 0.5;
     const py = (event.clientY - rect.top) / rect.height - 0.5;
-    el.style.setProperty('--ct-rx', `${(-py * 1.6).toFixed(2)}deg`);
-    el.style.setProperty('--ct-ry', `${(px * 2.2).toFixed(2)}deg`);
+    const strength = view === 'cards' ? 4 : 1;
+    el.style.setProperty('--ct-rx', `${(-py * 1.6 * strength).toFixed(2)}deg`);
+    el.style.setProperty('--ct-ry', `${(px * 2.2 * strength).toFixed(2)}deg`);
   };
 
   const resetTilt = (event: MouseEvent<HTMLElement>) => {
@@ -234,11 +235,14 @@ export default function ProjectsList({
       ) : (
         <div className="ct-project-cards" onMouseLeave={scheduleHide}>
           {projects.map((project, index) => (
-            <article
+            <motion.article
               key={project.id}
               className="ct-window-card"
               data-puff-project={project.detailHref}
-              onMouseLeave={scheduleHide}
+              viewport={{ once: true, amount: 0.08 }}
+              onViewportEnter={(entry) => entry?.target.setAttribute('data-open', '')}
+              onMouseMove={canHover ? handleTilt : undefined}
+              onMouseLeave={resetTilt}
               onBlurCapture={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
                   scheduleHide();
@@ -315,7 +319,7 @@ export default function ProjectsList({
                   ) : null}
                 </div>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       )}

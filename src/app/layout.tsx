@@ -17,6 +17,7 @@ import FloatingPuff from '../components/FloatingPuff';
 import ScrollIllumination from '../components/ScrollIllumination';
 import { ThemeProvider } from '../components/ThemeProvider';
 import CuteShell from '../components/cute/CuteShell';
+import { INTRO_SEEN_KEY } from '../lib/intro';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -73,12 +74,16 @@ const themeInitScript = `
     root.style.colorScheme = theme;
   } catch (e) {}
   if (location.pathname !== '/' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  root.classList.add('ct-intro-active');
+  if (window.self !== window.top && new URLSearchParams(location.search).has('puff-drive')) return;
+  try {
+    if (localStorage.getItem('${INTRO_SEEN_KEY}') !== '1') root.classList.add('ct-intro-active');
+  } catch (e) {}
 })();
 `;
 
 const introCriticalCss = `
-#ct-intro{position:fixed;inset:0;z-index:9998;overflow:hidden;background:var(--ct-bg,#fcfcfc);color:var(--ct-ink,#171619);font-family:${caveat.style.fontFamily},cursive}
+#ct-intro{display:none;position:fixed;inset:0;z-index:9998;overflow:hidden;background:var(--ct-bg,#fcfcfc);color:var(--ct-ink,#171619);font-family:${caveat.style.fontFamily},cursive}
+html.ct-intro-active #ct-intro{display:block}
 html[data-theme=dark] #ct-intro{background:var(--ct-bg,#000)}
 html.ct-intro-active #ct-intro[data-ready]{background:transparent}
 html.ct-intro-active,html.ct-intro-active body{overflow:hidden!important;overscroll-behavior:none}

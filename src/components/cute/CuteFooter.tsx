@@ -5,7 +5,8 @@ import { FaXTwitter } from 'react-icons/fa6';
 import { SiLeetcode } from 'react-icons/si';
 import { FileText, MapPin } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { useId } from 'react';
+import { motion } from 'framer-motion';
 import {
   GITHUB_URL,
   LEETCODE_URL,
@@ -26,6 +27,28 @@ const SOCIALS = [
   { label: 'Resume', href: RESUME_URL, icon: FileText },
 ];
 
+function Signature() {
+  const maskId = useId();
+  return (
+    <motion.svg
+      viewBox="0 0 390 267"
+      aria-label="Janvi"
+      role="img"
+      className="ct-footer-signature-img"
+      viewport={{ once: true, margin: '0px 0px 12px' }}
+      onViewportEnter={(entry) => entry?.target.setAttribute('data-signed', '')}
+    >
+      <mask id={maskId} stroke="white" strokeWidth="29" strokeLinecap="round" fill="none">
+        <path pathLength="1" d="M106 98 C98 126 45 157 50 122 S135 6 155 22 S131 112 89 174 S16 262 23 226 S86 149 115 144 Q151 134 134 159" />
+        <path pathLength="1" d="M188 132 C212 99 139 145 151 157 Q162 163 184 140 C152 183 223 138 236 126 L216 161 Q285 101 251 144 C229 177 279 150 292 136 M279 126 Q301 109 287 160 Q340 100 350 110" />
+        <path pathLength="1" d="M346 123 C299 182 360 151 369 141 M357 106 L365 99" />
+        <rect width="390" height="267" fill="white" />
+      </mask>
+      <image href="/images/signature.png" width="390" height="267" mask={`url(#${maskId})`} />
+    </motion.svg>
+  );
+}
+
 export default function CuteFooter() {
   const year = new Date().getFullYear();
 
@@ -37,13 +60,7 @@ export default function CuteFooter() {
         <div className="ct-footer-note">
           <p className="ct-footer-thanks">thanks for stopping by.</p>
           <div className="ct-footer-signature">
-            <Image
-              src="/images/signature.png"
-              alt="Janvi"
-              width={390}
-              height={267}
-              className="ct-footer-signature-img"
-            />
+            <Signature />
           </div>
           <Link href="/#quick-note" className="ct-footer-note-link">
             send her a quick msg in seconds

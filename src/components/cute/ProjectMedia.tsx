@@ -1,9 +1,10 @@
 'use client';
 
 import Image from 'next/image';
+import { Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
-const HERO_DURATION_MS = 1500;
+const HERO_DURATION_MS = 1000;
 const VISIBLE_FRACTION = 0.5;
 
 export default function ProjectMedia({
@@ -13,6 +14,7 @@ export default function ProjectMedia({
   sizes,
   imageClassName,
   priority,
+  showPlayback = false,
 }: {
   image: string;
   demoSrc?: string;
@@ -20,10 +22,14 @@ export default function ProjectMedia({
   sizes: string;
   imageClassName?: string;
   priority?: boolean;
+  showPlayback?: boolean;
 }) {
   const imageRef = useRef<HTMLImageElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const [ready, setReady] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
     const hero = imageRef.current;
@@ -34,15 +40,21 @@ export default function ProjectMedia({
     if (!target) return;
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const toggle = toggleRef.current;
+    let manualPlayback: boolean | undefined;
+    let visible = false;
     let inView = false;
-    let hovered = window.matchMedia('(hover: hover)').matches && target.matches(':hover');
+    let pointerOverCard = !toggle && window.matchMedia('(hover: hover)').matches && target.matches(':hover');
     let heroShown = false;
+    let hasPlayed = false;
     let timer: number | undefined;
     video.defaultMuted = true;
     video.muted = true;
+    setHovered(pointerOverCard);
 
-    const canPlay = () => inView && !document.hidden && !motion.matches &&
+    const playbackAllowed = () => !document.hidden && (manualPlayback ?? !motion.matches) &&
       !document.documentElement.classList.contains('ct-intro-active');
+    const canPlay = () => (inView || hasPlayed) && playbackAllowed();
 
     const stop = () => {
       video.autoplay = false;
@@ -51,12 +63,19 @@ export default function ProjectMedia({
     };
 
     const updatePlayback = () => {
+      if (manualPlayback === false) return;
+
+      if (visible && playbackAllowed() && !video.hasAttribute('src')) {
+        video.autoplay = false;
+        video.preload = 'auto';
+        video.src = demoSrc;
+      }
+
       if (!canPlay()) {
         window.clearTimeout(timer);
         timer = undefined;
-        heroShown = false;
+        if (!hasPlayed) heroShown = false;
         stop();
-        if (video.currentTime > 0) video.currentTime = 0;
         return;
       }
 
@@ -72,30 +91,48 @@ export default function ProjectMedia({
         return;
       }
 
-      if (hovered) return;
-      video.autoplay = true;
-      if (!video.hasAttribute('src')) video.src = demoSrc;
+      if (pointerOverCard && !hasPlayed) return;
       if (video.paused && !video.error) void video.play().catch(() => {});
     };
 
     const onPointer = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') return;
-      hovered = event.type === 'pointerenter';
-      if (hovered) stop();
-      else updatePlayback();
+      if (toggle || event.pointerType === 'touch') return;
+      pointerOverCard = event.type === 'pointerenter';
+      setHovered(pointerOverCard);
+      if (!pointerOverCard) updatePlayback();
+    };
+
+    const onToggle = () => {
+      manualPlayback = video.paused;
+      if (!manualPlayback) {
+        video.pause();
+        setPaused(true);
+        return;
+      }
+      heroShown = true;
+      updatePlayback();
+    };
+
+    const onMotionChange = () => {
+      manualPlayback = undefined;
+      updatePlayback();
     };
 
     const onPlaying = () => {
-      if (canPlay() && heroShown && !hovered) setReady(true);
-      else stop();
+      if (canPlay() && heroShown) {
+        hasPlayed = true;
+        setPaused(false);
+        setReady(true);
+      } else stop();
     };
 
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
-        inView = entry.isIntersecting && entry.intersectionRatio >= VISIBLE_FRACTION;
+        visible = entry.isIntersecting;
+        inView = visible && entry.intersectionRatio >= VISIBLE_FRACTION;
         updatePlayback();
       }
-    }, { threshold: VISIBLE_FRACTION });
+    }, { threshold: [0, VISIBLE_FRACTION] });
 
     observer.observe(video);
     hero.addEventListener('load', updatePlayback);
@@ -105,7 +142,8 @@ export default function ProjectMedia({
     target.addEventListener('pointerleave', onPointer);
     document.addEventListener('visibilitychange', updatePlayback);
     window.addEventListener('intro:done', updatePlayback);
-    motion.addEventListener('change', updatePlayback);
+    motion.addEventListener('change', onMotionChange);
+    toggle?.addEventListener('click', onToggle);
 
     return () => {
       window.clearTimeout(timer);
@@ -117,10 +155,11 @@ export default function ProjectMedia({
       target.removeEventListener('pointerleave', onPointer);
       document.removeEventListener('visibilitychange', updatePlayback);
       window.removeEventListener('intro:done', updatePlayback);
-      motion.removeEventListener('change', updatePlayback);
+      motion.removeEventListener('change', onMotionChange);
+      toggle?.removeEventListener('click', onToggle);
       stop();
     };
-  }, [demoSrc, image]);
+  }, [demoSrc, image, showPlayback]);
 
   return (
     <>
@@ -130,7 +169,7 @@ export default function ProjectMedia({
           key={demoSrc}
           ref={videoRef}
           className="ct-project-demo"
-          data-ready={ready}
+          data-ready={ready && !hovered}
           aria-hidden="true"
           autoPlay
           muted
@@ -141,6 +180,16 @@ export default function ProjectMedia({
           preload="none"
           onError={() => setReady(false)}
         />
+      )}
+      {demoSrc && showPlayback && (
+        <button
+          ref={toggleRef}
+          type="button"
+          className="ct-case-playback"
+          aria-label={ready && !paused ? 'Pause project demo' : 'Play project demo'}
+        >
+          {ready && !paused ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+        </button>
       )}
     </>
   );

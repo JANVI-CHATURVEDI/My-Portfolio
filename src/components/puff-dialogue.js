@@ -25,8 +25,8 @@ export const PROJECT_STORIES = {
   tweet: {
     hello: 'joy|Tiny posts. Lots of moving parts.',
     again: 'shy|I’m still drafting my first post.',
-    workflow: 'thinking|What happens if you edit a tag?',
-    engineering: 'happy|Edit a post and save it.~The hashtags catch up too.',
+    workflow: 'curious|Follow the sketch!~I want to see the next print.',
+    engineering: 'thinking|I saved that post…~Can I still see it if it goes private?',
   },
   swachdrishti: {
     hello: 'curious|Who gets sent to clean up?',
@@ -63,7 +63,6 @@ export const SECTION_LINES = {
   workflow: ['curious|Follow one click with me.'],
   engineering: ['thinking|My favourite bit is under here.'],
   testing: ['curious|Want to see what Janvi found?'],
-  reflection: ['happy|She keeps notes for next time.'],
   about: ['love|That’s my human. ♡'],
   education: ['happy|A little Janvi history.'],
   skills: ['happy|Django again? She loves that one.'],

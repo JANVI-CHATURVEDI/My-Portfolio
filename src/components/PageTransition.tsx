@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import { scrollToId } from '../lib/scroll';
@@ -9,6 +9,9 @@ import { useHydratedReducedMotion } from '../lib/reduced-motion';
 export default function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isReduced = useHydratedReducedMotion();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     let frame = 0;
@@ -54,7 +57,7 @@ export default function PageTransition({ children }: { children: React.ReactNode
     <motion.div
       key={pathname}
       className="ct-page-transition"
-      initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+      initial={mounted && !isReduced ? { opacity: 0, y: 6 } : false}
       animate={{
         opacity: 1,
         y: 0,

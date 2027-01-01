@@ -11,6 +11,7 @@ import { Flower, PortraitScatterFlowers } from './Flower';
 import LocalTime from './LocalTime';
 import HeroActivityServer from './HeroActivityServer';
 import { HeroActivityFallback } from './HeroActivity';
+import Butterfly from './Butterfly';
 
 const SOCIALS = [
   { label: 'GitHub', href: GITHUB_URL, icon: FaGithub },
@@ -55,21 +56,24 @@ export default function CuteHero({
             </span>
             <LocalTime />
           </p>
-          <h1 className="ct-name">Janvi Chaturvedi</h1>
+          <div className="ct-name-wrap">
+            <h1 className="ct-name">
+              <span>Janvi</span> <span>Chaturvedi</span>
+            </h1>
+            <Butterfly />
+          </div>
           <p className="ct-role">Full-Stack Developer</p>
         </div>
       </div>
 
       <div className="ct-bio">
         <p>
-          Hey, I&apos;m Janvi — a full-stack developer who likes turning messy problems into
-          thoughtful software, with sturdy systems underneath and a little personality on the
-          surface.
+          Hey, I&apos;m Janvi. Curious by nature, developer by choice. I enjoy exploring
+          ideas, solving problems and turning them into useful software.
         </p>
         <p>
-          With sturdy systems underneath and a little personality on the surface. Django, React
-          and PostgreSQL are home base, but I&apos;m flexible with whatever a project needs.
-          Always open to new roles, open-source collaborations and interesting work.
+          Mostly working with Django, React and PostgreSQL, I&apos;m always learning,
+          experimenting and looking for what&apos;s next.
         </p>
       </div>
 

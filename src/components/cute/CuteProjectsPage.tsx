@@ -1,11 +1,16 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search } from 'lucide-react';
-import { allProjectCards } from '../../data/portfolio';
+import Link from 'next/link';
+import { ArrowUpRight, Search } from 'lucide-react';
+import { allProjectCards, selectedProjects } from '../../data/portfolio';
 import { Flower, RuleFlowers } from './Flower';
 import ProjectsList from './ProjectsList';
 import Reveal from './Reveal';
+
+const caseStudyIds = new Set(selectedProjects.map(({ id }) => id));
+const isUnfeaturedWork = (project: (typeof allProjectCards)[number]) =>
+  project.status === 'in-progress' && !caseStudyIds.has(project.id);
 
 export default function CuteProjectsPage() {
   const [query, setQuery] = useState('');
@@ -40,6 +45,8 @@ export default function CuteProjectsPage() {
         .includes(normalized)
     );
   }, [query]);
+  const featured = visible.filter((project) => !isUnfeaturedWork(project));
+  const inDevelopment = visible.filter(isUnfeaturedWork);
 
   return (
     <main className="ct-main ct-archive">
@@ -81,9 +88,23 @@ export default function CuteProjectsPage() {
       <section className="ct-section ct-archive-list" aria-label="All projects">
         <RuleFlowers position="top" />
 
-        {visible.length ? (
-          <ProjectsList projects={visible} />
-        ) : (
+        {featured.length > 0 && <ProjectsList projects={featured} />}
+        {inDevelopment.length > 0 && (
+          <div className={featured.length > 0 ? 'ct-archive-development ct-archive-development--after-grid' : 'ct-archive-development'}>
+            <h2 className="ct-section-title">In development</h2>
+            <ul>
+              {inDevelopment.map((project) => (
+                <li key={project.id}>
+                  <Link href={project.detailHref} className="ct-project-title">
+                    {project.title} <ArrowUpRight size={13} aria-hidden="true" />
+                  </Link>
+                  <p className="ct-project-desc">{project.tagline}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {!visible.length && (
           <div className="ct-empty">
             <Flower
               variant="sunflower"

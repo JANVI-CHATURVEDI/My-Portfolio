@@ -199,7 +199,7 @@ export default function FloatingPuff() {
         let secsAt = 0;
         let sectionChangedAt = 0;
         const tEls = [
-            ...document.querySelectorAll('main h1,main h2,main h3,main p,main button,main a,.ct-window-image,.ct-case-screenshot,[data-puff-discovery],footer p,header nav'),
+            ...document.querySelectorAll('main h1,main h2,main h3,main p,main button,main a,.ct-detail :is(dt,dd,summary,.ct-case-points li),.ct-window-image,.ct-case-screenshot,[data-puff-discovery],footer p,header nav'),
         ].filter((el) => el !== W && el !== tb && !root.contains(el));
         let vw = innerWidth;
         let vh = innerHeight;
@@ -210,6 +210,9 @@ export default function FloatingPuff() {
         };
         const slug = projectLines(routeKey) ? routeKey.split('/')[2] : null;
         const story = slug ? PROJECT_STORIES[slug] : null;
+        const projectColumn = document.querySelector('.ct-case-screenshot');
+        const projectBanner = projectColumn && document.querySelector('.ct-header-video');
+        let bannerHeight = projectBanner?.offsetHeight;
         let storage;
         try { storage = window.localStorage; } catch {}
         const memory = puffMemory(storage, Date.now());
@@ -251,6 +254,7 @@ export default function FloatingPuff() {
         const onResize = () => {
             vw = innerWidth;
             vh = innerHeight;
+            bannerHeight = projectBanner?.offsetHeight;
             scT = base();
             ZN = zone();
             measureBubble();
@@ -369,7 +373,7 @@ export default function FloatingPuff() {
             }))
             .filter(({ key }) => SECTION_LINES[key]);
         let drag = null;
-        let restUntil = saved ? NOW + rnd(5000, 8500) : 0;
+        let restUntil = saved && !projectColumn ? NOW + rnd(5000, 8500) : 0;
         let tapAt = 0;
         let nextCompany = NOW + 18000;
         let lastPointer = { x: -1, y: -1 };
@@ -862,7 +866,7 @@ export default function FloatingPuff() {
                 say(fresh(MOMENT_LINES.goodbye), 'love', 'section');
                 return;
             }
-            if (story && !story[sec.key] && ['overview', 'reflection'].includes(sec.key)) return;
+            if (story && !story[sec.key] && sec.key === 'overview') return;
             say(story?.[sec.key] || fresh(SECTION_LINES[sec.key]), 'curious', 'section');
         }
         const onOutsideTap = (event) => {
@@ -1105,7 +1109,8 @@ export default function FloatingPuff() {
                     const rect = element.getBoundingClientRect();
                     return rect.top <= readingLine && rect.bottom >= readingLine;
                 });
-                readingMargin = current?.readingColumn ? vw - current.readingColumn.getBoundingClientRect().right : 0;
+                const column = projectColumn && vw < 1024 && scrollY > 40 ? projectColumn : current?.readingColumn;
+                readingMargin = column ? vw - column.getBoundingClientRect().right : 0;
                 if (current !== sec) {
                     sec = current;
                     sectionChangedAt = now;
@@ -1176,7 +1181,8 @@ export default function FloatingPuff() {
             const spd = asleep ? 0.4 : 1;
             const introducing = thoughtSource === 'introduction' && (Q.length || now < tUntil);
             const meetInBanner = guide.hidden && scrollY < 40 && vh >= 380 &&
-                (waitingForCar || introducing || (greetingAt && (replayGreeting || !memory.introduced)));
+                (waitingForCar || introducing || (greetingAt && (replayGreeting || !memory.introduced)) ||
+                    (projectBanner && vw < 1024 && now > restUntil));
             const makeRoomForMedal = medalVisibleAt && vw < 850 && guide.hidden &&
                 (medalOpenedAt || secretRequested || (thoughtSource === 'discovery' && now < tUntil));
             if (drag) {
@@ -1192,7 +1198,7 @@ export default function FloatingPuff() {
             else if (meetInBanner || makeRoomForMedal) {
                 const ease = RM || waitingForCar ? 1 : 1 - Math.pow(.79, dt);
                 const x = meetInBanner ? vw / 2 + tbW / 2 + 22 : vw - 74;
-                const y = meetInBanner ? vh * .1 : vh * .72;
+                const y = meetInBanner ? (bannerHeight ? bannerHeight / 2 : vh * .1) : vh * .72;
                 P.x = T.x = lp(P.x, x, ease);
                 P.y = T.y = lp(P.y, y, ease);
                 P.vx = P.vy = 0;
@@ -1517,7 +1523,7 @@ export default function FloatingPuff() {
             memory.save(routeKey, Date.now());
             if (!lines) return;
             if (sec && SECTION_LINES[sec.key] === lines) spokenSections.add(sec.key);
-            if (first) {
+            if (first && !projectColumn) {
                 restUntil = now + 6100;
                 P.vx = P.vy = 0;
                 nextPick = restUntil;
