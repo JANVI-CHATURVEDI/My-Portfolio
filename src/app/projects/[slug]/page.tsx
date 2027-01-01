@@ -60,8 +60,9 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
             )}
           </div>
 
-          <dl className="ct-case-facts">
+          <dl className={project.team ? 'ct-case-facts ct-case-facts--team' : 'ct-case-facts'}>
             <div><dt>My role</dt><dd>{project.role ?? 'Developer'}</dd></div>
+            {project.team && <div><dt>Team</dt><dd>{project.team}</dd></div>}
             {project.year && <div><dt>Year</dt><dd>{project.year}</dd></div>}
             <div><dt>Status</dt><dd>{status}</dd></div>
           </dl>
@@ -83,8 +84,9 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
           <nav className="ct-case-index" aria-label="On this project page">
             <a href="#overview">Why I built it</a>
             <a href="#workflow">How it works</a>
+            {detail.testing && <a href="#testing">User testing</a>}
             <a href="#engineering">Engineering</a>
-            <a href="#reflection">Lessons</a>
+            <a href="#reflection">What I took away</a>
           </nav>
         )}
       </section>
@@ -108,7 +110,7 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
       </section>
 
       {detail && <>
-        <ProjectCaseStudy detail={detail} />
+        <ProjectCaseStudy detail={detail} github={project.github} />
         <LearningSection detail={detail} />
       </>}
       <MoreProjects currentId={project.id} />

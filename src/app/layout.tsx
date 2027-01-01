@@ -74,56 +74,16 @@ const themeInitScript = `
   } catch (e) {}
   if (location.pathname !== '/' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   root.classList.add('ct-intro-active');
-
-  var boopTimer;
-  function previewButton() {
-    if (!root.classList.contains('ct-intro-active') || document.querySelector('.floating-puff #cw.is-positioned')) return null;
-    return document.querySelector('#ct-intro[data-stage="enter"] .intro-puff');
-  }
-  function followPointer(event) {
-    var button = previewButton();
-    if (!button) return;
-    var rect = button.getBoundingClientRect();
-    var x = event.clientX - rect.left - rect.width / 2;
-    var y = event.clientY - rect.top - rect.height / 2;
-    var distance = Math.max(48, Math.hypot(x, y));
-    root.style.setProperty('--puff-preview-x', (x / distance * 5) + 'px');
-    root.style.setProperty('--puff-preview-y', (y / distance * 4) + 'px');
-  }
-  function boop(event) {
-    if (event.target !== previewButton()) return;
-    event.stopPropagation();
-    root.style.setProperty('--puff-preview-hearts', '1');
-    window.clearTimeout(boopTimer);
-    boopTimer = window.setTimeout(function () {
-      root.style.removeProperty('--puff-preview-hearts');
-    }, 520);
-  }
-  function stopPreview() {
-    window.removeEventListener('pointermove', followPointer);
-    window.removeEventListener('click', boop, true);
-    window.removeEventListener('puff:ready', stopPreview);
-    window.removeEventListener('intro:done', stopPreview);
-    window.clearTimeout(boopTimer);
-    root.style.removeProperty('--puff-preview-x');
-    root.style.removeProperty('--puff-preview-y');
-    root.style.removeProperty('--puff-preview-hearts');
-  }
-  window.addEventListener('pointermove', followPointer, { passive: true });
-  window.addEventListener('click', boop, true);
-  window.addEventListener('puff:ready', stopPreview);
-  window.addEventListener('intro:done', stopPreview);
 })();
 `;
 
 const introCriticalCss = `
-#ct-intro{position:fixed;inset:0;z-index:9998;overflow:hidden;background-color:var(--ct-intro-bg,#fff);color:var(--ct-intro-fg,#191919)}
-[data-theme=dark] #ct-intro{--ct-intro-bg:#000;--ct-intro-fg:#fff}
-#ct-intro>*{visibility:hidden}
-html.ct-intro-active,html.ct-intro-active body{overflow:hidden!important}
-@media(prefers-reduced-motion:no-preference){
-  html.ct-intro-active:not(:has(#ct-intro[data-stage=exit])) .ct-shell{visibility:hidden;opacity:0}
-}
+#ct-intro{position:fixed;inset:0;z-index:9998;overflow:hidden;background:var(--ct-bg,#fcfcfc);color:var(--ct-ink,#171619);font-family:${caveat.style.fontFamily},cursive}
+html[data-theme=dark] #ct-intro{background:var(--ct-bg,#000)}
+html.ct-intro-active #ct-intro[data-ready]{background:transparent}
+html.ct-intro-active,html.ct-intro-active body{overflow:hidden!important;overscroll-behavior:none}
+html.ct-intro-active:not(:has(#ct-intro[data-ready])) .ct-shell,
+html.ct-intro-active .floating-puff:not([data-arriving]){opacity:0}
 @media(prefers-reduced-motion:reduce){#ct-intro{display:none!important}}
 `;
 

@@ -4,13 +4,13 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import GlassFolder, { type ArtPreset, type FolderFile } from '../ui/glass-folder-cards';
 import { useTheme } from '../ThemeProvider';
-import { projects } from '../../data/content';
+import { selectedProjects } from '../../data/portfolio';
 
 const ARTS: ArtPreset[] = ['aurora', 'ember', 'dusk', 'glacier', 'verdant'];
 
-const FILES: FolderFile[] = projects.slice(0, 4).map((project, index) => ({
-  name: project.name,
-  meta: project.tags?.slice(0, 2).join(' · ') || 'project',
+const FILES: FolderFile[] = selectedProjects.slice(0, 4).map((project, index) => ({
+  name: project.title,
+  meta: project.tech.slice(0, 2).join(' · ') || 'project',
   art: ARTS[index % ARTS.length],
 }));
 

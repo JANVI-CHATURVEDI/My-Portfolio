@@ -1,8 +1,8 @@
 import { RuleFlowers } from './Flower';
 import type { ProjectDetailContent } from '../../data/projectDetails';
 
-export default function ProjectCaseStudy({ detail }: { detail: ProjectDetailContent }) {
-  const { howItWorks, underTheHood } = detail;
+export default function ProjectCaseStudy({ detail, github }: { detail: ProjectDetailContent; github?: string }) {
+  const { howItWorks, underTheHood, testing } = detail;
 
   return (
     <>
@@ -28,6 +28,43 @@ export default function ProjectCaseStudy({ detail }: { detail: ProjectDetailCont
           ))}
         </ol>
       </section>
+
+      {testing && (
+        <section className="ct-section ct-case-section" id="testing" aria-labelledby="ct-testing-title">
+          <RuleFlowers position="top" />
+          <h2 className="ct-case-title" id="ct-testing-title">How I tested the full site</h2>
+          <p className="ct-case-prose">{testing.intro}</p>
+          <ul className="ct-case-points ct-case-session">
+            {testing.session.map(({ title, body }) => (
+              <li key={title}><strong>{title}</strong> — {body}</li>
+            ))}
+          </ul>
+          <div className="ct-case-system ct-case-testing">
+            <h3>My findings and regression tests</h3>
+            <dl>
+              {testing.checks.map(({ title, body, pr }) => (
+                <div key={title}>
+                  <dt>
+                    {title}
+                    {github && (
+                      <a href={`${github}/pull/${pr}`} target="_blank" rel="noopener noreferrer">
+                        PR #{pr} ↗
+                      </a>
+                    )}
+                  </dt>
+                  <dd>{body}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <p className="ct-case-prose">{testing.teamResult}</p>
+          <div className="ct-case-index">
+            {testing.evidence.map(({ label, href }) => (
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer">{label} ↗</a>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="ct-section ct-case-section" id="engineering" aria-labelledby="ct-hood-title">
         <RuleFlowers position="top" />

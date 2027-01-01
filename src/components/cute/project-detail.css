@@ -39,6 +39,12 @@
 .ct-case-facts dt { color: var(--ct-ink-soft); font-size: 0.7rem; }
 .ct-case-facts dd { margin: 1px 0 0; color: var(--ct-ink); font-size: 0.82rem; font-weight: 600; }
 
+@media (min-width: 581px) {
+  .ct-case-header:has(.ct-case-facts--team) {
+    grid-template-columns: minmax(0, 1fr) minmax(max-content, 0.32fr);
+  }
+}
+
 .ct-case-showcase {
   overflow: hidden;
   margin: clamp(20px, 4vw, 30px) 0 0;
@@ -140,6 +146,9 @@
 }
 
 .ct-case-points li + li { margin-top: 4px; }
+.ct-case-session { margin-top: 14px; }
+.ct-case-session li + li { margin-top: 10px; }
+.ct-case-session strong { color: var(--ct-ink); font-weight: 600; }
 
 .ct-case-stack {
   padding: 12px 14px;
@@ -236,7 +245,16 @@
 
 .ct-case-system dt { color: var(--ct-ink); font-size: 0.74rem; font-weight: 600; }
 .ct-case-system dd { margin: 2px 0 0; color: var(--ct-ink-soft); font-size: 0.74rem; line-height: 1.5; overflow-wrap: anywhere; }
+.ct-case-testing dt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
+.ct-case-testing dt a { color: var(--ct-ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+.ct-case-testing dt a:hover { color: var(--ct-ink); }
 .ct-case-decisions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (min-width: 581px) {
+  .ct-case-decisions:has(> li:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 .ct-case-decisions li {
   min-width: 0;
@@ -259,6 +277,7 @@
   inset: -12px 12px auto auto;
   pointer-events: none;
 }
+
 
 .ct-case-more-heading {
   display: flex;
@@ -291,6 +310,7 @@
 .ct-case-more p { font-size: 0.7rem; line-height: 1.45; }
 
 @media (max-width: 580px) {
+  .ct-detail:has(#testing) .ct-case-system dl { grid-template-columns: 1fr; }
   .ct-case-header, .ct-case-context, .ct-case-decisions { grid-template-columns: 1fr; }
   .ct-case-header { gap: 16px; }
   .ct-case-facts {
@@ -302,6 +322,10 @@
     border-top: 1px dashed var(--case-line);
   }
   .ct-case-facts > div + div { margin-top: 0; }
+  .ct-case-facts--team {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 767px) {

@@ -2447,11 +2447,6 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
   position: relative;
   display: flex;
   flex-direction: column;
-  transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.ct-window-card:hover {
-  transform: translateY(-2px);
 }
 
 .ct-window-media {
@@ -2490,13 +2485,10 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
   border-radius: 12px;
   background: var(--ct-surface);
   box-shadow: var(--ct-shadow);
-  transition:
-    transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    box-shadow 300ms ease;
+  transition: box-shadow 300ms ease;
 }
 
 .ct-window-card:hover .ct-window-frame {
-  transform: translateY(-2px) rotate(-0.35deg);
   box-shadow: var(--ct-shadow-lift);
 }
 
@@ -2561,8 +2553,10 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
   background: var(--ct-surface);
 }
 
-.ct-window-img {
+.ct-window-img,
+.ct-window-image .ct-project-demo {
   object-fit: cover;
+  object-position: center top;
 }
 
 .ct-window-footer {

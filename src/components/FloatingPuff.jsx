@@ -1,15 +1,17 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { scrollToId } from '../lib/scroll';
 import { usePathname } from 'next/navigation';
 import {
     AMBIENT_LINES, CONTROL_LINES, MOMENT_LINES, PROJECT_LINES, PUFF_LINES, ROUTE_LINES,
-    SECTION_LINES, SHAPE_LINES, parsePuffThought, puffDayPart, readPuffVisit, savePuffVisit,
+    PROJECT_STORIES, SECTION_LINES, SHAPE_LINES, getPuffGreeting, parsePuffThought, puffDayPart, puffMemory,
 } from './puff-dialogue';
-const CLOUD_CIRCLES = [[-62, 22, 28], [-24, 26, 30], [18, 26, 30], [56, 22, 28], [-78, 0, 26], [-44, -14, 34], [-4, -26, 40], [36, -14, 36], [72, 0, 26], [-20, 6, 34], [22, 4, 34], [-88, 18, 14], [88, 16, 14], [-26, -44, 18], [22, -42, 20], [0, 0, 40]];
+export const CLOUD_CIRCLES = [[-62, 22, 28], [-24, 26, 30], [18, 26, 30], [56, 22, 28], [-78, 0, 26], [-44, -14, 34], [-4, -26, 40], [36, -14, 36], [72, 0, 26], [-20, 6, 34], [22, 4, 34], [-88, 18, 14], [88, 16, 14], [-26, -44, 18], [22, -42, 20], [0, 0, 40]];
 const SEEN = new Set();
 const POS_KEY = 'puff:placement:v1';
-const INTRO_KEY = 'puff:introduced:v1';
 let greetedThisPage = false;
+let introducedThisPage = false;
 export default function FloatingPuff() {
     const pathname = usePathname();
     const rootRef = useRef(null);
@@ -133,6 +135,8 @@ export default function FloatingPuff() {
         const D = { by: 0, bt: 0, ba: 0, lid: 0, arc: 0, hr: 0, sm: 0.5, mo: 0, mw: 7, bl: 0.4, tilt: 0, lk: 0, lx: 0, ly: 0 };
         const MD = {
             calm: {},
+            relieved: { lid: 0.7, by: 2, sm: 0.3, mo: 0.36, mw: 5, bl: 0.65, tilt: -5 },
+            dizzy: { by: 4, ba: -3, tilt: 8, sm: -0.2, mo: 0.4, mw: 5, bl: 0.8 },
             happy: { by: 1, sm: 1, mo: 0.15, mw: 8, bl: 0.7 },
             joy: { by: 2, arc: 1, sm: 1, mo: 0.7, mw: 9, bl: 0.9 },
             love: { hr: 1, by: 1, sm: 1, mo: 0.2, mw: 8, bl: 1 },
@@ -156,7 +160,7 @@ export default function FloatingPuff() {
             if (d)
                 mt = ST(() => { tg = MD.calm; }, d);
         };
-        const CH = { love: '♥', happy: '♪', joy: '✿', curious: '?', thinking: '…', sleepy: 'z', surprised: '!', excited: '✦', shy: '♥', sad: '·', calm: '✿' };
+        const CH = { relieved: '…', dizzy: '✦', love: '♥', happy: '♪', joy: '✿', curious: '?', thinking: '…', sleepy: 'z', surprised: '!', excited: '✦', shy: '♥', sad: '·', calm: '✿' };
         const used = SEEN;
         let lastRaw = '';
         let Q = [];
@@ -178,6 +182,7 @@ export default function FloatingPuff() {
         const W = $('#cw');
         const hitEl = $('#ph');
         const tb = $('#tb');
+        const guide = $('#puff-guide');
         const dots = [$('#d1'), $('#d2'), $('#d3')];
         const bodyEl = $('#body');
         const eyes = [$('#e1'), $('#e2')];
@@ -194,7 +199,7 @@ export default function FloatingPuff() {
         let secsAt = 0;
         let sectionChangedAt = 0;
         const tEls = [
-            ...document.querySelectorAll('main h1,main h2,main h3,main p,[data-puff-discovery],footer p'),
+            ...document.querySelectorAll('main h1,main h2,main h3,main p,main button,main a,.ct-window-image,.ct-case-screenshot,[data-puff-discovery],footer p,header nav'),
         ].filter((el) => el !== W && el !== tb && !root.contains(el));
         let vw = innerWidth;
         let vh = innerHeight;
@@ -203,49 +208,31 @@ export default function FloatingPuff() {
             const slug = href?.match(/^\/projects\/([^/?#]+)/)?.[1];
             return slug && Object.hasOwn(PROJECT_LINES, slug) ? PROJECT_LINES[slug] : undefined;
         };
-        const detailLines = projectLines(routeKey);
-        const routeLines = detailLines ? detailLines.slice(0, 1) : ROUTE_LINES[routeKey];
+        const slug = projectLines(routeKey) ? routeKey.split('/')[2] : null;
+        const story = slug ? PROJECT_STORIES[slug] : null;
         let storage;
-        let firstVisit = false;
-        try {
-            storage = window.localStorage;
-            firstVisit = storage.getItem(INTRO_KEY) !== 'true';
-        }
-        catch {
-            firstVisit = false;
-        }
-        const previousVisit = !greetedThisPage ? readPuffVisit(storage, Date.now()) : null;
-        const introButton = document.querySelector('#ct-intro .intro-puff');
-        let inIntro = Boolean(introButton) && document.documentElement.classList.contains('ct-intro-active');
-        let introPose = null;
-        let boops = 0;
-        const reactToBoop = () => {
-            if (!inIntro || introButton.disabled) return;
-            const reactions = ['love', 'joy', 'surprised'];
-            setMood(reactions[boops % reactions.length], 680);
-            boops++;
+        try { storage = window.localStorage; } catch {}
+        const memory = puffMemory(storage, Date.now());
+        const previousVisit = memory.previous;
+        const revisiting = slug ? memory.projects.has(slug) : previousVisit?.path === routeKey;
+        let arrival = null;
+        const onArrival = (event) => { arrival = event.detail; };
+        let waitingForCar = document.documentElement.classList.contains('ct-intro-active') ||
+            (window.self !== window.top &&
+            new URLSearchParams(location.search).has('puff-drive') &&
+            !document.documentElement.hasAttribute('data-puff-arrived'));
+        let greetingAt = performance.now() + 950;
+        let replayGreeting = false;
+        const afterDrive = (event) => {
+            replayGreeting = event.detail?.replayGreeting === true;
+            arrival = null;
+            root.removeAttribute('data-arriving');
+            waitingForCar = false;
+            greetingAt = performance.now() + 350;
+            lastAct = performance.now();
+            asleep = false;
+            setMood('relieved', 600);
         };
-        const finishIntro = () => {
-            inIntro = false;
-            const now = performance.now();
-            if (introPose) {
-                P.x = T.x = introPose.x;
-                const bob = RM ? 0 : Math.sin(now / 1000 * 1.6) * 5;
-                P.y = T.y = introPose.y - bob;
-                P.vx = P.vy = 0;
-                sc = scT = base();
-                sq = 0;
-                restUntil = 0;
-                nextPick = now;
-            }
-            nextT = now + 1500;
-            ST(greet, 400);
-        };
-        if (inIntro) {
-            setMood('happy');
-            introButton.addEventListener('click', reactToBoop);
-            addEventListener('intro:done', finishIntro, { once: true });
-        }
         const zone = () => ({ l: 8, r: vw - 8, t: 8, b: vh - 8 });
         let ZN = zone();
         let R = [];
@@ -260,13 +247,14 @@ export default function FloatingPuff() {
             tbW = tb.offsetWidth;
             tbH = tb.offsetHeight;
         };
+        measureBubble();
         const onResize = () => {
             vw = innerWidth;
             vh = innerHeight;
             scT = base();
             ZN = zone();
-            if (tb.classList.contains('on'))
-                measureBubble();
+            measureBubble();
+            if (!guide.hidden) placeGuide();
         };
         addEventListener('resize', onResize);
         const readPos = () => {
@@ -331,13 +319,16 @@ export default function FloatingPuff() {
                 for (let i = 0; i < 70; i++) {
                     const x = rnd(ZN.l, ZN.r);
                     const y = rnd(ZN.t, ZN.b);
-                    if (insideViewport(x, y, E, s, 16) && Math.hypot(x - P.x, y - P.y) > 110)
-                        c.push([x, y]);
+                    if (!insideViewport(x, y, E, s, 16) || Math.hypot(x - P.x, y - P.y) < 110) continue;
+                    const box = { l: x + E.a * s, r: x + E.b * s, t: y + E.c * s, b: y + E.d * s };
+                    const overlaps = R.filter((r) => hit(box, r)).length;
+                    c.push({ x, y, overlaps });
+                    if (!overlaps) break;
                 }
                 if (c.length) {
-                    const q = pick(c);
-                    T.x = q[0];
-                    T.y = q[1];
+                    const q = c.reduce((best, item) => item.overlaps < best.overlaps ? item : best);
+                    T.x = q.x;
+                    T.y = q.y;
                     scT = s;
                     return true;
                 }
@@ -350,8 +341,19 @@ export default function FloatingPuff() {
         let tUntil = 0;
         let nextT = NOW + 1500;
         let sec = null;
+        let readingMargin = 0;
         const spokenSections = new Set();
         let sharedTrick = false;
+        let sharedGuide = false;
+        let lastSpokenAt = -Infinity;
+        let lastScrollAt = -Infinity;
+        let dizzyUntil = 0;
+        let breeze = 0;
+        let waveUntil = 0;
+        let nearPuff = false;
+        let lastAngle = null;
+        let turn = 0;
+        let nextSpin = 0;
         let nextAsideAt = NOW + 22000;
         let lastAct = NOW;
         let asleep = false;
@@ -363,6 +365,7 @@ export default function FloatingPuff() {
             .map((element) => ({
                 element,
                 key: element.matches('footer') ? 'foot' : element.dataset.puffSection || element.id,
+                readingColumn: element.querySelector('[data-puff-margin]'),
             }))
             .filter(({ key }) => SECTION_LINES[key]);
         let drag = null;
@@ -381,6 +384,7 @@ export default function FloatingPuff() {
             }
         };
         function spawn(ch, n) {
+            if (RM) return;
             const E = ext();
             for (let i = 0; i < n; i++) {
                 const s = document.createElement('span');
@@ -394,10 +398,26 @@ export default function FloatingPuff() {
                 ST(() => s.remove(), 2400);
             }
         }
+        function sprinkle() {
+            const tree = watchedTarget.getBoundingClientRect();
+            for (let i = 0; i < 9; i++) {
+                const drop = document.createElement('i');
+                drop.className = 'puff-drizzle';
+                drop.style.left = tree.left + tree.width * rnd(.25, .75) + 'px';
+                drop.style.top = tree.top + tree.height * .1 + 'px';
+                drop.style.animationDelay = i * 60 + 'ms';
+                root.appendChild(drop);
+                ST(() => drop.remove(), 1400);
+            }
+        }
         function line() {
             const [m, t] = Q.shift();
-            bubbleStartedAt = NOW;
-            const dur = Math.min(2900, 1200 + t.length * 31);
+            bubbleStartedAt = lastSpokenAt = NOW;
+            if (!RM && (m === 'joy' || m === 'excited')) {
+                sq = 0.68;
+                P.vy -= 2.2;
+            }
+            const dur = Math.min(3400, 1460 + t.length * 35);
             tb.textContent = t;
             tb.style.transform = 'translate(-9999px,-9999px)';
             dots.forEach((x) => {
@@ -422,12 +442,17 @@ export default function FloatingPuff() {
         function start() {
             nextT = NOW + 2500;
             if (drag || quietReading() || asleep || NOW - lastAct > 18000) return;
+            if (loves > 1 && !sharedGuide) {
+                sharedGuide = true;
+                say(fresh(PUFF_LINES.guide));
+                return;
+            }
             if (loves > 0 && !sharedTrick) {
                 sharedTrick = true;
                 say(fresh(PUFF_LINES.trick));
                 return;
             }
-            if (NOW >= nextAsideAt && NOW - lastAct < 6000 && !watchedTarget) {
+            if (NOW >= nextAsideAt && NOW - lastAct < 6000 && !watchedTarget && !demoInFocus) {
                 nextAsideAt = NOW + rnd(28000, 42000);
                 const key = sec?.key || routeKey.split('/')[1] || 'home';
                 const pool = dayPart === 'night' && !nightAsideShared
@@ -454,7 +479,7 @@ export default function FloatingPuff() {
         function touch() {
             const n = performance.now();
             sq = 1;
-            if (n - tapAt < 430) {
+            if (tapAt && n - tapAt < 430) {
                 tapAt = 0;
                 morph(pick(FORMS.filter((form) => form !== shape)));
                 spawn('✦', 7);
@@ -467,8 +492,62 @@ export default function FloatingPuff() {
             spawn('♥', 8);
             P.vy -= 2.5;
         }
+        function placeGuide() {
+            const { offsetWidth: width, offsetHeight: height } = guide;
+            const gap = 72 * sc + 16;
+            const top = P.y > height + gap + 12 ? P.y - height - gap : P.y + gap;
+            guide.style.left = cl(P.x - width / 2, 12, vw - width - 12) + 'px';
+            guide.style.top = cl(top, 12, vh - height - 12) + 'px';
+        }
+        function closeGuide(refocus = false) {
+            if (guide.hidden) return;
+            guide.hidden = true;
+            hitEl.setAttribute('aria-expanded', 'false');
+            if (refocus) hitEl.focus({ preventScroll: true });
+        }
+        function openGuide(keyboard = false) {
+            if (waitingForCar || quietReading()) return;
+            clearThought();
+            pendingMoment = null;
+            sharedGuide = true;
+            watchedTarget = null;
+            watchedLines = undefined;
+            guide.hidden = false;
+            hitEl.setAttribute('aria-expanded', 'true');
+            P.vx = P.vy = 0;
+            placeGuide();
+            setMood('shy', 1600);
+            if (keyboard) guide.querySelector('a').focus({ preventScroll: true });
+        }
+        const onGuideClick = (event) => {
+            const link = event.target.closest('a');
+            if (!link) {
+                if (event.target.closest('button')) closeGuide(true);
+                return;
+            }
+            closeGuide();
+            if (link.hash === '#certifications' && medal) {
+                event.preventDefault();
+                secretRequested = true;
+                offeredMedalHint = celebratedMedal = false;
+                medalVisibleAt = 0;
+                spokenSections.add('certifications');
+                scrollToId('certifications', -24);
+                medal.focus({ preventScroll: true });
+            }
+        };
+        const onGuideBlur = (event) => {
+            if (!guide.contains(event.relatedTarget) && event.relatedTarget !== hitEl) closeGuide();
+        };
+        guide.addEventListener('click', onGuideClick);
+        guide.addEventListener('focusout', onGuideBlur);
+        let holdTimer;
         const onDown = (e) => {
-            if (drag)
+            if (!guide.hidden) {
+                closeGuide();
+                return;
+            }
+            if (drag || waitingForCar)
                 return;
             if (e.pointerType === 'mouse' && e.button !== 0)
                 return;
@@ -490,6 +569,12 @@ export default function FloatingPuff() {
                 x: P.x,
                 y: P.y,
             };
+            holdTimer = ST(() => {
+                if (!drag || drag.moved) return;
+                drag.held = true;
+                tapAt = 0;
+                openGuide();
+            }, 650);
             try {
                 hitEl.setPointerCapture(e.pointerId);
             }
@@ -503,11 +588,12 @@ export default function FloatingPuff() {
             e.preventDefault();
         };
         const onDragMove = (e) => {
-            if (!drag || e.pointerId !== drag.id)
+            if (!drag || drag.held || e.pointerId !== drag.id)
                 return;
             if (!drag.moved) {
                 if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5)
                     return;
+                CT(holdTimer);
                 drag.moved = true;
                 sq = 1;
                 setMood('surprised', 1200);
@@ -529,13 +615,13 @@ export default function FloatingPuff() {
             P.vx = cl(drag.vx, -16, 16);
             P.vy = cl(drag.vy, -16, 16);
             sq = Math.max(sq, Math.min(0.85, Math.hypot(drag.vx, drag.vy) / 30));
-            look = { x: e.clientX, y: e.clientY, u: n + 500 };
         };
         const endDrag = (e) => {
             if (!drag)
                 return;
             if (e && e.pointerId !== drag.id)
                 return;
+            CT(holdTimer);
             const d = drag;
             P.x = d.x ?? P.x;
             P.y = d.y ?? P.y;
@@ -547,6 +633,7 @@ export default function FloatingPuff() {
             }
             catch {
             }
+            if (d.held || e?.type === 'pointercancel') return;
             if (!d.moved) {
                 touch();
                 return;
@@ -566,9 +653,12 @@ export default function FloatingPuff() {
             restUntil = NOW + rnd(5200, 8200);
             nextPick = restUntil + rnd(1500, 3800);
             savePos();
-            if (overText && Math.random() < 0.55)
+            memory.dragged = true;
+            memory.save(routeKey, Date.now());
+            if (overText) {
+                restUntil = nextPick = 0;
                 say(fresh(PUFF_LINES.dropText), 'shy');
-            else if (edge < 96 && Math.random() < 0.6)
+            } else if (edge < 96 && Math.random() < 0.6)
                 say(fresh(PUFF_LINES.dropEdge), 'happy');
             else if (Math.random() < 0.9)
                 say(fresh(PUFF_LINES.drop), 'happy');
@@ -577,6 +667,11 @@ export default function FloatingPuff() {
             if (!drag && !quietReading() && NOW >= tUntil) setMood('happy', 950);
         };
         const onKeyboardBoop = (event) => {
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                openGuide(true);
+                return;
+            }
             if (event.type === 'click') {
                 if (event.detail === 0) touch();
                 return;
@@ -595,13 +690,48 @@ export default function FloatingPuff() {
         addEventListener('pointerup', endDrag);
         addEventListener('pointercancel', endDrag);
 
-        const targetSelector = '[data-puff-control], [data-puff-project], [data-puff-discovery], a[href], button, [role="button"], [role="tab"], summary';
+        const targetSelector = '.ct-portrait-shell, .ct-tech-pills li, canvas[aria-label="Animated dotted forest tree"], [data-puff-control], [data-puff-project], [data-puff-discovery], a[href], button, [role="button"], [role="tab"], summary';
         const writingSelector = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+        let demoInFocus = false;
+        let previewSpot = null;
+        const shell = document.querySelector('.ct-shell');
+        function checkPreviews() {
+            demoInFocus = false;
+            previewSpot = null;
+            const videos = document.querySelectorAll('.ct-project-demo');
+            if (!videos.length) return;
+            const margin = shell?.getBoundingClientRect().left || 0;
+            let nearest = Infinity;
+            for (const video of videos) {
+                const rect = video.getBoundingClientRect();
+                if (!rect.height || rect.bottom < 0 || rect.top > vh) continue;
+                if (video.dataset.ready === 'true' && rect.top < vh * .64 && rect.bottom > vh * .36)
+                    demoInFocus = true;
+                const distance = Math.abs((rect.top + rect.bottom - vh) / 2);
+                if (distance >= nearest) continue;
+                nearest = distance;
+                if (margin > 220 * sc + 30) {
+                    const side = P.x < vw / 2 ? margin / 2 : vw - margin / 2;
+                    previewSpot = { x: side, y: cl(rect.top + rect.height / 2, 100, vh - 100) };
+                } else {
+                    const gap = 74 * sc + 14;
+                    const above = rect.top > gap * 2;
+                    if (above || vh - rect.bottom > gap * 2)
+                        previewSpot = { x: vw - 120 * sc - 12, y: above ? rect.top - gap : rect.bottom + gap };
+                }
+            }
+        }
         const quietReading = () => hasSel() || Boolean(
             document.activeElement?.closest(writingSelector) || document.querySelector('dialog[open]')
         );
         const hoverTarget = (node) => node instanceof Element ? node.closest(targetSelector) : null;
         function hoverLines(element) {
+            if (element.matches('.ct-portrait-shell')) return CONTROL_LINES.portrait;
+            if (element.matches('canvas')) return CONTROL_LINES.tree;
+            if (element.matches('.ct-tech-pills li')) {
+                const tech = { Django: 'django', 'React.js': 'react', PostgreSQL: 'postgres' };
+                return CONTROL_LINES[tech[element.textContent.trim()]];
+            }
             const control = element.closest('[data-puff-control]')?.dataset.puffControl;
             if (control) return CONTROL_LINES[control];
             const link = element.closest('a[href]')?.getAttribute('href');
@@ -637,8 +767,10 @@ export default function FloatingPuff() {
         let medalVisibleAt = 0;
         let medalOpenedAt = 0;
         let offeredMedalHint = false;
+        let secretRequested = location.hash === '#certifications';
         let celebratedMedal = false;
         const projectPools = new Set(Object.values(PROJECT_LINES));
+        let spokenCard = null;
         const recentlySpoken = (lines, now) =>
             now - (spokenTargets.get(lines) ?? -Infinity) < (projectPools.has(lines) ? 3500 : 18000);
         function leaveTarget(event) {
@@ -648,7 +780,7 @@ export default function FloatingPuff() {
             watchedLines = undefined;
         }
         function watchTarget(event) {
-            if (inIntro || drag || event.pointerType === 'touch' || root.contains(event.target)) return;
+            if (waitingForCar || drag || event.pointerType === 'touch' || root.contains(event.target)) return;
             if (!(event.target instanceof Element)) return;
             if (event.type === 'focusin' && !event.target.matches(':focus-visible')) {
                 if (event.target.closest(writingSelector)) clearThought();
@@ -660,22 +792,32 @@ export default function FloatingPuff() {
             if (element === watchedTarget) return;
             watchedTarget = element;
             watchedLines = hoverLines(element);
+            if (projectPools.has(watchedLines) && element.closest('[data-puff-project]') === spokenCard && spokenCard) {
+                watchedLines = undefined;
+            }
             targetEnteredAt = performance.now();
-            if (!quietReading() && NOW >= tUntil) setMood(watchedLines ? 'curious' : 'happy', 700);
+            if (!quietReading() && NOW >= tUntil) {
+                setMood(watchedLines === CONTROL_LINES.portrait ? 'love' : watchedLines ? 'curious' : 'happy', 850);
+            }
         }
         function respondToHover(now) {
             if (!watchedLines || !watchedTarget?.isConnected || recentlySpoken(watchedLines, now)) return;
-            if (now < hoverSayAt || now - targetEnteredAt < 420 || quietReading()) return;
-            if ((Q.length || now < tUntil) && (
-                now - bubbleStartedAt < 850 || !['hover', 'aside', 'section'].includes(thoughtSource)
-            )) return;
+            if (now < hoverSayAt || now - targetEnteredAt < 640 || quietReading()) return;
+            const card = watchedTarget.closest('[data-puff-project]');
+            if (projectPools.has(watchedLines) && card?.querySelector('.ct-project-demo[data-ready="true"]')) return;
+            if (Q.length || now < tUntil) return;
+            if (projectPools.has(watchedLines)) spokenCard = card;
             spokenTargets.set(watchedLines, now);
-            hoverSayAt = now + 1200;
+            hoverSayAt = now + 2800;
             const section = watchedTarget.closest('main section');
             if (section === sec?.element) spokenSections.add(sec.key);
-            const project = watchedTarget.closest('[data-puff-project]') || watchedTarget.matches('a[href^="/projects/"]');
+            const project = card || watchedTarget.matches('a[href^="/projects/"]');
             if (project && !RM) spawn('✦', 2);
+            if (watchedLines === CONTROL_LINES.tree && !RM) sprinkle();
+            glanceTarget = watchedTarget;
+            glanceUntil = now + 1250;
             say(fresh(watchedLines), 'curious', 'hover');
+            watchedLines = undefined;
         }
         function updateMedal(now) {
             if (!medal) return;
@@ -693,6 +835,8 @@ export default function FloatingPuff() {
                 if (Q.length && thoughtSource !== 'discovery') return;
                 if (now < tUntil && now - bubbleStartedAt < 850) return;
                 celebratedMedal = true;
+                memory.medal = true;
+                memory.save(routeKey, Date.now());
                 offeredMedalHint = true;
                 glanceTarget = medal;
                 glanceUntil = now + 1200;
@@ -702,34 +846,42 @@ export default function FloatingPuff() {
                 offeredMedalHint = true;
                 glanceTarget = medal;
                 glanceUntil = now + 1650;
-                say(fresh(CONTROL_LINES['medal-' + inputMode]), 'excited', 'discovery');
+                const hint = memory.medal && !secretRequested ? MOMENT_LINES.medalFound : CONTROL_LINES['medal-' + inputMode];
+                say(fresh(hint), 'excited', 'discovery');
             }
         }
         function respondToSection(now) {
-            if (!sec || spokenSections.has(sec.key) || now - sectionChangedAt < 1100) return;
+            if (!sec || spokenSections.has(sec.key) || now - sectionChangedAt < 1600 || now - lastSpokenAt < 6500) return;
+            if (now - lastScrollAt < 700 || demoInFocus) return;
             if (sec.key === 'certifications' && medalVisibleAt && !offeredMedalHint) return;
+            if (sec.key === 'testing' && vw <= 580) return;
             if (Q.length || now < tUntil || (watchedLines && !recentlySpoken(watchedLines, now)) || quietReading()) return;
             spokenSections.add(sec.key);
+            if (sec.key === 'foot' && !RM) waveUntil = now + 1100;
             if (sec.key === 'foot' && dayPart === 'night') {
                 say(fresh(MOMENT_LINES.goodbye), 'love', 'section');
                 return;
             }
-            say(fresh(SECTION_LINES[sec.key]), 'curious', 'section');
+            if (story && !story[sec.key] && ['overview', 'reflection'].includes(sec.key)) return;
+            say(story?.[sec.key] || fresh(SECTION_LINES[sec.key]), 'curious', 'section');
         }
         const onOutsideTap = (event) => {
             inputMode = event.pointerType === 'touch' ? 'touch' : 'mouse';
             if (root.contains(event.target)) return;
+            closeGuide();
             const target = hoverTarget(event.target);
             if (target && medal?.contains(target)) return;
             clearThought();
             nextT = performance.now() + 3200;
-            if (!target || inIntro || target.matches(':disabled,[aria-disabled="true"]') || quietReading()) return;
+            if (!target || waitingForCar || target.matches(':disabled,[aria-disabled="true"]') || quietReading()) return;
             glanceTarget = target;
             glanceUntil = performance.now() + 450;
             if (!RM) sq = Math.max(sq, .22);
             setMood(hoverLines(target) ? 'excited' : 'happy', 620);
         };
         const onEditorOpen = () => {
+            closeGuide();
+            if (!RM) spawn('♥', 2);
             watchedTarget = null;
             watchedLines = undefined;
             clearThought();
@@ -752,16 +904,49 @@ export default function FloatingPuff() {
         };
         const onAct = () => act();
         const onKeyboard = (event) => {
-            if (event.key === 'Tab') inputMode = 'keyboard';
+            if (event.key === 'Escape') closeGuide(true);
+            if (event.key === 'Tab') {
+                inputMode = 'keyboard';
+                spokenCard = null;
+            }
             act();
         };
         ['pointermove', 'touchstart'].forEach((e) => addEventListener(e, onAct, { passive: true }));
         addEventListener('keydown', onKeyboard);
         const onPointer = (e) => {
             if (e.pointerType === 'touch') return;
+            if (spokenCard && !spokenCard.contains(e.target)) spokenCard = null;
             inputMode = 'mouse';
             keyboardFocus = false;
             glanceUntil = 0;
+            const dx = e.clientX - P.x;
+            const dy = e.clientY - P.y;
+            const distance = Math.hypot(dx, dy);
+            const now = performance.now();
+            const close = distance < sc * 150;
+            if (close && !nearPuff && !drag && !waitingForCar && !asleep && now >= tUntil && guide.hidden) {
+                setMood('curious', 600);
+                if (!RM) sq = .36;
+            }
+            nearPuff = close;
+            if (!RM && !waitingForCar && !drag && guide.hidden && now > nextSpin &&
+                distance > 35 && distance < 200 && now > tUntil && !Q.length) {
+                const angle = Math.atan2(dy, dx);
+                if (lastAngle !== null && now - lastPointerMove < 220) {
+                    const delta = angle - lastAngle;
+                    turn += Math.atan2(Math.sin(delta), Math.cos(delta));
+                    if (Math.abs(turn) > Math.PI * 1.85 && !quietReading()) {
+                        turn = 0;
+                        dizzyUntil = now + 1550;
+                        nextSpin = now + 14000;
+                        say(fresh(PUFF_LINES.dizzy));
+                        setMood('dizzy', 1500);
+                    }
+                } else turn = 0;
+                lastAngle = angle;
+            } else {
+                lastAngle = null;
+            }
             lastPointer.x = e.clientX;
             lastPointer.y = e.clientY;
             lastPointerMove = performance.now();
@@ -770,12 +955,15 @@ export default function FloatingPuff() {
         let ly = scrollY;
         const onScroll = () => {
             act();
+            if (spokenCard && !spokenCard.matches(':hover')) spokenCard = null;
             watchedTarget = null;
             watchedLines = undefined;
             const top = scrollY;
-            if (Math.abs(top - ly) > 36 && tb.classList.contains('on')) clearThought();
+            lastScrollAt = performance.now();
+            if (!RM && !drag) breeze = cl(breeze + (top - ly) * .07, -17, 17);
+            if (Math.abs(top - ly) > 36 && tb.classList.contains('on') && thoughtSource !== 'introduction') clearThought();
             ly = top;
-            nextT = performance.now() + 1200;
+            if (!Q.length) nextT = performance.now() + 1200;
         };
         addEventListener('scroll', onScroll, { passive: true });
         let hiddenAt = 0;
@@ -800,15 +988,19 @@ export default function FloatingPuff() {
             const theme = document.documentElement.dataset.theme;
             if (theme === previousTheme) return;
             previousTheme = theme;
-            if (inIntro || document.hidden || !MOMENT_LINES.theme[theme]) return;
-            if (!drag && !quietReading()) setMood(theme === 'dark' ? 'shy' : 'joy', 700);
+            if (waitingForCar || document.hidden || !MOMENT_LINES.theme[theme]) return;
+            if (!drag && !quietReading()) {
+                blinkT = performance.now();
+                setMood(theme === 'dark' ? 'sleepy' : 'joy', 700);
+            }
             queueMoment(MOMENT_LINES.theme[theme], 780);
         });
         themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
         const rememberDeparture = () => {
             hiddenAt ||= Date.now();
-            if (!routeKey.startsWith('/admin')) savePuffVisit(storage, Date.now(), routeKey);
+            closeGuide();
+            memory.save(routeKey, Date.now());
             pendingMoment = null;
             watchedLines = undefined;
             watchedTarget = null;
@@ -822,7 +1014,7 @@ export default function FloatingPuff() {
             asleep = false;
             lastAct = performance.now();
             nextT = lastAct + 3500;
-            if (!inIntro && awayFor >= 15000) {
+            if (!waitingForCar && awayFor >= 15000) {
                 if (!quietReading()) setMood('happy', 900);
                 queueMoment(awayFor >= 180000 ? MOMENT_LINES.resumed.long : MOMENT_LINES.resumed.short);
             }
@@ -904,29 +1096,35 @@ export default function FloatingPuff() {
                         R.push({ l: r.left - 8, r: r.right + 8, t: r.top - 8, b: r.bottom + 8 });
                 }
             }
-            if (!inIntro && now - secsAt > 320) {
+            if (!waitingForCar && now - secsAt > 320) {
                 secsAt = now;
                 updateMedal(now);
+                checkPreviews();
                 const readingLine = vh * .48;
                 const current = sections.find(({ element }) => {
                     const rect = element.getBoundingClientRect();
                     return rect.top <= readingLine && rect.bottom >= readingLine;
                 });
+                readingMargin = current?.readingColumn ? vw - current.readingColumn.getBoundingClientRect().right : 0;
                 if (current !== sec) {
                     sec = current;
                     sectionChangedAt = now;
-                    if (!tb.classList.contains('on')) nextT = now + 1150;
+                    if (!tb.classList.contains('on') && !Q.length) nextT = now + 1150;
                 }
                 if (quietReading() && tb.classList.contains('on')) clearThought();
             }
-            if (now - lastAct > 20000 && !asleep) {
+            if (now - lastAct > 20000 && !asleep && !waitingForCar && guide.hidden && !drag && !Q.length) {
                 asleep = true;
-                if (!tb.classList.contains('on')) setMood('sleep');
+                setMood('sleep');
                 nextT = NOW + 3000;
             }
-            if (shape !== 'cloud' && now > backAt && !quietReading())
+            if (shape !== 'cloud' && now > backAt && !quietReading() && guide.hidden && !asleep && !Q.length && now > tUntil)
                 morph('cloud');
             if (now > tUntil && tb.classList.contains('on')) {
+                if (thoughtSource === 'introduction' && !Q.length && !document.hidden && !waitingForCar) {
+                    introducedThisPage = true;
+                    memory.finishIntroduction();
+                }
                 tb.classList.remove('on');
                 dots.forEach((x) => x.classList.remove('on'));
                 if (!asleep && !Q.length)
@@ -936,12 +1134,17 @@ export default function FloatingPuff() {
                 dayPart = puffDayPart(new Date().getHours());
                 nextClockCheck = now + 30000;
             }
-            if (!inIntro && !drag && !document.hidden) {
-                respondToMoment(now);
-                respondToHover(now);
-                respondToMedal(now);
-                respondToSection(now);
-                if (now > nextT && !quietReading()) Q.length ? line() : start();
+            if (!waitingForCar && !drag && !document.hidden && guide.hidden && !asleep) {
+                greet(now);
+                if (Q.length) {
+                    if (!readingMargin && now > nextT && now > tUntil && !quietReading()) line();
+                } else if (!greetingAt && now >= tUntil) {
+                    respondToMoment(now);
+                    respondToHover(now);
+                    if (now >= tUntil || thoughtSource === 'discovery') respondToMedal(now);
+                    respondToSection(now);
+                    if (now > nextT && !quietReading()) start();
+                } else if (thoughtSource === 'discovery') respondToMedal(now);
             }
             TG.c.forEach((q, i) => {
                 const r = 1 - Math.pow(1 - (0.045 + i * 0.003), dt);
@@ -964,11 +1167,18 @@ export default function FloatingPuff() {
             att(bodyEl, { fill: `rgb(${S.t.map(Math.round)})` });
             att(acg, { fill: `rgb(${S.k.map(Math.round)})` });
             const E = ext();
-            sc = lp(sc, scT, 0.04 * dt);
+            const besideText = readingMargin > 0 && guide.hidden && !drag && now > restUntil;
+            const marginScale = cl((readingMargin - 16) / (E.b - E.a), .16, base());
+            sc = lp(sc, besideText ? marginScale : scT, besideText ? 1 - Math.pow(.85, dt) : .04 * dt);
             sq *= Math.pow(0.92, dt);
             const psx = sc * (1 + sq * 0.18);
             const psy = sc * (1 - sq * 0.08);
             const spd = asleep ? 0.4 : 1;
+            const introducing = thoughtSource === 'introduction' && (Q.length || now < tUntil);
+            const meetInBanner = guide.hidden && scrollY < 40 && vh >= 380 &&
+                (waitingForCar || introducing || (greetingAt && (replayGreeting || !memory.introduced)));
+            const makeRoomForMedal = medalVisibleAt && vw < 850 && guide.hidden &&
+                (medalOpenedAt || secretRequested || (thoughtSource === 'discovery' && now < tUntil));
             if (drag) {
                 P.x = drag.x ?? P.x;
                 P.y = drag.y ?? P.y;
@@ -978,6 +1188,31 @@ export default function FloatingPuff() {
                     cool = now + 6000;
                     say(fresh(PUFF_LINES.dragFast), 'surprised');
                 }
+            }
+            else if (meetInBanner || makeRoomForMedal) {
+                const ease = RM || waitingForCar ? 1 : 1 - Math.pow(.79, dt);
+                const x = meetInBanner ? vw / 2 + tbW / 2 + 22 : vw - 74;
+                const y = meetInBanner ? vh * .1 : vh * .72;
+                P.x = T.x = lp(P.x, x, ease);
+                P.y = T.y = lp(P.y, y, ease);
+                P.vx = P.vy = 0;
+                if (medalOpenedAt || now - medalVisibleAt > 3500) secretRequested = false;
+            }
+            else if (besideText) {
+                const ease = RM ? 1 : 1 - Math.pow(.84, dt);
+                P.x = T.x = lp(P.x, vw - Math.min(readingMargin / 2 + 4, 120), ease);
+                P.y = T.y = lp(P.y, vh * .71, ease);
+                P.vx = P.vy = 0;
+            }
+            else if (previewSpot && guide.hidden && !waitingForCar && now > restUntil) {
+                const ease = RM ? 1 : 1 - Math.pow(.86, dt);
+                P.x = T.x = lp(P.x, previewSpot.x, ease);
+                P.y = T.y = lp(P.y, previewSpot.y, ease);
+                P.vx = P.vy = 0;
+                nextPick = now + 800;
+            }
+            else if (!guide.hidden || waitingForCar || asleep || (now < tUntil && thoughtSource !== 'direct')) {
+                P.vx = P.vy = 0;
             }
             else if (now < restUntil) {
                 P.vx *= Math.pow(0.9, dt);
@@ -1007,7 +1242,8 @@ export default function FloatingPuff() {
                     const side = lastPointer.x > vw * 0.62 ? -1 : 1;
                     const cx = cl(lastPointer.x + side * rnd(70, 112), 44, vw - 44);
                     const cy = cl(lastPointer.y + rnd(-44, 44), 44, vh - 44);
-                    if (insideViewport(cx, cy, E, sc, 12)) {
+                    const companion = { l: cx + E.a * sc, r: cx + E.b * sc, t: cy + E.c * sc, b: cy + E.d * sc };
+                    if (insideViewport(cx, cy, E, sc, 12) && !R.some((r) => hit(companion, r))) {
                         T.x = cx;
                         T.y = cy;
                         scT = sc;
@@ -1030,24 +1266,24 @@ export default function FloatingPuff() {
                 P.x = cl(P.x, 8 - E.a * psx, vw - 8 - E.b * psx);
                 P.y = cl(P.y, 8 - E.c * psy, vh - 8 - E.d * psy);
             }
-            const bob = RM ? 0 : Math.sin(t * 1.6) * 5;
+            breeze *= Math.pow(.91, dt);
+            const bounce = Math.max(0, 1 - (now - bubbleStartedAt) / 530);
+            const hop = RM || (tg !== MD.joy && tg !== MD.excited) ? 0 : Math.sin(bounce * Math.PI) * 9;
+            const bob = RM ? 0 : Math.sin(t * 1.6) * 5 - breeze - hop;
             const tiltV = drag ? drag.tilt : P.vx;
             const puffRot = cl(tiltV * 1.5, -10, 10) + cur.tilt;
             let drawX = P.x;
             let drawY = P.y + bob;
-            let scaleX = psx;
-            let scaleY = psy;
             let rotation = puffRot;
-            if (inIntro) {
-                const rect = introButton.getBoundingClientRect();
-                const size = base();
-                drawX = rect.left + rect.width / 2;
-                drawY = rect.top + rect.height / 2 + size * 5;
-                introPose = { x: drawX, y: drawY };
-                scaleX = scaleY = size;
-                rotation = 0;
+            if (now < dizzyUntil) rotation += Math.sin((dizzyUntil - now) / 85) * 10;
+            if (now < waveUntil) rotation += Math.sin((waveUntil - now) / 100) * 8;
+            if (arrival) {
+                const { progress, entryY } = arrival;
+                drawX = lp(vw + 154 * sc, drawX, progress);
+                drawY = lp(entryY, drawY, progress) - Math.min(vh * .12, 95) * Math.sin(Math.PI * progress);
+                if (!root.hasAttribute('data-arriving')) root.setAttribute('data-arriving', '');
             }
-            W.style.transform = `translate(${drawX - 140}px,${drawY - 102.5}px) rotate(${rotation}deg) scale(${scaleX},${scaleY})`;
+            W.style.transform = `translate(${drawX - 140}px,${drawY - 102.5}px) rotate(${rotation}deg) scale(${psx},${psy})`;
             if (!puffPositioned) {
                 W.classList.add('is-positioned');
                 puffPositioned = true;
@@ -1066,13 +1302,17 @@ export default function FloatingPuff() {
                 ? watchedTarget.getBoundingClientRect() : null;
             const attentionRect = focusRect || (now < glanceUntil && glanceTarget?.isConnected
                 ? glanceTarget.getBoundingClientRect() : null);
-            const pointerRecent = lastPointer.x >= 0 && (inIntro || now - lastPointerMove < 5000);
+            const pointerRecent = lastPointer.x >= 0 && now - lastPointerMove < 5000;
             if (!asleep && !drag && (attentionRect || pointerRecent)) {
                 const dx = (attentionRect ? attentionRect.left + attentionRect.width / 2 : lastPointer.x) - drawX;
                 const dy = (attentionRect ? attentionRect.top + attentionRect.height / 2 : lastPointer.y) - drawY;
                 const distance = Math.max(48, Math.hypot(dx, dy));
                 ax = dx / distance;
                 ay = dy / distance;
+            }
+            if (now < dizzyUntil) {
+                ax = Math.sin(t * 12);
+                ay = Math.cos(t * 12);
             }
             gx = lp(gx, ax, 0.15);
             gy = lp(gy, ay, 0.15);
@@ -1092,7 +1332,7 @@ export default function FloatingPuff() {
                 else
                     bk = Math.sin(u * Math.PI);
             }
-            const k = Math.max(0.08, 1 - Math.max(cur.lid, bk) * 0.92);
+            const k = Math.max(0.08, 1 - Math.max(cur.lid, bk) * 0.92) * (nearPuff && !asleep ? 1.12 : 1);
             const ar = Math.max(cur.arc, 0);
             const ho = cur.hr;
             const po = 1 - Math.max(ar, ho);
@@ -1115,14 +1355,14 @@ export default function FloatingPuff() {
                 el.style.opacity = cl(cur.bl, 0, 1);
             });
             att(face, { transform: `translate(${S.f[0] + px * 3} ${S.f[1] + py * 2.5}) scale(${S.f[2]})` });
-            if (!inIntro && now > nextDot && !tb.classList.contains('on')) {
+            if (!waitingForCar && now > nextDot && !tb.classList.contains('on')) {
                 nextDot = now + rnd(1400, 2600);
                 if (asleep && !quietReading()) spawn('z', 1);
             }
             const bb = { l: P.x + E.a * sc, r: P.x + E.b * sc, t: P.y + E.c * sc, b: P.y + E.d * sc };
             const on = tb.classList.contains('on');
-            const bw = tbW || tb.offsetWidth;
-            const bh = tbH || tb.offsetHeight;
+            const bw = tbW;
+            const bh = tbH;
             if (on && (now > nextPlace || drag)) {
                 nextPlace = now + (drag ? 120 : 500);
                 off = spot(bw, bh, bb, [0, 1, 2, 3, 4, 5, 6, 7]);
@@ -1210,6 +1450,10 @@ export default function FloatingPuff() {
                         bx = right + bw <= vw - 8 ? right : cl(left, 8, Math.max(8, vw - bw - 8));
                     }
                 }
+                if (meetInBanner && !drag) {
+                    bx = Math.max(8, P.x - bw - 105 * sc - 42);
+                    by = Math.max(8, P.y + bob - bh / 2);
+                }
                 tb.style.transform = `translate(${bx}px,${by}px)`;
                 const bcx = bx + bw / 2;
                 const bcy = by + bh / 2;
@@ -1249,43 +1493,46 @@ export default function FloatingPuff() {
             }
             raf = requestAnimationFrame(frame);
         }
+        window.addEventListener('puff:arriving', onArrival);
+        window.addEventListener('puff:arrived', afterDrive);
         raf = requestAnimationFrame(frame);
-        function greet() {
-            if (quietReading() || tb.classList.contains('on')) return;
-            const newPageVisit = !greetedThisPage;
+        function greet(now) {
+            if (!greetingAt || now < greetingAt || quietReading() || asleep || tb.classList.contains('on')) return;
+            if (routeKey.startsWith('/admin') || scrollY >= 80 || location.hash) {
+                greetingAt = 0;
+                return;
+            }
+            greetingAt = 0;
+            const first = replayGreeting || (!introducedThisPage && !memory.introduced);
+            const daysAway = previousVisit ? (Date.now() - previousVisit.at) / 86400000 : 0;
+            const returning = !greetedThisPage && daysAway >= 1 / 1440;
+            const lines = getPuffGreeting({
+                first, returning, dayPart, daysAway, dragged: memory.dragged,
+                project: story, revisiting, lines: ROUTE_LINES[routeKey],
+            });
             greetedThisPage = true;
-            if (firstVisit && newPageVisit) {
-                try {
-                    storage?.setItem(INTRO_KEY, 'true');
-                } catch {
-                    console.debug('Puff could not save the introduction preference.');
-                }
-            }
             if (routeKey === '/') spokenSections.add('home');
-            if (scrollY >= 80) return;
-            const returning = newPageVisit && previousVisit && Date.now() - previousVisit.at >= 60000;
-            const localPart = puffDayPart(new Date().getHours());
-            let lines = routeLines;
-            if (routeKey === '/' && newPageVisit) {
-                if (returning) lines = MOMENT_LINES.return[localPart];
-                else if (firstVisit) lines = MOMENT_LINES.hello[localPart];
-            } else if (returning && previousVisit.path === routeKey) {
-                if (detailLines) {
-                    lines = MOMENT_LINES.sameProject;
-                } else if (routeLines) {
-                    lines = MOMENT_LINES.samePlace;
-                }
+            if (returning && memory.dragged) memory.dragged = false;
+            if (slug) memory.projects.add(slug);
+            memory.save(routeKey, Date.now());
+            if (!lines) return;
+            if (sec && SECTION_LINES[sec.key] === lines) spokenSections.add(sec.key);
+            if (first) {
+                restUntil = now + 6100;
+                P.vx = P.vy = 0;
+                nextPick = restUntil;
             }
-            if (lines) {
-                if (sec && SECTION_LINES[sec.key] === lines) spokenSections.add(sec.key);
-                say(fresh(lines));
-            }
+            say(fresh(lines), 'happy', first ? 'introduction' : 'direct');
         }
-        if (!inIntro) ST(greet, 1100);
         return () => {
             alive = false;
-            introButton?.removeEventListener('click', reactToBoop);
-            removeEventListener('intro:done', finishIntro);
+            clearThought();
+            closeGuide();
+            guide.removeEventListener('click', onGuideClick);
+            guide.removeEventListener('focusout', onGuideBlur);
+            window.removeEventListener('puff:arrived', afterDrive);
+            window.removeEventListener('puff:arriving', onArrival);
+            root.removeAttribute('data-arriving');
             cancelAnimationFrame(raf);
             timers.forEach((id) => window.clearTimeout(id));
             timers.clear();
@@ -1318,7 +1565,7 @@ export default function FloatingPuff() {
             W.style.removeProperty('transform');
             W.classList.remove('is-positioned');
             acs.forEach((el) => el.remove());
-            root.querySelectorAll('.pt').forEach((el) => el.remove());
+            root.querySelectorAll('.pt,.puff-drizzle').forEach((el) => el.remove());
         };
     }, [pathname]);
     if (pathname === '/puff')
@@ -1356,9 +1603,16 @@ export default function FloatingPuff() {
             <g transform="translate(0 14)"><path id="mf" d="M-7 -1.5Q0 1.5 7 -1.5Q0 3.1 -7 -1.5Z" stroke="#151413" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round"/></g>
           </g>
         </svg>
-        <button type="button" className="puff-hit" id="ph" data-cursor="drag" aria-label="Say hi to Puff"/>
+        <button type="button" className="puff-hit" id="ph" data-cursor="drag" aria-label="Say hi to Puff. Hold or press Down Arrow for a tour." aria-controls="puff-guide" aria-expanded="false" aria-keyshortcuts="ArrowDown"/>
       </div>
-      <div id="tb" aria-live="polite"/>
+      <nav id="puff-guide" aria-label="Puff’s little tour" hidden>
+        <button type="button" aria-label="Close tour">×</button>
+        <strong>Where to?</strong>
+        <Link href="/projects" prefetch={false}>Projects</Link>
+        <Link href="/about" prefetch={false}>Meet Janvi</Link>
+        <Link href="/#certifications" prefetch={false}>A secret <span aria-hidden="true">✦</span></Link>
+      </nav>
+      <div id="tb" aria-live="polite" aria-atomic="true"/>
       <i className="dt" id="d1" aria-hidden="true"/>
       <i className="dt" id="d2" aria-hidden="true"/>
       <i className="dt" id="d3" aria-hidden="true"/>

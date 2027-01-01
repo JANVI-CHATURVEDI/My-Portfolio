@@ -65,18 +65,27 @@ export default function ScrollIllumination() {
       frame = window.requestAnimationFrame(updateBrightness);
     };
 
-    collectTargets();
-    scheduleUpdate();
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate, { passive: true });
-
     const mutations = new MutationObserver(() => {
       collectTargets();
       scheduleUpdate();
     });
-    mutations.observe(document.body, { childList: true, characterData: true, subtree: true });
+
+    const start = () => {
+      collectTargets();
+      scheduleUpdate();
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', scheduleUpdate, { passive: true });
+      mutations.observe(document.body, { childList: true, characterData: true, subtree: true });
+    };
+
+    if (document.documentElement.classList.contains('ct-intro-active')) {
+      window.addEventListener('intro:done', start, { once: true });
+    } else {
+      start();
+    }
 
     return () => {
+      window.removeEventListener('intro:done', start);
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', scheduleUpdate);
       mutations.disconnect();

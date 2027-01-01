@@ -17,6 +17,7 @@ export interface Project {
     github?: string;
     year?: string;
     role?: string;
+    team?: string;
 }
 export interface Experience {
     title: string;
@@ -123,10 +124,10 @@ export const projects: Project[] = [
         slug: "coffee-shop",
         image: "/images/project-sara-roasters-hero.jpg",
         demo: { src: "/videos/project-demos/sara-coffee.mp4", aspectRatio: "16 / 9" },
-        description: "An illustrated coffee storefront with a guided coffee finder, brew timer, and demo checkout.",
-        longDescription: "An interactive storefront for a fictional Bengaluru café. Explore Indian coffees, choose a grind, follow a timed brew guide, or put together a café order. The catalogue, saved items, bag, and simulated orders run entirely in the browser.",
+        description: "A coffee finder with Razorpay test checkout.",
+        longDescription: "I designed and built a full-stack storefront for a fictional Bengaluru café. The coffee finder pairs Indian beans with a grind and recipe. My checkout API validates stock and pricing, stores orders in PostgreSQL, and confirms Razorpay test payments through signed webhooks.",
         status: "completed",
-        tags: ["React", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion", "Zustand", "React Hook Form", "Zod"],
+        tags: ["React", "TypeScript", "Node.js", "PostgreSQL", "Razorpay", "Vercel", "Vite", "Tailwind CSS", "Framer Motion", "Zustand", "React Hook Form", "Zod", "Playwright"],
         link: "https://sara-roasters.vercel.app/",
         github: "https://github.com/JANVI-CHATURVEDI/Cofeeshop",
         year: "2026",
@@ -152,13 +153,14 @@ export const projects: Project[] = [
         image: "/images/project-kissa.jpg",
         demo: { src: "/videos/project-demos/kissa.mp4", aspectRatio: "16 / 9" },
         description: "Walk through a remembered family home and leave stories on the objects inside.",
-        longDescription: "A collaborative 3D home for preserving family memories, built by Team BRX Devs for the Sarvam Year-End Hackathon. I built the object-linked Memories panel and worked on the reliability, language, and accessibility of its shared workflows.",
+        longDescription: "Kissa lets families revisit a home together in 3D. I built the Memories experience and was the primary tester for the site. I ran a full usability session with a friend, collected feedback, reported bugs, and verified fixes on real phones and in automated tests.",
         status: "completed",
         tags: ["Next.js", "React", "TypeScript", "Three.js", "React Three Fiber", "Supabase", "Sarvam AI", "Playwright", "Vitest"],
         link: "https://kissa-sage.vercel.app/",
         github: "https://github.com/Shivamsinghmer/kissa",
         year: "2026",
-        role: "Memories Feature Engineer · Team BRX Devs",
+        role: "Developer",
+        team: "BRX Devs",
     },
 ];
 export const experience: Experience[] = [

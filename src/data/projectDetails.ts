@@ -22,6 +22,13 @@ export interface ProjectDetailContent {
     layers: ArchitectureHighlight[];
     parts: ArchitectureHighlight[];
   };
+  testing?: {
+    intro: string;
+    session: ArchitectureHighlight[];
+    checks: (ArchitectureHighlight & { pr: number })[];
+    teamResult: string;
+    evidence: { label: string; href: string }[];
+  };
   learnings: string[];
 }
 
@@ -87,9 +94,9 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
       ],
     },
     learnings: [
-      'Write down the triage rules before adding AI, so the workflow can fall back to them.',
-      'Show supervisors the factors behind a priority score.',
-      'Centralise checks early when citizens, workers, supervisors, and admins share a workflow.',
+      'Designed rule-based fallbacks alongside AI classification so core sanitation workflows don\'t depend entirely on an external AI service.',
+      'Made priority scoring explainable by exposing the factors behind each report\'s severity and urgency.',
+      'Learned to coordinate multi-role workflows where citizen reports, supervisor assignments, worker updates and citizen verification must remain connected.',
     ],
   },
 
@@ -159,9 +166,9 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
       ],
     },
     learnings: [
-      'Enforce permissions in server queries and mutations, even when the UI hides restricted actions.',
-      'Write the status change and its audit event in one transaction.',
-      'Start with an explicit list of public fields so the homepage, map, and directory can all use the same safe record.',
+      'Learned to enforce role-based permissions at the backend, rather than treating hidden frontend actions as security.',
+      'Kept status updates and their audit records inside a single database transaction to avoid inconsistent histories.',
+      'Designed explicit public data fields so maps, directories and public dashboards can share data without exposing internal records.',
     ],
   },
 
@@ -222,9 +229,9 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
       ],
     },
     learnings: [
-      'Rebuild hashtag links on save so edits remove tags that are no longer in the post.',
-      'Use a self-referencing relationship to keep reposts connected to their original post.',
-      'Check ownership in the same query that loads the post for editing.',
+      'Explored relational data modelling through many-to-many hashtag relationships and self-referencing post relationships.',
+      'Learned to build permission-aware queries so saved posts, shared boards and reposts respect the original author\'s current visibility settings.',
+      'Discovered how database query budgets shape application design, using joins, prefetching and annotated queries to avoid unnecessary database calls.',
     ],
   },
 
@@ -282,72 +289,72 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
       ],
     },
     learnings: [
-      'Give dragging, resizing, and editing separate interaction targets.',
-      'Keep the style panel open while the pointer moves from a block to its controls.',
-      'Building the interactions by hand made it clearer when a library could reduce event and layout complexity.',
+      'Learned that complex drag-and-drop interfaces need carefully separated interaction targets for moving, resizing and editing elements.',
+      'Worked through pointer and hover-state transitions to keep editing controls accessible while interacting with individual blocks.',
+      'Building interactions manually helped me understand the trade-offs between custom UI behaviour and using an established interaction library.',
     ],
   },
 
   4: {
-    category: 'Specialty coffee storefront',
-    summary: 'Sāra Coffee Roasters is an interactive storefront for a fictional Bengaluru café. Visitors can find a roast, choose a grind for their brewer, start a timed recipe, and build a bag of coffee, drinks, or bakery items. The experience includes a simulated checkout and browser-local order history.',
+    category: 'Full-stack coffee storefront',
+    summary: 'Sāra Coffee Roasters helps shoppers choose Indian coffee for the brewer they own. I designed the illustrated storefront and built the checkout API, from checking stock and pricing the bag to storing orders in PostgreSQL and verifying Razorpay test payments.',
     previewAlt: 'Sāra Coffee homepage with a Bengaluru greeting, hand-drawn coffee beans, taped café photos, and a Shop our coffee button.',
     accent: 'butter',
-    motivation: 'I started with a one-page café design and rebuilt it around the things I’d want to do at a real coffee counter. The coffee finder helps narrow down the beans, the product page explains the grind options, and the brew guide carries that choice home. I used taped photos, hand-drawn details, and regional coffee language to give the storefront a distinct Bengaluru identity.',
+    motivation: '“Which beans work with my French press?” That’s the question I wanted my one-page Bengaluru café design to answer. I built a coffee finder that recommends beans and a grind, then connected it to a timed recipe and a guest checkout.',
     howItWorks: [
       {
         num: '01',
-        title: 'Discover the café',
+        title: 'Find a coffee for your brewer',
         points: [
-          'Swipe or use the illustrated hero controls to browse coffee, drinks, and bakery items.',
-          'Use the coffee finder to narrow down the beans, or explore the journal, café story, and opening hours.',
+          'Choose how you brew and the flavours you like. The finder recommends an in-stock coffee and the right grind.',
+          'Browse the illustrated café menu for drinks and bakery items, or explore the journal and opening hours.',
         ],
       },
       {
         num: '02',
         title: 'Choose a roast and brew it',
         points: [
-          'Search and filter the catalogue, save a favourite, and choose a size or grind on the product page.',
-          'Pick a brewing method, follow the recipe, and use its timer while the coffee brews.',
+          'Open the recommended beans with the grind already selected, then adjust the pack size and quantity.',
+          'Follow one of four recipes. The French press and pour-over guides include timers.',
         ],
       },
       {
         num: '03',
-        title: 'Build a bag and check out',
+        title: 'Try guest checkout',
         points: [
-          'Adjust quantities in the bag and see discounts and delivery totals update.',
-          'The demo checkout validates the form, shows an order confirmation, and saves the order in the current browser.',
+          'Choose delivery and review the total. WELCOME15 takes 15% off a first order with a subtotal of at least ₹500.',
+          'Use fictional contact details and Razorpay Test Mode to try payment. No money changes hands and nothing ships.',
         ],
       },
     ],
     underTheHood: {
       intro:
-        'I built the storefront in React and TypeScript, with a shared product catalogue and commerce calculations behind the shop, bag, and checkout. Keeping state in the browser makes the full demo usable without an account setup.',
+        'Closing the payment window, losing a connection, and completing an order can look similar in a browser. I built the checkout so shoppers can come back to a pending order and keep their bag until the server confirms payment.',
       layers: [
-        { title: 'Pages and navigation', body: 'React Router and Vite split the storefront, product pages, checkout, and journal into route bundles.' },
-        { title: 'Design and motion', body: 'Tailwind CSS, responsive WebP photos, and Framer Motion support the illustrated layout, with reduced-motion controls.' },
-        { title: 'Commerce state', body: 'Zustand persists the bag, wishlist, and demo account. Order history stays in local browser storage.' },
-        { title: 'Form validation', body: 'React Hook Form and Zod validate the simulated checkout. The demo has no payment provider or order fulfilment.' },
+        { title: 'Storefront', body: 'I paired hand-drawn details and responsive WebP photos with swipe controls and reduced-motion support. Zustand restores the bag after a refresh.' },
+        { title: 'Checkout API', body: 'My Node.js endpoint on Vercel validates the request with Zod, checks stock and grind options, then calculates the total from the server catalogue.' },
+        { title: 'Order storage', body: 'I store the order lines, receipt, total, and payment status in PostgreSQL. A private checkout token lets guests check their order without an account.' },
+        { title: 'Payment confirmation', body: 'I verify Razorpay’s webhook signature against the original request body and match the order, amount, and currency before marking a captured payment as paid.' },
       ],
       parts: [
         {
-          title: 'Reuse the same commerce rules',
-          body: 'The bag and checkout share calculations for subtotals, coupon thresholds, delivery charges, and order totals.',
+          title: 'Apply the discount once',
+          body: 'I check prior orders by email and phone and reserve WELCOME15 during checkout so two open tabs can’t both claim the first-order discount.',
         },
         {
-          title: 'Let visitors control the hero',
-          body: 'The hero supports swipes, direct slide selection, and playback controls. Reduced-motion preferences disable autoplay.',
+          title: 'Handle retries safely',
+          body: 'A retry of the same checkout reuses the existing order. I record webhook event IDs so repeat deliveries don’t process a payment twice.',
         },
         {
-          title: 'Keep photo-heavy pages responsive',
-          body: 'I generated smaller WebP variants for narrower screens and split routes so visitors load the sections they open.',
+          title: 'Protect the bag',
+          body: 'I tested cancelled, failed, and pending payments with Playwright. Only a confirmed payment removes the purchased items from the bag.',
         },
       ],
     },
     learnings: [
-      'Keep the bag and checkout on the same pricing rules so totals stay consistent.',
-      'Put the coffee finder, grind selection, and brew guide where they can support a decision.',
-      'Give visitors control over motion, especially on a homepage they may want to read at their own pace.',
+      'Learned to carry product recommendations across the shopping journey so customers don\'t have to repeat decisions they\'ve already made.',
+      'Kept pricing calculations consistent between product selection and checkout, while making the server authoritative for the final amount.',
+      'Tested payment handling against duplicate events, mismatched amounts and out-of-order updates using an isolated database.',
     ],
   },
 
@@ -411,71 +418,91 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
       ],
     },
     learnings: [
-      'Give weather, climate, and places separate cache lifetimes.',
-      'Use timeouts and limited retries so a slow data source does not hold up the guide.',
-      'Show how temperature and rainfall affect the month ranking.',
+      'Used URL parameters as the source of truth for search and filters, keeping map results and destination cards synchronized across reloads and shared links.',
+      'Learned to handle external data sources independently with different cache lifetimes, timeouts and limited retries.',
+      'Turned weather and climate data into explainable travel recommendations by scoring temperature and rainfall instead of presenting rankings without context.',
     ],
   },
 
   8: {
     category: 'Sarvam Year-End Hackathon · Call Family More',
-    summary: 'Kissa helps families rebuild a remembered home as a shared 3D space. Relatives can describe the layout in their own language, walk through it together, and attach stories or questions to familiar objects. I built the Memories panel for Team BRX Devs and connected it to the 3D editor.',
+    summary: 'Kissa lets families rebuild a home from memory, walk through it in 3D, and leave stories on familiar objects. I built the Memories panel and was the project’s primary tester, from automated regression tests to a full walkthrough with a friend on two phones.',
     previewAlt: 'Kissa’s illustrated courtyard with an invitation to try the sample home or start a place.',
     accent: 'peach',
-    motivation: 'A photo can show what a house looked like. It rarely tells you who planted the neem tree or where Dadi used to sit. We built Kissa so relatives could remember those details together and leave them in the places that brought them to mind.',
+    motivation: 'A photo of the courtyard might show the neem tree. Who planted it? Where did Dadi sit in the afternoon? I wanted someone walking through the house to be able to ask right there, and a relative to come back later and answer.',
     howItWorks: [
       {
         num: '01',
-        title: 'Rebuild a familiar place',
+        title: 'Recreate the courtyard',
         points: [
-          'Describe the home by typing or speaking, review the suggested layout, and arrange rooms and furniture before walking through it.',
-          'Sign in and invite relatives to a private home where the family can revisit the layout and suggest changes.',
+          'Describe the home by voice or text, correct the suggested floor plan, and place the furniture. Invite relatives to walk through the private home and suggest changes.',
         ],
       },
       {
         num: '02',
-        title: 'Leave a memory on an object',
+        title: 'Ask a question at the tree',
         points: [
-          'Select a charpai, a neem tree, or another object to open its Memories panel. Leave a story, ask a question, or reply to someone else.',
-          'Record and preview a voice note, then choose whether to share it. Text stories can be saved on their own.',
+          'Select the neem tree to open Memories. Ask who planted it, add a written story, or preview a voice note before deciding whether to share it.',
         ],
       },
       {
         num: '03',
-        title: 'Come back and keep the conversation going',
+        title: 'Return to the same spot',
         points: [
-          'See when someone has replied. Updates wait while you write so a new reply never replaces a draft.',
-          'Switch between English and Hindi and request captions for stories, questions, and replies while keeping the original text available.',
+          'A relative can reply on the tree. The next time you visit, read their words in the original language or request a caption alongside them.',
         ],
       },
     ],
     underTheHood: {
-      intro: 'I owned the Memories panel, from its first typed data adapter to the integration with the 3D editor and live data. Teammates built the editor, backend, and base recording and consent flows. My work focused on keeping the shared panel reliable, private, and usable across devices.',
+      intro: 'I built the first version of Memories with fictional data, then connected it to the 3D editor and the team’s live services. I used two identical charpais to test the integration. One was empty. The other held a story about the first hot roti.',
       layers: [
-        { title: 'Editor integration', body: 'The React panel uses the editor’s confirmed selection and scopes every read and write by room ID and object ID.' },
-        { title: 'Responsive interaction', body: 'A keyboard-accessible side drawer becomes a bottom sheet on phones. Focus returns on close, and scrolling the panel leaves the 3D camera in place.' },
-        { title: 'Language support', body: 'English and Hindi controls, on-demand captions, and language and direction hints make the original and translated stories readable.' },
-        { title: 'Verification', body: 'Vitest and Playwright covered object isolation, delayed responses, draft protection, captions, and focus. I also checked reply visibility with two accounts and voice consent on two phones.' },
+        { title: 'Selection', body: 'I used the room and object IDs from the editor’s confirmed selection to decide which memories to load and where to save them.' },
+        { title: 'Reading and retrying', body: 'I built reusable story and question cards. I gave a failed load its own retry state so it couldn’t look like an empty room.' },
+        { title: 'Keyboard and touch', body: 'I built a side drawer on desktop and a bottom sheet on phones. Closing either with Escape or the close button returns focus to the opener.' },
+        { title: 'Languages and captions', body: 'I added English and Hindi controls, a language choice for each draft, and on-demand captions for stories, questions, and replies.' },
       ],
       parts: [
         {
-          title: 'Keep late results on the right object',
-          body: 'Version guards discard stale reads and prevent delayed saves, uploads, deletions, and consent changes from updating a newly selected object.',
+          title: 'Switching objects',
+          body: 'I cancel pending reads and check the version of each write before applying its result. A late save or upload can’t change the next object’s panel.',
         },
         {
-          title: 'Clear private state when access changes',
-          body: 'If the server reports lost access, the panel clears memories and unsaved drafts, resets audio, and explains what happened.',
+          title: 'Losing access',
+          body: 'When the server reports a loss of access, I clear stories and drafts, reset playback, and show the member why the stories are unavailable.',
         },
         {
-          title: 'Surface fresh replies without interrupting',
-          body: 'Background checks run only for the open object, avoid overlap, pause in hidden tabs, and retry on focus or reconnect. New replies wait until the draft is finished.',
+          title: 'Receiving replies',
+          body: 'I poll only the open object, pause in hidden tabs, and check again on focus or reconnect. I mark new replies and announce them to screen readers.',
         },
       ],
     },
+    testing: {
+      intro: 'I asked a friend to try Kissa with me. I explained why we built it, then watched how she found her way around. We created a home, corrected the preview, added a memory, asked a question, and left the room. Somewhere along the way, we added a thali just for fun.',
+      session: [
+        { title: 'What she thought', body: 'I asked what felt easy and what she’d change. She liked the interface, but we got stuck saving a recording. I anonymized my notes and shared the feedback and suggested improvements with the team.' },
+        { title: 'Where I got stuck', body: 'I couldn’t see the arrows and found it frustrating to walk backwards. I asked how a first-time visitor on a phone would know where to tap. I proposed visible arrows and a short introduction to moving around in 3D.' },
+        { title: 'What changed on the second phone', body: 'She recorded a story on her Samsung. I played it on my Motorola. When she withdrew consent and I reloaded, the player disappeared and her words stayed. We also checked that she could save text alone and that cancelling a take turned off the microphone.' },
+      ],
+      checks: [
+        { title: 'Saving a voice note', pr: 66, body: 'I reported that “Save with voice” stayed disabled after recording and consenting. In Chrome, the team kept the recording and consent unchanged. Entering text enabled the button.' },
+        { title: 'A missing courtyard', pr: 67, body: 'I reported a partially rendered courtyard on mobile. After the fix, I switched from floor plan to 3D three times. All three attempts rendered the full scene.' },
+        { title: 'Two signed-in accounts', pr: 55, body: 'I verified that a reply survived reload, stayed on the neem tree, and was hidden from nonmembers. I also checked Hindi translation.' },
+        { title: 'Two rooms, two charpais', pr: 28, body: 'I used Vitest to check that changing rooms or selecting a similar object never mixed up the stories.' },
+        { title: 'Keyboard and touch', pr: 31, body: 'I checked where focus landed after closing the panel and whether scrolling inside it moved the 3D camera.' },
+        { title: 'Retry and access loss', pr: 42, body: 'I fixed a focus bug on retry and added Playwright coverage for sign-out, revoked access, and responses arriving out of order.' },
+      ],
+      teamResult: 'The team’s Day 4 CI run passed 232 unit tests, the production build, and 100 browser tests using fixtures.',
+      evidence: [
+        { label: 'My contributor guide', href: 'https://github.com/Shivamsinghmer/kissa/blob/main/team/JANVI.md' },
+        { label: 'My usability notes', href: 'https://github.com/Shivamsinghmer/kissa/blob/main/tests/usability/2026-12-28-family-session.md' },
+        { label: 'Day 4 CI', href: 'https://github.com/Shivamsinghmer/kissa/actions/runs/52299359237' },
+        { label: 'Testing record', href: 'https://github.com/Shivamsinghmer/kissa/blob/main/TESTING.md' },
+      ],
+    },
     learnings: [
-      'Treat a selection change as a boundary for in-flight reads and writes.',
-      'Keep polling separate from the draft so background updates never overwrite someone’s work.',
-      'Check voice consent and touch behaviour on real devices as well as in browser tests.',
+      'Tested asynchronous request handling by deliberately reversing response order to catch stale updates and race conditions.',
+      'Learned to separate locally saved drafts from server-authoritative permissions, so temporary network failures don\'t erase work but revoked access does.',
+      'Usability testing taught me that a working voice-note flow isn\'t necessarily an intuitive one. Watching where people hesitate matters just as much.',
     ],
   },
 };

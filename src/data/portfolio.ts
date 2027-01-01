@@ -50,7 +50,7 @@ export const profile = {
     })),
 };
 
-const SELECTED_PROJECT_IDS = [7, 5, 4, 6, 8, 1];
+const SELECTED_PROJECT_IDS = [8, 7, 1, 6, 4, 5];
 
 export const selectedProjects: ProjectCardData[] = SELECTED_PROJECT_IDS.map((id) =>
   projects.find((p) => p.id === id)

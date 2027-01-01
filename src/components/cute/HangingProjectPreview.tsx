@@ -62,7 +62,6 @@ export default function HangingProjectPreview({
                 <div className="ct-hang-media">
                   <ProjectMedia
                     image={project.image}
-                    demoSrc={project.demo?.src}
                     alt=""
                     sizes="(max-width: 640px) 80vw, 380px"
                     imageClassName="ct-hang-img"
