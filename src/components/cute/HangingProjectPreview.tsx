@@ -1,11 +1,11 @@
 'use client';
 
-import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion, type Transition } from 'framer-motion';
 import type { ProjectCardData } from '../../data/portfolio';
 import { CornerFlowers } from './Flower';
+import ProjectMedia from './ProjectMedia';
 
 const spring: Transition = {
   type: 'spring',
@@ -60,12 +60,12 @@ export default function HangingProjectPreview({
               <div className="ct-hang-card">
                 <CornerFlowers />
                 <div className="ct-hang-media">
-                  <Image
-                    src={project.image}
+                  <ProjectMedia
+                    image={project.image}
+                    demoSrc={project.demo?.src}
                     alt=""
-                    fill
                     sizes="(max-width: 640px) 80vw, 380px"
-                    className="ct-hang-img"
+                    imageClassName="ct-hang-img"
                   />
                   <span className="ct-hang-gloss" />
                 </div>

@@ -1,8 +1,14 @@
+export interface ProjectDemo {
+    src: string;
+    aspectRatio: string;
+}
+
 export interface Project {
     id: number;
     name: string;
     slug?: string;
     image: string;
+    demo?: ProjectDemo;
     description: string;
     longDescription?: string;
     status: "completed" | "in-progress";
@@ -60,6 +66,7 @@ export const projects: Project[] = [
         id: 6,
         name: "SwachDrishti",
         image: "/images/project-swachdrishti.jpg",
+        demo: { src: "/videos/project-demos/swachdrishti.mp4", aspectRatio: "16 / 9" },
         description: "See the waste. Spark the action.",
         longDescription: "A full-stack civic sanitation app where citizens report waste on a map, AI triages it with a heuristic fallback, and supervisors dispatch workers through a priority-ranked queue. The loop closes with after-photo proof, an AI cleanup score, and citizen verification.",
         status: "completed",
@@ -74,6 +81,7 @@ export const projects: Project[] = [
         name: "CivicConnect",
         slug: "civicconnect-ai",
         image: "/images/project-civicconnect-hero.jpg",
+        demo: { src: "/videos/project-demos/civicconnect.mp4", aspectRatio: "8 / 5" },
         description: "Report a street issue, follow the repair, and see local progress on a public map.",
         longDescription: "A civic reporting platform that connects residents, officers, and state teams from the first report to the confirmed repair. The redesigned homepage brings recent reports and the public map into view, while Civic Pulse lets anyone explore local service data and outcomes.",
         status: "in-progress",
@@ -86,7 +94,8 @@ export const projects: Project[] = [
     {
         id: 1,
         name: "TWEET",
-        image: "/images/project-tweet.png",
+        image: "/images/project-tweet-preview.jpg",
+        demo: { src: "/videos/project-demos/tweet.mp4", aspectRatio: "8 / 5" },
         description: "Speak Freely. Stay Anonymous.",
         longDescription: "A Django microblogging app with the core social primitives: profiles, tweets with photos, hashtags synced on every save, likes, comments, reposts, and ranked username search — all with owner-only edit/delete checks.",
         status: "completed",
@@ -109,23 +118,11 @@ export const projects: Project[] = [
         role: "Solo Developer",
     },
     {
-        id: 3,
-        name: "One-Time Secret",
-        image: "/images/project-onetime.png",
-        description: "Send Secrets That Only Live Once.",
-        longDescription: "A React app for sharing secrets that self-destruct. The message is encrypted in the browser with AES-256 before upload, stored in Appwrite, and opened through a one-time link that deletes itself after reading (or when the TTL expires).",
-        status: "completed",
-        tags: ["React", "Vite", "Tailwind CSS", "Framer Motion", "Appwrite"],
-        link: "https://one-time-msg.vercel.app/",
-        github: "https://github.com/JANVI-CHATURVEDI/one-time-msg",
-        year: "2025",
-        role: "Solo Developer",
-    },
-    {
         id: 4,
         name: "Sāra Coffee Roasters",
         slug: "coffee-shop",
         image: "/images/project-sara-roasters-hero.jpg",
+        demo: { src: "/videos/project-demos/sara-coffee.mp4", aspectRatio: "16 / 9" },
         description: "An illustrated coffee storefront with a guided coffee finder, brew timer, and demo checkout.",
         longDescription: "An interactive storefront for a fictional Bengaluru café. Explore Indian coffees, choose a grind, follow a timed brew guide, or put together a café order. The catalogue, saved items, bag, and simulated orders run entirely in the browser.",
         status: "completed",
@@ -139,6 +136,7 @@ export const projects: Project[] = [
         id: 5,
         name: "Travel Explorer",
         image: "/images/project-travel.jpg",
+        demo: { src: "/videos/project-demos/travel-explorer.mp4", aspectRatio: "16 / 9" },
         description: "Discover the world, live as it happens.",
         longDescription: "A React travel guide that pulls live photos, weather, places, and country facts from free public APIs instead of hard-coded content. It includes a 12-month “best time to visit” climate score, URL-synced filters, and a Leaflet map.",
         status: "in-progress",
@@ -147,6 +145,20 @@ export const projects: Project[] = [
         github: "https://github.com/JANVI-CHATURVEDI/Travel-Destination-Explorer",
         year: "2026",
         role: "Solo Developer",
+    },
+    {
+        id: 8,
+        name: "Kissa",
+        image: "/images/project-kissa.jpg",
+        demo: { src: "/videos/project-demos/kissa.mp4", aspectRatio: "16 / 9" },
+        description: "Walk through a remembered family home and leave stories on the objects inside.",
+        longDescription: "A collaborative 3D home for preserving family memories, built by Team BRX Devs for the Sarvam Year-End Hackathon. I built the object-linked Memories panel and worked on the reliability, language, and accessibility of its shared workflows.",
+        status: "completed",
+        tags: ["Next.js", "React", "TypeScript", "Three.js", "React Three Fiber", "Supabase", "Sarvam AI", "Playwright", "Vitest"],
+        link: "https://kissa-sage.vercel.app/",
+        github: "https://github.com/Shivamsinghmer/kissa",
+        year: "2026",
+        role: "Memories Feature Engineer · Team BRX Devs",
     },
 ];
 export const experience: Experience[] = [

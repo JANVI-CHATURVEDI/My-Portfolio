@@ -1,9 +1,9 @@
 export const PROJECT_LINES = {
+  kissa: ['curious|What memory would you leave on the charpai?', 'love|Even the neem tree has stories.'],
   swachdrishti: ['curious|Who picks up a waste report?~Follow it to the cleanup crew.', 'thinking|Open the map and follow a report.'],
   'civicconnect-ai': ['curious|Spot a pothole?~Report it and track the repair.~Check the fix for yourself.', 'happy|A fixed pothole! That’s a good ending.'],
   tweet: ['thinking|Got something to say?~Try posting without your name.', 'shy|I’d post a little hello.'],
   'dev-linktree': ['joy|Drag a link where you want it.', 'curious|Which link would you put first?'],
-  'one-time-secret': ['shy|Send it for one read.~Open it before it disappears.', 'curious|One peek. Who would you send it to?'],
   'coffee-shop': ['happy|Found your roast yet?', 'love|I’d get the jaggery cappuccino.'],
   'travel-explorer': ['curious|Pick a place.~Check the weather before you pack.', 'joy|Can I come if it’s cloudy?'],
 };

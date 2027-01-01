@@ -2421,6 +2421,28 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
   object-fit: contain;
 }
 
+.ct-project-demo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--ct-surface-strong);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+}
+
+.ct-project-demo[data-ready='true'] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-project-demo {
+    visibility: hidden;
+  }
+}
+
 .ct-window-card {
   position: relative;
   display: flex;
@@ -2437,7 +2459,7 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
   isolation: isolate;
   overflow: hidden;
   width: 100%;
-  aspect-ratio: 2.1 / 1;
+  padding: 12px 6%;
   background-image:
     radial-gradient(ellipse at 17% 76%, color-mix(in srgb, var(--ct-ink) 7%, transparent), transparent 34%),
     radial-gradient(ellipse at 84% 20%, color-mix(in srgb, var(--ct-ink) 5%, transparent), transparent 30%);
@@ -2458,9 +2480,8 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
 }
 
 .ct-window-frame {
-  position: absolute;
+  position: relative;
   z-index: 1;
-  inset: 6%;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -2533,7 +2554,8 @@ html[data-design='cute'][data-theme='dark'] .ct-medal-img {
 .ct-window-image {
   position: relative;
   display: block;
-  flex: 1;
+  flex: none;
+  aspect-ratio: 16 / 9;
   min-height: 0;
   overflow: hidden;
   background: var(--ct-surface);
@@ -2762,7 +2784,7 @@ html.dark[data-design='cute'] .ct-hang-card {
 
 .ct-hang-media {
   position: relative;
-  aspect-ratio: 16 / 9.4;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 18px;
   background: color-mix(in srgb, var(--ct-lavender) 24%, var(--ct-surface-strong));

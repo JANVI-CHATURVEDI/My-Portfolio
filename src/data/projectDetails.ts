@@ -14,7 +14,6 @@ export interface ProjectDetailContent {
   category: string;
   summary: string;
   previewAlt: string;
-  previewAspectRatio?: string;
   accent: 'mint' | 'blue' | 'lavender' | 'peach' | 'pink' | 'butter';
   motivation: string;
   howItWorks: WorkflowStep[];
@@ -98,7 +97,6 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
     category: 'Civic issue reporting',
     summary: 'CivicConnect connects residents and municipal teams from the first report to the confirmed repair. Residents can pin a pothole or water leak, follow the assigned work, and confirm the fix or reopen the report. The redesigned homepage puts recent reports, service metrics, and a live map within reach, with a fuller public view in Civic Pulse.',
     previewAlt: 'CivicConnect homepage with the Mumbai skyline, a Report an Issue button, a live pothole update, and public service metrics.',
-    previewAspectRatio: '16 / 10',
     accent: 'blue',
     motivation: 'I built CivicConnect so residents could follow a report all the way to a verified fix. The revamp brings that journey onto the homepage. A first-time visitor can choose a category, watch how reporting works, or open a recent update and see what happened. Staff get clearer queues for triage and assignment, and Civic Pulse gives the public a view of progress with identifying details removed.',
     howItWorks: [
@@ -170,7 +168,7 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
   1: {
     category: 'Microblogging',
     summary: 'TWEET is a small social app where people create a profile, publish short posts and photos, and discover other users by username. They can like, comment on, and repost what others share.',
-    previewAlt: 'TWEET home page with buttons to create an account, browse posts, and log in.',
+    previewAlt: 'TWEET homepage with the heading “Small posts. Big conversations.” and links to write a tweet or open the feed.',
     accent: 'lavender',
     motivation: 'I used TWEET to learn how familiar social features fit together in a relational database. Editing a post has to update its hashtags, a like has to belong to a specific user and post, and a repost has to keep pointing to the original.',
     howItWorks: [
@@ -290,71 +288,10 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
     ],
   },
 
-  3: {
-    category: 'Private message sharing',
-    summary: 'One-Time Secret lets someone share a private message or image using a link with an expiry time. The sender creates and shares the link. The recipient opens it to read the message, and the app deletes the record after a successful read or when an unused link expires.',
-    previewAlt: 'One-Time Secret home page with Get Started and Learn How It Works buttons.',
-    accent: 'pink',
-    motivation: 'Some messages are only useful for a short time. I designed the experience around three actions: create the message, share the link, and read it. The browser encrypts the content before upload, and the app tells the recipient clearly when a link has already been used or has expired.',
-    howItWorks: [
-      {
-        num: '01',
-        title: 'Write',
-        points: ['Type the message, optionally attach an image, and choose a short lifetime.'],
-      },
-      {
-        num: '02',
-        title: 'Encrypt & store',
-        points: ['The browser encrypts the payload with AES-256 and uploads it to Appwrite. The app returns a one-time link.'],
-      },
-      {
-        num: '03',
-        title: 'Read once',
-        points: [
-          'Opening the link decrypts the content and deletes the record. The TTL removes unread records when they expire.',
-          'Spent or expired links get a clear “already gone” state.',
-        ],
-      },
-    ],
-    underTheHood: {
-      intro:
-        'The browser handles encryption and decryption. Appwrite stores the encrypted content, and a dedicated link route handles opening the message.',
-      layers: [
-        { title: 'Interface', body: 'React and Vite serve the landing, create, and read screens.' },
-        { title: 'Encryption', body: 'The browser encrypts the payload with AES-256 before upload.' },
-        { title: 'Storage', body: 'Appwrite Database and Storage hold the encrypted content.' },
-        { title: 'Read route', body: '/view/:token opens the message and handles the used-link or expired state.' },
-      ],
-      parts: [
-        {
-          title: 'Client-side encryption',
-          body:
-            'The backend never sees plaintext.',
-        },
-        {
-          title: 'Destructive read',
-          body:
-            'A successful view is also a delete.',
-        },
-        {
-          title: 'Keep sharing account-free',
-          body:
-            'The experience has just three screens for landing, creating, and reading. There is no account setup or message history.',
-        },
-      ],
-    },
-    learnings: [
-      'Encrypt the message in the browser before it reaches storage.',
-      'Consider what happens when two readers open the same link at once.',
-      'Explain clearly when a link has already been used or has expired.',
-    ],
-  },
-
   4: {
     category: 'Specialty coffee storefront',
     summary: 'Sāra Coffee Roasters is an interactive storefront for a fictional Bengaluru café. Visitors can find a roast, choose a grind for their brewer, start a timed recipe, and build a bag of coffee, drinks, or bakery items. The experience includes a simulated checkout and browser-local order history.',
     previewAlt: 'Sāra Coffee homepage with a Bengaluru greeting, hand-drawn coffee beans, taped café photos, and a Shop our coffee button.',
-    previewAspectRatio: '16 / 10',
     accent: 'butter',
     motivation: 'I started with a one-page café design and rebuilt it around the things I’d want to do at a real coffee counter. The coffee finder helps narrow down the beans, the product page explains the grind options, and the brew guide carries that choice home. I used taped photos, hand-drawn details, and regional coffee language to give the storefront a distinct Bengaluru identity.',
     howItWorks: [
@@ -477,6 +414,68 @@ export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
       'Give weather, climate, and places separate cache lifetimes.',
       'Use timeouts and limited retries so a slow data source does not hold up the guide.',
       'Show how temperature and rainfall affect the month ranking.',
+    ],
+  },
+
+  8: {
+    category: 'Sarvam Year-End Hackathon · Call Family More',
+    summary: 'Kissa helps families rebuild a remembered home as a shared 3D space. Relatives can describe the layout in their own language, walk through it together, and attach stories or questions to familiar objects. I built the Memories panel for Team BRX Devs and connected it to the 3D editor.',
+    previewAlt: 'Kissa’s illustrated courtyard with an invitation to try the sample home or start a place.',
+    accent: 'peach',
+    motivation: 'A photo can show what a house looked like. It rarely tells you who planted the neem tree or where Dadi used to sit. We built Kissa so relatives could remember those details together and leave them in the places that brought them to mind.',
+    howItWorks: [
+      {
+        num: '01',
+        title: 'Rebuild a familiar place',
+        points: [
+          'Describe the home by typing or speaking, review the suggested layout, and arrange rooms and furniture before walking through it.',
+          'Sign in and invite relatives to a private home where the family can revisit the layout and suggest changes.',
+        ],
+      },
+      {
+        num: '02',
+        title: 'Leave a memory on an object',
+        points: [
+          'Select a charpai, a neem tree, or another object to open its Memories panel. Leave a story, ask a question, or reply to someone else.',
+          'Record and preview a voice note, then choose whether to share it. Text stories can be saved on their own.',
+        ],
+      },
+      {
+        num: '03',
+        title: 'Come back and keep the conversation going',
+        points: [
+          'See when someone has replied. Updates wait while you write so a new reply never replaces a draft.',
+          'Switch between English and Hindi and request captions for stories, questions, and replies while keeping the original text available.',
+        ],
+      },
+    ],
+    underTheHood: {
+      intro: 'I owned the Memories panel, from its first typed data adapter to the integration with the 3D editor and live data. Teammates built the editor, backend, and base recording and consent flows. My work focused on keeping the shared panel reliable, private, and usable across devices.',
+      layers: [
+        { title: 'Editor integration', body: 'The React panel uses the editor’s confirmed selection and scopes every read and write by room ID and object ID.' },
+        { title: 'Responsive interaction', body: 'A keyboard-accessible side drawer becomes a bottom sheet on phones. Focus returns on close, and scrolling the panel leaves the 3D camera in place.' },
+        { title: 'Language support', body: 'English and Hindi controls, on-demand captions, and language and direction hints make the original and translated stories readable.' },
+        { title: 'Verification', body: 'Vitest and Playwright covered object isolation, delayed responses, draft protection, captions, and focus. I also checked reply visibility with two accounts and voice consent on two phones.' },
+      ],
+      parts: [
+        {
+          title: 'Keep late results on the right object',
+          body: 'Version guards discard stale reads and prevent delayed saves, uploads, deletions, and consent changes from updating a newly selected object.',
+        },
+        {
+          title: 'Clear private state when access changes',
+          body: 'If the server reports lost access, the panel clears memories and unsaved drafts, resets audio, and explains what happened.',
+        },
+        {
+          title: 'Surface fresh replies without interrupting',
+          body: 'Background checks run only for the open object, avoid overlap, pause in hidden tabs, and retry on focus or reconnect. New replies wait until the draft is finished.',
+        },
+      ],
+    },
+    learnings: [
+      'Treat a selection change as a boundary for in-flight reads and writes.',
+      'Keep polling separate from the draft so background updates never overwrite someone’s work.',
+      'Check voice consent and touch behaviour on real devices as well as in browser tests.',
     ],
   },
 };

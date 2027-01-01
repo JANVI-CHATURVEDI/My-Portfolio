@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -14,21 +13,20 @@ import {
 } from 'lucide-react';
 import type { ProjectCardData } from '../../data/portfolio';
 import HangingProjectPreview from './HangingProjectPreview';
+import ProjectMedia from './ProjectMedia';
 import TechStackIcons from '../features/TechStackIcons';
 
 type ViewMode = 'list' | 'cards';
 
 export default function ProjectsList({
   projects,
-  defaultView = 'list',
 }: {
   projects: ProjectCardData[];
-  defaultView?: ViewMode;
 }) {
   const [active, setActive] = useState<ProjectCardData | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [canHover, setCanHover] = useState(false);
-  const [view, setView] = useState<ViewMode>(defaultView);
+  const [view, setView] = useState<ViewMode>('cards');
   const hideTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -219,10 +217,10 @@ export default function ProjectsList({
                       transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <div className="ct-project-inline-media">
-                        <Image
-                          src={project.image}
+                        <ProjectMedia
+                          image={project.image}
+                          demoSrc={project.demo?.src}
                           alt={`${project.title} preview`}
-                          fill
                           sizes="(max-width: 768px) 90vw, 420px"
                         />
                       </div>
@@ -266,12 +264,12 @@ export default function ProjectsList({
                     data-cursor="view"
                     aria-label={`Open ${project.title}`}
                   >
-                    <Image
-                      src={project.image}
+                    <ProjectMedia
+                      image={project.image}
+                      demoSrc={project.demo?.src}
                       alt={`${project.title} preview`}
-                      fill
                       sizes="(max-width: 767px) 90vw, 340px"
-                      className="ct-window-img"
+                      imageClassName="ct-window-img"
                       priority={index < 2}
                     />
                   </Link>

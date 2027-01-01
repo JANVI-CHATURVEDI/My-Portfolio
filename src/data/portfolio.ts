@@ -1,10 +1,11 @@
-import { projects, socials, type Project } from './content';
+import { projects, socials, type Project, type ProjectDemo } from './content';
 
 export interface ProjectCardData {
   id: number;
   title: string;
   tagline: string;
   image: string;
+  demo?: ProjectDemo;
   detailHref: string;
   live?: string;
   github?: string;
@@ -26,6 +27,7 @@ export function toProjectCard(project: Project): ProjectCardData {
     title: project.name,
     tagline: project.description,
     image: project.image,
+    demo: project.demo,
     detailHref: `/projects/${getProjectSlug(project)}`,
     live: project.link,
     github: project.github,
@@ -48,7 +50,7 @@ export const profile = {
     })),
 };
 
-const SELECTED_PROJECT_IDS = [7, 5, 4, 6];
+const SELECTED_PROJECT_IDS = [7, 5, 4, 6, 8, 1];
 
 export const selectedProjects: ProjectCardData[] = SELECTED_PROJECT_IDS.map((id) =>
   projects.find((p) => p.id === id)

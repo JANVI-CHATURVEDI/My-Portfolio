@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react';
@@ -7,6 +6,7 @@ import { getProjectSlug } from '../../../data/portfolio';
 import { projectDetails } from '../../../data/projectDetails';
 import { RuleFlowers } from '../../../components/cute/Flower';
 import ProjectCaseStudy from '../../../components/cute/ProjectCaseStudy';
+import ProjectMedia from '../../../components/cute/ProjectMedia';
 import MoreProjects from '../../../components/cute/MoreProjects';
 import LearningSection from '../../../components/cute/LearningSection';
 import '../../../components/cute/project-detail.css';
@@ -68,11 +68,11 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
         </header>
 
         <figure className="ct-case-showcase">
-          <div className="ct-case-screenshot" style={{ aspectRatio: detail?.previewAspectRatio }}>
-            <Image
-              src={project.image}
+          <div className="ct-case-screenshot" style={{ aspectRatio: project.demo?.aspectRatio }}>
+            <ProjectMedia
+              image={project.image}
+              demoSrc={project.demo?.src}
               alt={detail?.previewAlt ?? `${project.name} interface screenshot`}
-              fill
               priority
               sizes="(max-width: 767px) 90vw, 668px"
             />
