@@ -50,18 +50,20 @@ export const profile = {
     })),
 };
 
-const SELECTED_PROJECT_IDS = [8, 7, 1, 6, 4, 5];
+const SELECTED_PROJECT_IDS = [8, 1, 0, 7, 4, 6, 5];
 
-export const selectedProjects: ProjectCardData[] = SELECTED_PROJECT_IDS.map((id) =>
-  projects.find((p) => p.id === id)
-)
-  .filter((p): p is NonNullable<typeof p> => Boolean(p))
-  .map(toProjectCard);
+export const featuredProjects = SELECTED_PROJECT_IDS.map((id) => {
+  const project = projects.find((item) => item.id === id);
+  if (!project) throw new Error(`Missing featured project ${id}`);
+  return project;
+});
+
+export const selectedProjects: ProjectCardData[] = featuredProjects.map(toProjectCard);
 
 export const allProjectCards: ProjectCardData[] = [
   ...selectedProjects,
   ...projects
-    .filter((project) => !SELECTED_PROJECT_IDS.includes(project.id))
+    .filter((project) => !project.unlisted && !SELECTED_PROJECT_IDS.includes(project.id))
     .sort((a, b) => Number(b.year ?? 0) - Number(a.year ?? 0))
     .map(toProjectCard),
 ];

@@ -11,10 +11,14 @@ export interface Project {
     demo?: ProjectDemo;
     description: string;
     longDescription?: string;
+    contribution?: string;
+    primaryStack?: string[];
     status: "completed" | "in-progress";
     tags: string[];
     link?: string;
     github?: string;
+    sampleBook?: string;
+    unlisted?: boolean;
     year?: string;
     role?: string;
     team?: string;
@@ -62,6 +66,26 @@ interface SocialLink {
     label: string;
     url: string;
 }
+const oddspaceStack = ["Next.js", "TypeScript", "Supabase", "SVG", "IndexedDB"];
+
+export const oddspace = {
+    id: 0,
+    name: "Oddspace",
+    image: "/doodle/oddspace.webp",
+    demo: { src: "/doodle/oddspace.mp4", aspectRatio: "16 / 9" },
+    description: "Turn photos into shareable flipbooks.",
+    longDescription: "I built a browser-based scrapbook studio where photos become interactive flipbooks. People can create illustrated spreads, turn their own photos into stickers, connect pages and invite friends to build a book together.",
+    contribution: "My work covered the SVG editor, local-first draft storage and collaborative editing, including field-level conflict handling that keeps unsynced work recoverable.",
+    status: "completed",
+    primaryStack: oddspaceStack,
+    tags: [...oddspaceStack, "React", "Zustand", "PostgreSQL", "MediaPipe", "Cloudflare Workers AI", "Vitest", "Playwright"],
+    link: "https://somewhereodd.vercel.app/",
+    sampleBook: "https://somewhereodd.vercel.app/s/demo",
+    github: "https://github.com/JANVI-CHATURVEDI/Oddspace",
+    year: "2027",
+    role: "Full-stack Developer",
+} satisfies Project;
+
 export const projects: Project[] = [
     {
         id: 6,
@@ -106,8 +130,10 @@ export const projects: Project[] = [
         year: "2025–26",
         role: "Solo Developer",
     },
+    oddspace,
     {
         id: 2,
+        unlisted: true,
         name: "Dev LinkTree",
         image: "/images/project-devlinktree.jpg",
         description: "A drag-and-drop canvas for your links.",

@@ -78,7 +78,7 @@ export default function Toolkit({turn}: { turn: () => void }) {
             <ul data-paired={layer.skills.length > 5} data-short={layer.skills.length < 4}>
               {layer.skills.map(name => <Skill key={name} name={name}/>)}
             </ul>
-            <a className="work-example" href={project ? project.detailHref ?? project.live : '/classic#experience'}
+            <a className="work-example" href={project?.detailHref ?? '/classic#experience'}
               target="_blank" rel="noreferrer">
               <span className="example-text">
                 <strong>{project?.short ?? 'Ayursh'} <ArrowUpRight/></strong>

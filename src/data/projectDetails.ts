@@ -3,8 +3,9 @@ interface Point {
   body: string;
 }
 
-interface SourcePoint extends Point {
+export interface SourcePoint extends Point {
   path: string;
+  sourceLabel?: string;
 }
 
 interface Testing {
@@ -25,12 +26,51 @@ export interface ProjectDetailContent {
   journey: string;
   steps: Point[];
   decisions: SourcePoint[];
-  evidence: SourcePoint;
+  evidence: SourcePoint & { verification?: string };
+  motivation?: string;
   stack: Point[];
   testing?: Testing;
 }
 
 export const projectDetails: Partial<Record<number, ProjectDetailContent>> = {
+  0: {
+    category: 'Collaborative editor',
+    headline: 'A scrapbook you can explore together.',
+    previewAlt: 'An illustrated scrapbook from Oddspace.',
+    focus: 'What if a ticket stub could turn the page?',
+    problem: 'A photo grid can put a trip in order, but it leaves out the small things that made the trip yours. In the sample book, a ticket tucked beside four photos takes you to a trip log. I wanted people to decide how their memories connect, rather than just arrange them in chronological order.',
+    features: [
+      { title: 'Build a spread', body: "Start with a blank page, choose from six photo stories or copy the starter scrapbook. Arrange photos in editable frames, add handwriting and create extra pages for pictures that don't fit." },
+      { title: 'Make the pages interactive', body: 'Turn photos into stickers, connect objects to other pages and add interactive elements. A birthday invitation can open in an envelope with a countdown, poll or RSVP.' },
+      { title: 'Invite another editor', body: 'Friends can work on private boards, pin feedback to pictures and revisit earlier versions. Published books can also appear in Explore, where creators decide whether others can remix them.' },
+      { title: 'Create with Oddy', body: 'Use AI-assisted editing to describe changes to your scrapbook. Oddy can help with layout adjustments while keeping proposed changes reviewable before they are applied.' },
+    ],
+    journey: 'From four photos to a shareable book',
+    steps: [
+      { title: 'Start locally', body: 'Guests can create a book without signing in. IndexedDB keeps their drafts and photos in the browser.' },
+      { title: 'Arrange the layers', body: 'Move a frame, write a caption, create stickers and link a ticket to another page. The editor and reader share the same SVG renderer, keeping the published layout consistent.' },
+      { title: 'Send the book', body: 'Export an interactive HTML book as a guest, or sign in to publish a shareable link. You can update or revoke that link later.' },
+    ],
+    evidence: {
+      title: 'Two editors, one field',
+      body: 'Collaborative editing gets complicated when two people change the same thing. I built a command-based editing flow where the server applies edits against the latest saved revision. Changes to different fields can merge, while competing edits to the same field trigger a conflict. The editor preserves unsynced work so it can be recovered.',
+      verification: 'I tested this using two independent Playwright browser sessions.',
+      path: 'tests/browser/live-editing.spec.ts',
+      sourceLabel: 'Two-user collaboration test',
+    },
+    decisions: [
+      { title: 'Publish a snapshot', body: "A reader shouldn't see a half-written page. Publishing creates a snapshot of the current draft, keeping later edits private until the creator publishes again. A browser test verifies that changes don't leak into an already published book.", path: 'tests/browser/publish.spec.ts', sourceLabel: 'Publishing test' },
+      { title: 'Keep photos local during AI edits', body: 'Photo placement and background removal run in the browser. Oddy sends prompts and relevant layout details to Cloudflare Workers AI, then validates proposed changes before the creator reviews them.', path: 'src/app/api/ai/route.ts', sourceLabel: 'AI editing API' },
+      { title: 'Preserve guest drafts', body: "Creating a scrapbook shouldn't depend on creating an account. I used IndexedDB to store drafts and their photos locally, allowing guests to leave and return without losing their work in the same browser.", path: 'src/features/editor/storage.ts', sourceLabel: 'Guest draft storage' },
+    ],
+    stack: [
+      { title: 'Editor & reader', body: 'Next.js, React, TypeScript, Zustand and SVG.' },
+      { title: 'Persistence', body: 'IndexedDB for guest drafts, Supabase Auth, PostgreSQL and Supabase Storage for shared work.' },
+      { title: 'Creative tools', body: 'MediaPipe for photo cutouts and Cloudflare Workers AI for Oddy.' },
+      { title: 'Verification', body: 'Vitest, Playwright and GitHub Actions.' },
+    ],
+    motivation: "I wanted to make a scrapbook feel less like a collection of pictures and more like a story someone could actually explore, with little details leading to places the viewer wouldn't expect.",
+  },
   8: {
     category: 'Sarvam Year-End Hackathon · Call Family More',
     headline: 'A family home you can walk through and remember together.',

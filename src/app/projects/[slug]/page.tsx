@@ -33,6 +33,11 @@ function ProjectLinks({ project, footer = false }: { project: Project; footer?: 
           Live project <ArrowUpRight size={15} aria-hidden="true" />
         </a>
       )}
+      {project.sampleBook && !footer && (
+        <a className="ct-btn ct-btn--soft" href={project.sampleBook} target="_blank" rel="noopener noreferrer">
+          Sample book <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      )}
       {github && (
         <a className={footer ? undefined : `ct-btn ${link ? 'ct-btn--soft' : 'ct-btn--primary'}`} href={github} target="_blank" rel="noopener noreferrer" data-puff-control="project-source">
           <Github size={15} aria-hidden="true" /> Source
@@ -70,12 +75,13 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
             <h1 className="ct-page-title" id="project-title">{project.name}</h1>
             {detail && <p className="ct-case-headline">{detail.headline}</p>}
             <p className="ct-lede">{project.longDescription ?? project.description}</p>
+            {project.contribution && <p className="ct-lede">{project.contribution}</p>}
           </div>
           <dl className="ct-case-facts">
             <div><dt>My role</dt><dd>{project.role ?? 'Developer'}</dd></div>
             {project.team && <div><dt>Team</dt><dd>{project.team}</dd></div>}
             <div><dt>Status</dt><dd>{status}{project.year && ` · ${project.year}`}</dd></div>
-            <div><dt>Built with</dt><dd>{project.tags.slice(0, 3).join(', ')}</dd></div>
+            <div><dt>Built with</dt><dd>{(project.primaryStack ?? project.tags.slice(0, 3)).join(', ')}</dd></div>
           </dl>
           <ProjectLinks project={project} />
         </header>
@@ -99,6 +105,7 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
             {detail.testing && <a href="#testing">User testing</a>}
             <a href="#engineering">Engineering</a>
             <a href="#stack">Stack</a>
+            {detail.motivation && <a href="#motivation">Why I built it</a>}
           </nav>
         )}
       </section>

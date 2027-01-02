@@ -1,5 +1,5 @@
-import { projects } from '../../data/content';
-import { toProjectCard } from '../../data/portfolio';
+import { oddspace } from '../../data/content';
+import { featuredProjects, toProjectCard } from '../../data/portfolio';
 
 export const stackLayers = [
   {
@@ -44,30 +44,33 @@ export const stackLayers = [
   },
 ];
 
-const featured = [
+const archiveEntries = [
   { id: 8, title: "Kissa", short: "Kissa", github: "https://github.com/Shivamsinghmer/kissa", live: "https://kissa-sage.vercel.app/", extra: { label: "Walkthrough", href: "https://kissa-sage.vercel.app/walkthrough.html" }, tools: "Next.js · TypeScript · Three.js · Supabase · Sarvam AI", summary: "Walk through a family home in 3D and leave stories on objects. I built the bilingual Memories panel and led end-to-end testing on real devices." },
   { id: 1, title: "TWEET", short: "TWEET", github: "https://github.com/JANVI-CHATURVEDI/TWEET", live: "https://tweet-hveo.onrender.com/", extra: { label: "Walkthrough", href: "https://github.com/JANVI-CHATURVEDI/TWEET#demo" }, tools: "Django · PostgreSQL · Channels · Playwright", summary: "A social platform for anonymous conversations and long-form series. I added a regression test that holds a 50-post feed to 10 database queries." },
-  { id: 0, title: "Oddspace", short: "Oddspace", github: "https://github.com/JANVI-CHATURVEDI/Oddspace", live: "https://somewhereodd.vercel.app/", extra: { label: "Sample book", href: "https://somewhereodd.vercel.app/s/demo" }, tools: "Next.js · TypeScript · Supabase · SVG · IndexedDB", summary: "Turn photos into a book friends can edit together. I built the editor and made conflicting changes recoverable, even when two people edit the same field." },
+  {
+    id: oddspace.id, title: oddspace.name, short: oddspace.name,
+    github: oddspace.github, live: oddspace.link,
+    extra: { label: "Sample book", href: oddspace.sampleBook },
+    tools: oddspace.primaryStack.join(" · "),
+    summary: oddspace.longDescription,
+  },
   { id: 7, title: "CivicConnect", short: "CivicConnect", github: "https://github.com/JANVI-CHATURVEDI/CivicConnect", live: "https://civicconnect-z7u1.onrender.com/", extra: { label: "Walkthrough", href: "https://github.com/JANVI-CHATURVEDI/CivicConnect#see-it-in-action" }, tools: "Django REST Framework · PostgreSQL · Leaflet · Docker", summary: "Follow a street repair from complaint to resolution. I built the staff workflows, status history and a public map that keeps private report data out of view." },
   { id: 6, title: "SwachDrishti", short: "SwachDrishti", github: "https://github.com/JANVI-CHATURVEDI/SwachDrishti", live: "https://swachdrishti.vercel.app/", tools: "Django REST Framework · React · PostgreSQL · Leaflet · Gemini", summary: "Report waste by GPS and follow the cleanup. I built the dispatch map and a priority system that keeps working when Gemini is offline." },
   { id: 4, title: "Sāra Coffee Roasters", short: "Sāra Coffee", github: "https://github.com/JANVI-CHATURVEDI/Cofeeshop", live: "https://sara-roasters.vercel.app/", extra: { label: "Test checkout", href: "https://github.com/JANVI-CHATURVEDI/Cofeeshop#test-checkout" }, tools: "React · TypeScript · Zustand · PostgreSQL · Razorpay Test Mode", summary: "Find beans for your brew and try a test checkout. I built the shop, server-side price and stock checks, and Razorpay webhook verification." },
   { id: 5, title: "Travel Destination Explorer", short: "Travel Explorer", github: "https://github.com/JANVI-CHATURVEDI/Travel-Destination-Explorer", live: "https://travel-destination-explorer-neon.vercel.app/", extra: { label: "Walkthrough", href: "https://github.com/JANVI-CHATURVEDI/Travel-Destination-Explorer#demo" }, tools: "React · React Router · Leaflet · Open-Meteo · OpenStreetMap", summary: "Compare weather, nearby places and trip costs on a map. I put filters in the URL so a friend can open the same search." },
 ];
 
-export const files = featured.map(entry => {
-  if (entry.id === 0) {
-    return {
-      ...entry, image: '/doodle/oddspace.webp', video: '/doodle/oddspace.mp4',
-      detailHref: undefined, role: 'Developer',
-    };
-  }
-  const project = projects.find(p => p.id === entry.id);
-  if (!project?.demo) throw new Error('Missing project demo for ' + entry.title);
+export const files = featuredProjects.map(project => {
+  const entry = archiveEntries.find(item => item.id === project.id);
+  if (!entry || !project.demo) throw new Error('Missing archive entry or demo for ' + project.name);
   return {
     ...entry,
     image: project.image,
     video: project.demo.src,
     detailHref: toProjectCard(project).detailHref,
+    contribution: project.contribution,
+    status: project.status === 'completed' ? 'Completed' : 'In development',
+    year: project.year,
     role: [project.role, project.team].filter(Boolean).join(' · '),
   };
 });

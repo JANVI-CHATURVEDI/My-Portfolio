@@ -1,4 +1,5 @@
 export const PROJECT_LINES = {
+  oddspace: ['curious|Is that ticket a button?', 'love|Save a page for me?'],
   kissa: ['curious|See the charpai?~You can leave a story there.', 'love|Even the neem tree remembers.'],
   'civicconnect-ai': ['curious|A pothole with a paper trail!', 'happy|I like the bit after “fixed”.~You get to check.'],
   tweet: ['shy|My first post?~“Chance of me today.”', 'thinking|Would #cloud count as a selfie?'],
@@ -9,6 +10,12 @@ export const PROJECT_LINES = {
 };
 
 export const PROJECT_STORIES = {
+  oddspace: {
+    hello: 'happy|Four photos, one little trip.',
+    again: 'curious|One more page?',
+    workflow: 'excited|Tap the ticket in the sample book!',
+    engineering: 'thinking|What if we both edit that note?',
+  },
   kissa: {
     hello: 'love|This house keeps family stories.',
     again: 'happy|Back to the courtyard?',

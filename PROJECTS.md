@@ -3,13 +3,12 @@
 ## Contents
 
 1. [Kissa](#kissa) — A family home rebuilt from memory.
-2. [CivicConnect](#civicconnect) — Track a repair from report to resident sign-off.
-3. [TWEET](#tweet) — Follow people, topics and evolving stories.
-4. [SwachDrishti](#swachdrishti) — From waste report to verified cleanup.
+2. [TWEET](#tweet) — Follow people, topics and evolving stories.
+3. [Oddspace](#oddspace) — Turn photos into shareable flipbooks.
+4. [CivicConnect](#civicconnect) — Track a repair from report to resident sign-off.
 5. [Sāra Coffee Roasters](#sāra-coffee-roasters) — Find a coffee, brew it or try checkout.
-6. [Travel Explorer](#travel-explorer) — Compare places, seasons and daily costs.
-
-[In development](#in-development)
+6. [SwachDrishti](#swachdrishti) — From waste report to verified cleanup.
+7. [Travel Explorer](#travel-explorer) — Compare places, seasons and daily costs.
 
 ---
 
@@ -105,80 +104,6 @@ The server rechecks membership and consent before issuing a playback link. After
 | Language | Configured Sarvam services support speech, translation and room interpretation. The practice flow also works with fixtures. |
 | Verification | Vitest checks panel state. Playwright exercises navigation, focus and access changes in the browser. |
 
-[Back to contents](#contents) · Next project → [CivicConnect](#civicconnect)
-
----
-
-## CivicConnect
-
-*Civic infrastructure*
-
-**A repair history residents can question.**
-
-I built a reporting system that follows a street issue from a resident’s photo through staff assignment, repair and public tracking. Residents can reopen a case if the fix fails.
-
-| Project details | |
-| --- | --- |
-| My role | Solo Developer |
-| Status | In development |
-| Year | 2026 |
-| Built with | Django, PostgreSQL, Leaflet |
-
-[Live project](https://civicconnect-z7u1.onrender.com/) · [Source](https://github.com/JANVI-CHATURVEDI/CivicConnect) · [README](https://github.com/JANVI-CHATURVEDI/CivicConnect#readme) · [Watch demo (MP4)](public/videos/project-demos/civicconnect.mp4)
-
-![CivicConnect’s Mumbai skyline, report button, recent issue and public service totals.](public/images/project-civicconnect-hero.jpg)
-
-### Why I built it
-
-#### What does “resolved” mean?
-
-A crew can complete a job while the water main is still leaking. I gave the resident a separate decision about the outcome and kept the history visible when a case goes back to staff.
-
-### Features
-
-- **Report and track a street issue** — Residents can pin a location, attach a photo and check for nearby reports before submitting. The receipt leads back to the same case, with a timeline of what changed and when.
-- **Assign and review repairs** — State teams assign officers and track overdue work. Difficult-to-route reports go to manual review. Residents can confirm the repair or reopen it, with a separate rating for the service.
-- **Explore local progress in Civic Pulse** — The public map, searchable report directory and trend charts share filters for state, period, category and status. They show a limited public record of the repair.
-
-### How it works
-
-#### Follow a leaking main
-
-1. **Route the report** — The location guides routing. If the state and coordinates disagree, the case waits for review.
-2. **Record the repair** — An officer acknowledges the assignment and records progress. Each status change leaves a dated event.
-3. **Check the outcome** — The resident confirms or reopens the repair separately from rating the service. Reopening resets the response deadline.
-
-### Engineering decisions
-
-#### Two officers, one open report
-
-A PostgreSQL concurrency test sends competing status changes against the same report and checks that only one succeeds. A second test puts a resident edit behind a staff lock. [reports/test_concurrency.py#L39](https://github.com/JANVI-CHATURVEDI/CivicConnect/blob/main/reports/test_concurrency.py#L39)
-
-#### Make retries safe
-
-If the connection drops after submission, a second attempt can create another job. I lock the submitting account during the check and reuse the existing receipt for the same submission key. [reports/services.py](https://github.com/JANVI-CHATURVEDI/CivicConnect/blob/main/reports/services.py)
-
-#### Commit status and history together
-
-I lock the report, check the actor’s role against its current state and write the change and audit event in one transaction. A competing edit waits and has to pass the checks again. [reports/lifecycle.py](https://github.com/JANVI-CHATURVEDI/CivicConnect/blob/main/reports/lifecycle.py)
-
-#### Separate public and staff data
-
-I defined the public fields explicitly, rounded map coordinates to three decimal places and limited previews to approved images. This gives residents a useful area to search while keeping the exact pin off the public map. [reports/public.py](https://github.com/JANVI-CHATURVEDI/CivicConnect/blob/main/reports/public.py)
-
-#### Keep a photo reviewable
-
-I limit the decoded image size and re-encode uploads to strip EXIF metadata. Originals require a permission check. If automated review is down, staff still receive the report and the image stays private. [reports/uploads.py#L38](https://github.com/JANVI-CHATURVEDI/CivicConnect/blob/main/reports/uploads.py#L38)
-
-### Tech stack
-
-| Responsibility | Implementation |
-| --- | --- |
-| Intake | Django templates and REST Framework endpoints share the reporting workflow. |
-| State | PostgreSQL transactions protect edits, assignments and status history. |
-| Public view | Leaflet plots rounded points. Django aggregates the same filtered reports for trends and service metrics. |
-| Deployment | Docker and Render configuration package the app. Scheduled escalation requires a separate command. Uploads default to local disk, with private Supabase Storage available when configured. Changing storage backends requires moving existing files separately. |
-
 [Back to contents](#contents) · Next project → [TWEET](#tweet)
 
 ---
@@ -256,79 +181,186 @@ Someone can leave a group while a socket stays open. I send a refresh signal ove
 | Live activity | Daphne and Django Channels deliver refresh signals. Polling covers gaps in the connection. |
 | Verification | Django tests cover permissions and migrations. Playwright checks desktop and mobile flows, with PostgreSQL in CI. |
 
-[Back to contents](#contents) · Next project → [SwachDrishti](#swachdrishti)
+[Back to contents](#contents) · Next project → [Oddspace](#oddspace)
 
 ---
 
-## SwachDrishti
+## Oddspace
 
-*Sanitation operations*
+*Collaborative editor*
 
-**Which waste report should a crew tackle first?**
+**A scrapbook you can explore together.**
 
-I connected citizen reports, supervisor dispatch and worker routes in one map-based app. Each job carries the reasons for its priority and a way for residents to challenge a cleanup.
+I built a browser-based scrapbook studio where photos become interactive flipbooks. People can create illustrated spreads, turn their own photos into stickers, connect pages and invite friends to build a book together.
 
-| Project details | |
+My work covered the SVG editor, local-first draft storage and collaborative editing, including field-level conflict handling that keeps unsynced work recoverable.
+
+| Project details |  |
 | --- | --- |
-| My role | Solo Developer |
-| Status | Completed |
-| Year | 2026 |
-| Built with | Django, React, Leaflet.js |
+| My role | Full-stack Developer |
+| Status | Completed · 2027 |
+| Built with | Next.js, TypeScript, Supabase, SVG, IndexedDB |
 
-[Live project](https://swachdrishti.vercel.app) · [Source](https://github.com/JANVI-CHATURVEDI/SwachDrishti) · [README](https://github.com/JANVI-CHATURVEDI/SwachDrishti#readme) · [Watch demo (MP4)](public/videos/project-demos/swachdrishti.mp4)
+[Live project](https://somewhereodd.vercel.app/) · [Sample book](https://somewhereodd.vercel.app/s/demo) · [Source](https://github.com/JANVI-CHATURVEDI/Oddspace)
 
-![SwachDrishti’s green dashboard introduction with a collection crew and a cleanup review.](public/images/project-swachdrishti.jpg)
+![An illustrated scrapbook from Oddspace.](public/doodle/oddspace.webp)
 
-### Why I built it
+### Overview
 
-#### A queue needs more than a timestamp
+**What if a ticket stub could turn the page?**
 
-Two equally large piles need different responses if one is outside a school and neighbours have reported it repeatedly. I wanted supervisors to see why a job moved up the queue before sending a crew.
+A photo grid can put a trip in order, but it leaves out the small things that made the trip yours. In the sample book, a ticket tucked beside four photos takes you to a trip log. I wanted people to decide how their memories connect, rather than just arrange them in chronological order.
 
 ### Features
 
-- **Report waste or book a pickup** — Residents can pin waste on a map, attach a photo and check for similar reports nearby before submitting. Separate pickup slots cover items such as e-waste.
-- **Dispatch with the reasons in view** — Supervisors can inspect the factors behind a report’s priority, see crew workloads and assign a worker. The worker’s map suggests an order for their assigned stops.
-- **Check and reopen cleanups** — Supervisors can review before-and-after photos and a cleanup assessment. Image-based scoring depends on Gemini availability. Residents can confirm the result or send the job back with a reason.
+#### Build a spread
+
+Start with a blank page, choose from six photo stories or copy the starter scrapbook. Arrange photos in editable frames, add handwriting and create extra pages for pictures that don't fit.
+
+#### Make the pages interactive
+
+Turn photos into stickers, connect objects to other pages and add interactive elements. A birthday invitation can open in an envelope with a countdown, poll or RSVP.
+
+#### Invite another editor
+
+Friends can work on private boards, pin feedback to pictures and revisit earlier versions. Published books can also appear in Explore, where creators decide whether others can remix them.
+
+#### Create with Oddy
+
+Use AI-assisted editing to describe changes to your scrapbook. Oddy can help with layout adjustments while keeping proposed changes reviewable before they are applied.
 
 ### How it works
 
-#### A waste pile outside a school
+**From four photos to a shareable book**
 
-1. **Classify** — The resident adds a pin and description. The app suggests a waste category and severity for review.
-2. **Prioritise** — The server checks nearby open reports, active hotspots and address clues. A supervisor sees the reasons alongside the score.
-3. **Revisit** — The crew submits an after photo. If waste remains, reopening adds 25 points and records the resident’s reason in the priority factors.
+#### 01 · Start locally
+
+Guests can create a book without signing in. IndexedDB keeps their drafts and photos in the browser.
+
+#### 02 · Arrange the layers
+
+Move a frame, write a caption, create stickers and link a ticket to another page. The editor and reader share the same SVG renderer, keeping the published layout consistent.
+
+#### 03 · Send the book
+
+Export an interactive HTML book as a guest, or sign in to publish a shareable link. You can update or revoke that link later.
 
 ### Engineering decisions
 
-#### The reasons are part of the result
+#### Two editors, one field
 
-I test the score, its priority band and the factors returned with it. A change to the calculation can affect both the order of work and what a supervisor sees. [backend/core/tests.py](https://github.com/JANVI-CHATURVEDI/SwachDrishti/blob/main/backend/core/tests.py)
+Collaborative editing gets complicated when two people change the same thing. I built a command-based editing flow where the server applies edits against the latest saved revision. Changes to different fields can merge, while competing edits to the same field trigger a conflict. The editor preserves unsynced work so it can be recovered.
 
-#### Keep dispatch independent of AI
+I tested this using two independent Playwright browser sessions.
 
-Gemini can suggest a category and severity when configured. If image analysis is unavailable, the service falls back to text and filename rules. The queue uses a separate scoring function either way. [backend/ai_service/service.py](https://github.com/JANVI-CHATURVEDI/SwachDrishti/blob/main/backend/ai_service/service.py)
+[Two-user collaboration test](https://github.com/JANVI-CHATURVEDI/Oddspace/blob/main/tests/browser/live-editing.spec.ts)
 
-#### Put a ceiling on repetition
+#### Publish a snapshot
 
-Every nearby report contributes eight points, capped at 32. This lets repeated complaints raise urgency without letting volume outweigh every other factor indefinitely. [backend/core/priority.py](https://github.com/JANVI-CHATURVEDI/SwachDrishti/blob/main/backend/core/priority.py)
+A reader shouldn't see a half-written page. Publishing creates a snapshot of the current draft, keeping later edits private until the creator publishes again. A browser test verifies that changes don't leak into an already published book.
 
-#### Explain a sensitive location
+[Publishing test](https://github.com/JANVI-CHATURVEDI/Oddspace/blob/main/tests/browser/publish.spec.ts)
 
-At intake I check open reports within 150 metres and look for words such as “school” or “hospital” in the address. The rule is easy to inspect but can miss an unlabelled school. [backend/reports/views.py](https://github.com/JANVI-CHATURVEDI/SwachDrishti/blob/main/backend/reports/views.py)
+#### Keep photos local during AI edits
 
-#### Trade route precision for simplicity
+Photo placement and background removal run in the browser. Oddy sends prompts and relevant layout details to Cloudflare Workers AI, then validates proposed changes before the creator reviews them.
 
-I start with a high-priority task, then weight the distance to each remaining stop by urgency. The result is an ordering aid. It cannot account for street closures or traffic. [frontend/src/pages/WorkerDashboard.jsx](https://github.com/JANVI-CHATURVEDI/SwachDrishti/blob/main/frontend/src/pages/WorkerDashboard.jsx)
+[AI editing API](https://github.com/JANVI-CHATURVEDI/Oddspace/blob/main/src/app/api/ai/route.ts)
+
+#### Preserve guest drafts
+
+Creating a scrapbook shouldn't depend on creating an account. I used IndexedDB to store drafts and their photos locally, allowing guests to leave and return without losing their work in the same browser.
+
+[Guest draft storage](https://github.com/JANVI-CHATURVEDI/Oddspace/blob/main/src/features/editor/storage.ts)
 
 ### Tech stack
 
 | Responsibility | Implementation |
 | --- | --- |
-| Dashboards | React and Tailwind CSS provide citizen, worker, supervisor and admin views. |
-| Operations | Django REST Framework connects reports, assignments, pickups and verification records. |
-| Mapping | Leaflet displays report pins, active hotspots and the suggested route between jobs. |
-| Checks | Django API tests cover reporting, duplicate checks, task assignment and citizen verification. |
+| Editor & reader | Next.js, React, TypeScript, Zustand and SVG. |
+| Persistence | IndexedDB for guest drafts, Supabase Auth, PostgreSQL and Supabase Storage for shared work. |
+| Creative tools | MediaPipe for photo cutouts and Cloudflare Workers AI for Oddy. |
+| Verification | Vitest, Playwright and GitHub Actions. |
+
+### Why I built it
+
+I wanted to make a scrapbook feel less like a collection of pictures and more like a story someone could actually explore, with little details leading to places the viewer wouldn't expect.
+
+[Live project](https://somewhereodd.vercel.app/) · [Source](https://github.com/JANVI-CHATURVEDI/Oddspace) · [README](https://github.com/JANVI-CHATURVEDI/Oddspace#readme)
+
+[Back to contents](#contents) · Next project → [CivicConnect](#civicconnect)
+
+---
+
+## CivicConnect
+
+*Civic infrastructure*
+
+**A repair history residents can question.**
+
+I built a reporting system that follows a street issue from a resident’s photo through staff assignment, repair and public tracking. Residents can reopen a case if the fix fails.
+
+| Project details | |
+| --- | --- |
+| My role | Solo Developer |
+| Status | In development |
+| Year | 2026 |
+| Built with | Django, PostgreSQL, Leaflet |
+
+[Live project](https://civicconnect-z7u1.onrender.com/) · [Source](https://github.com/JANVI-CHATURVEDI/CivicConnect) · [README](https://github.com/JANVI-CHATURVEDI/CivicConnect#readme) · [Watch demo (MP4)](public/videos/project-demos/civicconnect.mp4)
+
+![CivicConnect’s Mumbai skyline, report button, recent issue and public service totals.](public/images/project-civicconnect-hero.jpg)
+
+### Why I built it
+
+#### What does “resolved” mean?
+
+A crew can complete a job while the water main is still leaking. I gave the resident a separate decision about the outcome and kept the history visible when a case goes back to staff.
+
+### Features
+
+- **Report and track a street issue** — Residents can pin a location, attach a photo and check for nearby reports before submitting. The receipt leads back to the same case, with a timeline of what changed and when.
+- **Assign and review repairs** — State teams assign officers and track overdue work. Difficult-to-route reports go to manual review. Residents can confirm the repair or reopen it, with a separate rating for the service.
+- **Explore local progress in Civic Pulse** — The public map, searchable report directory and trend charts share filters for state, period, category and status. They show a limited public record of the repair.
+
+### How it works
+
+#### Follow a leaking main
+
+1. **Route the report** — The location guides routing. If the state and coordinates disagree, the case waits for review.
+2. **Record the repair** — An officer acknowledges the assignment and records progress. Each status change leaves a dated event.
+3. **Check the outcome** — The resident confirms or reopens the repair separately from rating the service. Reopening resets the response deadline.
+
+### Engineering decisions
+
+#### Two officers, one open report
+
+A PostgreSQL concurrency test sends competing status changes against the same report and checks that only one succeeds. A second test puts a resident edit behind a staff lock. [reports/test_concurrency.py#L39](https://github.com/JANVI-CHATURVEDI/CivicConnect/blob/main/reports/test_concurrency.py#L39)
+
+#### Make retries safe
+
+If the connection drops after submission, a second attempt can create another job. I lock the submitting account during the check and reuse the existing receipt for the same submission key. [reports/services.py](https://github.com/JANVI-CHATURVEDI/CivicConnect/blob/main/reports/services.py)
+
+#### Commit status and history together
+
+I lock the report, check the actor’s role against its current state and write the change and audit event in one transaction. A competing edit waits and has to pass the checks again. [reports/lifecycle.py](https://github.com/JANVI-CHATURVEDI/CivicConnect/blob/main/reports/lifecycle.py)
+
+#### Separate public and staff data
+
+I defined the public fields explicitly, rounded map coordinates to three decimal places and limited previews to approved images. This gives residents a useful area to search while keeping the exact pin off the public map. [reports/public.py](https://github.com/JANVI-CHATURVEDI/CivicConnect/blob/main/reports/public.py)
+
+#### Keep a photo reviewable
+
+I limit the decoded image size and re-encode uploads to strip EXIF metadata. Originals require a permission check. If automated review is down, staff still receive the report and the image stays private. [reports/uploads.py#L38](https://github.com/JANVI-CHATURVEDI/CivicConnect/blob/main/reports/uploads.py#L38)
+
+### Tech stack
+
+| Responsibility | Implementation |
+| --- | --- |
+| Intake | Django templates and REST Framework endpoints share the reporting workflow. |
+| State | PostgreSQL transactions protect edits, assignments and status history. |
+| Public view | Leaflet plots rounded points. Django aggregates the same filtered reports for trends and service metrics. |
+| Deployment | Docker and Render configuration package the app. Scheduled escalation requires a separate command. Uploads default to local disk, with private Supabase Storage available when configured. Changing storage backends requires moving existing files separately. |
 
 [Back to contents](#contents) · Next project → [Sāra Coffee Roasters](#sāra-coffee-roasters)
 
@@ -404,6 +436,80 @@ After signature verification, I record each event ID once, lock the order and co
 | Records | PostgreSQL stores checkout state, token hashes and processed webhook IDs. |
 | Verification | Playwright follows shopper journeys. Node tests exercise pricing and payment events with PGlite. |
 
+[Back to contents](#contents) · Next project → [SwachDrishti](#swachdrishti)
+
+---
+
+## SwachDrishti
+
+*Sanitation operations*
+
+**Which waste report should a crew tackle first?**
+
+I connected citizen reports, supervisor dispatch and worker routes in one map-based app. Each job carries the reasons for its priority and a way for residents to challenge a cleanup.
+
+| Project details | |
+| --- | --- |
+| My role | Solo Developer |
+| Status | Completed |
+| Year | 2026 |
+| Built with | Django, React, Leaflet.js |
+
+[Live project](https://swachdrishti.vercel.app) · [Source](https://github.com/JANVI-CHATURVEDI/SwachDrishti) · [README](https://github.com/JANVI-CHATURVEDI/SwachDrishti#readme) · [Watch demo (MP4)](public/videos/project-demos/swachdrishti.mp4)
+
+![SwachDrishti’s green dashboard introduction with a collection crew and a cleanup review.](public/images/project-swachdrishti.jpg)
+
+### Why I built it
+
+#### A queue needs more than a timestamp
+
+Two equally large piles need different responses if one is outside a school and neighbours have reported it repeatedly. I wanted supervisors to see why a job moved up the queue before sending a crew.
+
+### Features
+
+- **Report waste or book a pickup** — Residents can pin waste on a map, attach a photo and check for similar reports nearby before submitting. Separate pickup slots cover items such as e-waste.
+- **Dispatch with the reasons in view** — Supervisors can inspect the factors behind a report’s priority, see crew workloads and assign a worker. The worker’s map suggests an order for their assigned stops.
+- **Check and reopen cleanups** — Supervisors can review before-and-after photos and a cleanup assessment. Image-based scoring depends on Gemini availability. Residents can confirm the result or send the job back with a reason.
+
+### How it works
+
+#### A waste pile outside a school
+
+1. **Classify** — The resident adds a pin and description. The app suggests a waste category and severity for review.
+2. **Prioritise** — The server checks nearby open reports, active hotspots and address clues. A supervisor sees the reasons alongside the score.
+3. **Revisit** — The crew submits an after photo. If waste remains, reopening adds 25 points and records the resident’s reason in the priority factors.
+
+### Engineering decisions
+
+#### The reasons are part of the result
+
+I test the score, its priority band and the factors returned with it. A change to the calculation can affect both the order of work and what a supervisor sees. [backend/core/tests.py](https://github.com/JANVI-CHATURVEDI/SwachDrishti/blob/main/backend/core/tests.py)
+
+#### Keep dispatch independent of AI
+
+Gemini can suggest a category and severity when configured. If image analysis is unavailable, the service falls back to text and filename rules. The queue uses a separate scoring function either way. [backend/ai_service/service.py](https://github.com/JANVI-CHATURVEDI/SwachDrishti/blob/main/backend/ai_service/service.py)
+
+#### Put a ceiling on repetition
+
+Every nearby report contributes eight points, capped at 32. This lets repeated complaints raise urgency without letting volume outweigh every other factor indefinitely. [backend/core/priority.py](https://github.com/JANVI-CHATURVEDI/SwachDrishti/blob/main/backend/core/priority.py)
+
+#### Explain a sensitive location
+
+At intake I check open reports within 150 metres and look for words such as “school” or “hospital” in the address. The rule is easy to inspect but can miss an unlabelled school. [backend/reports/views.py](https://github.com/JANVI-CHATURVEDI/SwachDrishti/blob/main/backend/reports/views.py)
+
+#### Trade route precision for simplicity
+
+I start with a high-priority task, then weight the distance to each remaining stop by urgency. The result is an ordering aid. It cannot account for street closures or traffic. [frontend/src/pages/WorkerDashboard.jsx](https://github.com/JANVI-CHATURVEDI/SwachDrishti/blob/main/frontend/src/pages/WorkerDashboard.jsx)
+
+### Tech stack
+
+| Responsibility | Implementation |
+| --- | --- |
+| Dashboards | React and Tailwind CSS provide citizen, worker, supervisor and admin views. |
+| Operations | Django REST Framework connects reports, assignments, pickups and verification records. |
+| Mapping | Leaflet displays report pins, active hotspots and the suggested route between jobs. |
+| Checks | Django API tests cover reporting, duplicate checks, task assignment and citizen verification. |
+
 [Back to contents](#contents) · Next project → [Travel Explorer](#travel-explorer)
 
 ---
@@ -474,72 +580,3 @@ I reuse weather for up to 30 minutes and historical climate for up to seven days
 | Conditions | Open-Meteo supplies forecasts and historical observations. Wikipedia supplies summaries and imagery. |
 
 [Back to contents](#contents) · Next project → [Kissa](#kissa)
-
----
-
-## In development
-
-### Dev LinkTree
-
-*Browser editor · Prototype*
-
-**A link page you arrange by hand.**
-
-I built a desktop canvas for arranging social links, photos and editable notes. The editor runs in the browser, with direct control over the position and appearance of each block.
-
-| Project details |  |
-| --- | --- |
-| My role | Solo Developer |
-| Status | In development |
-| Year | 2025 |
-| Built with | HTML, Tailwind CSS, Vanilla JavaScript |
-
-[Live project](https://dev-link-tree.vercel.app/) · [Source](https://github.com/JANVI-CHATURVEDI/DevLinkTree) · [README](https://github.com/JANVI-CHATURVEDI/DevLinkTree#readme)
-
-![Dev LinkTree’s dark landing page with a link to start building a profile.](public/images/project-devlinktree.jpg)
-
-#### Why I built it
-
-##### Where does a drag begin?
-
-A note has to move like a card, accept text like a document and resize like a window. I built the interactions in plain JavaScript to work through what a mouse press should mean in each part of the block.
-
-#### Features
-
-- **Compose freely** — Add an image, type into a note or turn a social URL into a card. Arrange the blocks anywhere on the canvas.
-- **Edit in place** — Adjust the active block’s dimensions, corners and shadow while looking at the result. Pick a colour, gradient or uploaded image for the background.
-
-#### How it works
-
-##### Build a profile in one session
-
-1. **Add a photo** — Open the add menu and choose a local image. It appears as a movable block.
-2. **Set the layout** — Drag from the body or resize from the corner. Add an editable note beside the image.
-3. **Link out** — Paste a social URL and style its card. The link opens the destination directly from the canvas.
-
-#### Engineering decisions
-
-##### What survives a refresh?
-
-The public prototype uses browser object URLs for local images and keeps layout changes in the current page. Refreshing clears the composition. Saving and publishing a profile are outside this build. [script.js#L119](https://github.com/JANVI-CHATURVEDI/DevLinkTree/blob/main/script.js#L119)
-
-##### Reserve the resize corner
-
-I leave the bottom-right 16 pixels to native resizing and skip form controls when a drag begins. That keeps a slider adjustment from moving the whole card. [script.js#L292](https://github.com/JANVI-CHATURVEDI/DevLinkTree/blob/main/script.js#L292)
-
-##### Preserve the grab point
-
-I measure the distance between the mouse and the block’s top-left corner on press. Subtracting that offset during movement keeps the card from snapping its corner to the cursor. [script.js#L314](https://github.com/JANVI-CHATURVEDI/DevLinkTree/blob/main/script.js#L314)
-
-##### Keep controls within reach
-
-When the mouse leaves a social card, I check where it went. If the next target is inside the style panel, the controls stay open. The interaction depends on hover and a mouse. [script.js#L864](https://github.com/JANVI-CHATURVEDI/DevLinkTree/blob/main/script.js#L864)
-
-#### Tech stack
-
-| Responsibility | Implementation |
-| --- | --- |
-| Canvas | HTML, Tailwind CSS and inline styles position blocks and update their appearance. |
-| Interaction | Vanilla JavaScript handles mouse events and file previews. The browser provides editable text and native resizing. |
-
-[Back to contents](#contents)

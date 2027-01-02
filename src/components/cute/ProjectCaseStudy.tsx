@@ -1,14 +1,15 @@
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { RuleMarks } from './InkMark';
-import type { ProjectDetailContent } from '../../data/projectDetails';
+import type { ProjectDetailContent, SourcePoint } from '../../data/projectDetails';
 
 type StudyProps = { detail: ProjectDetailContent; github?: string };
 
-function SourceLink({ github, path, title }: { github?: string; path: string; title: string }) {
+function SourceLink({ github, point }: { github?: string; point: SourcePoint }) {
+  const { path, title, sourceLabel } = point;
   if (!github) return null;
   return (
     <a className="ct-case-source" href={`${github}/blob/main/${path}`} target="_blank" rel="noopener noreferrer">
-      {path.split('#')[0].split('/').pop()} <span className="sr-only">for {title}</span>
+      {sourceLabel ?? path.split('#')[0].split('/').pop()} <span className="sr-only">for {title}</span>
       <ArrowUpRight size={13} aria-hidden="true" />
     </a>
   );
@@ -60,7 +61,7 @@ export default function ProjectCaseStudy({ detail, github }: StudyProps) {
     <>
       <section className="ct-section ct-case-section ct-case-overview" id="overview" aria-labelledby="ct-overview-title">
         <RuleMarks position="top" />
-        <p className="ct-eyebrow">Why I built it</p>
+        <p className="ct-eyebrow">{detail.motivation ? 'Overview' : 'Why I built it'}</p>
         <h2 className="ct-case-title" id="ct-overview-title">{focus}</h2>
         <p className="ct-case-prose">{problem}</p>
       </section>
@@ -98,13 +99,14 @@ export default function ProjectCaseStudy({ detail, github }: StudyProps) {
         <aside className="ct-case-evidence" aria-labelledby="ct-evidence-title">
           <h3 id="ct-evidence-title">{evidence.title}</h3>
           <p>{evidence.body}</p>
-          <SourceLink github={github} path={evidence.path} title={evidence.title} />
+          {evidence.verification && <p className="ct-case-prose">{evidence.verification}</p>}
+          <SourceLink github={github} point={evidence} />
         </aside>
         <dl className="ct-case-table">
-          {decisions.map(({ title, body, path }) => (
-            <div key={title}>
-              <dt>{title}<SourceLink github={github} path={path} title={title} /></dt>
-              <dd>{body}</dd>
+          {decisions.map(point => (
+            <div key={point.title}>
+              <dt>{point.title}<SourceLink github={github} point={point} /></dt>
+              <dd>{point.body}</dd>
             </div>
           ))}
         </dl>
@@ -117,6 +119,14 @@ export default function ProjectCaseStudy({ detail, github }: StudyProps) {
           {stack.map(({ title, body }) => <div key={title}><dt>{title}</dt><dd>{body}</dd></div>)}
         </dl>
       </section>
+
+      {detail.motivation && (
+        <section className="ct-section ct-case-section" id="motivation" aria-labelledby="ct-motivation-title">
+          <RuleMarks position="top" />
+          <h2 className="ct-case-title" id="ct-motivation-title">Why I built it</h2>
+          <p className="ct-case-prose">{detail.motivation}</p>
+        </section>
+      )}
     </>
   );
 }
