@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Plus, Award, ArrowUpRight } from 'lucide-react';
 import { experience } from '../../data/content';
 import { InkMark, RuleMarks } from './InkMark';
-import Reveal from './Reveal';
 
 export default function CuteExperience() {
   const [open, setOpen] = useState<number>(0);
@@ -14,23 +13,21 @@ export default function CuteExperience() {
     <section id="experience" className="ct-section ct-experience">
       <RuleMarks position="top" />
 
-      <Reveal>
-        <div className="ct-section-head">
-          <h2 className="ct-section-title">
-            experience<span>.</span>
-            <InkMark
-              className="ct-title-mark"
-              variant="glint"
-              size={15}
-              rotate={10}
-            />
-          </h2>
-          <span className="ct-open-pill">
-            <span className="ct-open-dot" aria-hidden="true" />
-            open to work
-          </span>
-        </div>
-      </Reveal>
+      <div className="ct-section-head">
+        <h2 className="ct-section-title">
+          experience<span>.</span>
+          <InkMark
+            className="ct-title-mark"
+            variant="glint"
+            size={15}
+            rotate={10}
+          />
+        </h2>
+        <span className="ct-open-pill">
+          <span className="ct-open-dot" aria-hidden="true" />
+          open to work
+        </span>
+      </div>
 
       <ol className="ct-timeline">
         <span className="ct-timeline-spine" aria-hidden="true" />

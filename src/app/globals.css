@@ -572,6 +572,18 @@ img {
   z-index: 2;
 }
 
+.puff-sky .topbar .ct-sound {
+  position: relative;
+  inset: auto;
+  flex-shrink: 0;
+  background: #ffffff36;
+  color: var(--p-white);
+}
+
+@media (max-width: 500px) {
+  .puff-sky .topbar .tag { display: none; }
+}
+
 .puff-sky .back {
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 18px;

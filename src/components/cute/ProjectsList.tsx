@@ -12,6 +12,7 @@ import {
   LayoutList,
 } from 'lucide-react';
 import type { ProjectCardData } from '../../data/portfolio';
+import { playEntrance } from '../../lib/sound';
 import HangingProjectPreview from './HangingProjectPreview';
 import ProjectMedia from './ProjectMedia';
 import TechStackIcons from '../features/TechStackIcons';
@@ -242,7 +243,10 @@ export default function ProjectsList({
               className="ct-window-card"
               data-puff-project={project.detailHref}
               viewport={{ once: true, amount: 0.08 }}
-              onViewportEnter={(entry) => entry?.target.setAttribute('data-open', '')}
+              onViewportEnter={(entry) => {
+                entry?.target.setAttribute('data-open', '');
+                playEntrance('window');
+              }}
               onMouseMove={canHover ? handleTilt : undefined}
               onMouseLeave={resetTilt}
               onBlurCapture={(event) => {

@@ -6,7 +6,6 @@ import { ArrowUpRight, Search } from 'lucide-react';
 import { allProjectCards, selectedProjects } from '../../data/portfolio';
 import { InkMark, RuleMarks } from './InkMark';
 import ProjectsList from './ProjectsList';
-import Reveal from './Reveal';
 
 const caseStudyIds = new Set(selectedProjects.map(({ id }) => id));
 const isUnfeaturedWork = (project: (typeof allProjectCards)[number]) =>
@@ -51,38 +50,36 @@ export default function CuteProjectsPage() {
   return (
     <main className="ct-main ct-archive">
       <section className="ct-section ct-archive-intro">
-        <Reveal>
-          <div className="ct-archive-head">
-            <div className="ct-archive-copy">
-              <p className="ct-eyebrow">the archive</p>
-              <h1 className="ct-page-title">
-                all projects<span>.</span>
-                <InkMark
-                  className="ct-title-mark"
-                  variant="star"
-                  size={17}
-                  rotate={-12}
-                />
-              </h1>
-              <p className="ct-lede">
-                Little ideas, thoughtful builds, and things I&apos;ve brought to life through
-                code. Take a look around.
-              </p>
-            </div>
-
-            <label className="ct-search">
-              <Search className="ct-search-icon" size={15} strokeWidth={1.6} aria-hidden="true" />
-              <span className="sr-only">Search projects</span>
-              <input
-                ref={searchRef}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="search projects…"
+        <div className="ct-archive-head">
+          <div className="ct-archive-copy">
+            <p className="ct-eyebrow">the archive</p>
+            <h1 className="ct-page-title">
+              all projects<span>.</span>
+              <InkMark
+                className="ct-title-mark"
+                variant="star"
+                size={17}
+                rotate={-12}
               />
-              <kbd className="ct-search-kbd" aria-hidden="true">/</kbd>
-            </label>
+            </h1>
+            <p className="ct-lede">
+              Little ideas, thoughtful builds, and things I&apos;ve brought to life through
+              code. Take a look around.
+            </p>
           </div>
-        </Reveal>
+
+          <label className="ct-search">
+            <Search className="ct-search-icon" size={15} strokeWidth={1.6} aria-hidden="true" />
+            <span className="sr-only">Search projects</span>
+            <input
+              ref={searchRef}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="search projects…"
+            />
+            <kbd className="ct-search-kbd" aria-hidden="true">/</kbd>
+          </label>
+        </div>
       </section>
 
       <section className="ct-section ct-archive-list" aria-label="All projects">

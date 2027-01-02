@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { playSound } from '../lib/sound';
+import SoundToggle from './cute/SoundToggle';
 import { MOMENT_LINES, PUFF_LINES, SECTION_LINES, SHAPE_LINES, parsePuffThought, puffDayPart } from './puff-dialogue';
 const Z = [0, 0, 0];
 const SH = {
@@ -370,6 +372,7 @@ export default function PuffExperience() {
         if (keepBtn)
             keepBtn.addEventListener('click', () => setMood('happy', 800));
         function touch() {
+            void playSound('puff');
             const now = performance.now();
             if (now - tapAt < 430) {
                 tapAt = 0;
@@ -979,7 +982,10 @@ export default function PuffExperience() {
             root.querySelectorAll('.pt').forEach((el) => el.remove());
         };
     }, []);
-    return (<div className="puff-page puff-sky" ref={rootRef}>
+    return (<div className="puff-page puff-sky" ref={rootRef} onClickCapture={(event) => {
+      if (event.target.closest('[data-s], #shape')) void playSound('puff');
+      else if (event.target.closest('a')) void playSound('tap');
+    }}>
       <div className="sky-doodles" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" style={{ top: '8%', left: '12%' }}>
           <path d="M12 2 L13.5 9 L21 12 L13.5 15 L12 22 L10.5 15 L3 12 L10.5 9Z" fill="none" stroke="white" strokeWidth="1.4"/>
@@ -1010,6 +1016,7 @@ export default function PuffExperience() {
         <div className="topbar">
           <a href="/" className="back">← back home</a>
           <span className="tag">meet the mascot ✦</span>
+          <SoundToggle />
         </div>
 
         <section className="hero" data-sec="hero" data-mood="happy">

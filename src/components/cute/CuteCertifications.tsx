@@ -11,7 +11,6 @@ import {
 import { certifications, type RecognitionKind } from '../../data/content';
 import BronzeMedalReveal from './BronzeMedalReveal';
 import { InkMark, RuleMarks } from './InkMark';
-import Reveal from './Reveal';
 
 const KIND_ICONS: Record<RecognitionKind, LucideIcon> = {
   trophy: Trophy,
@@ -27,26 +26,24 @@ export default function CuteCertifications() {
     <section id="certifications" className="ct-section ct-certifications">
       <RuleMarks position="top" />
 
-      <Reveal>
-        <div className="ct-section-head">
-          <h2 className="ct-section-title">
-            achievements &amp; recognition<span>.</span>
-            <InkMark
-              className="ct-title-mark"
-              variant="star"
-              size={15}
-              rotate={-10}
-            />
-          </h2>
-          <span className="ct-section-note">
-            <Sparkles size={13} aria-hidden="true" />
-            medals, certificates &amp; merged code
-          </span>
-        </div>
-      </Reveal>
+      <div className="ct-section-head">
+        <h2 className="ct-section-title">
+          achievements &amp; recognition<span>.</span>
+          <InkMark
+            className="ct-title-mark"
+            variant="star"
+            size={15}
+            rotate={-10}
+          />
+        </h2>
+        <span className="ct-section-note">
+          <Sparkles size={13} aria-hidden="true" />
+          medals, certificates &amp; merged code
+        </span>
+      </div>
 
       <ul className="ct-cert-list">
-        {certifications.map((cert, index) => {
+        {certifications.map((cert) => {
           const kind = cert.kind ?? 'award';
           const Icon = KIND_ICONS[kind];
 
@@ -72,29 +69,27 @@ export default function CuteCertifications() {
           );
 
           return (
-            <Reveal key={`${cert.title}-${cert.issuer}`} delay={index * 0.05}>
-              <li>
-                {cert.href ? (
-                  <a
-                    className="ct-cert-card ct-host"
-                    data-puff-control="credential"
-                    data-kind={kind}
-                    href={cert.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${cert.title}, ${cert.issuer}. ${cert.note} Opens the credential in a new tab.`}
-                  >
-                    {body}
-                  </a>
-                ) : kind === 'bronze' ? (
-                  <BronzeMedalReveal>{body}</BronzeMedalReveal>
-                ) : (
-                  <div className="ct-cert-card ct-cert-card--static" data-kind={kind}>
-                    {body}
-                  </div>
-                )}
-              </li>
-            </Reveal>
+            <li key={`${cert.title}-${cert.issuer}`}>
+              {cert.href ? (
+                <a
+                  className="ct-cert-card ct-host"
+                  data-puff-control="credential"
+                  data-kind={kind}
+                  href={cert.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${cert.title}, ${cert.issuer}. ${cert.note} Opens the credential in a new tab.`}
+                >
+                  {body}
+                </a>
+              ) : kind === 'bronze' ? (
+                <BronzeMedalReveal>{body}</BronzeMedalReveal>
+              ) : (
+                <div className="ct-cert-card ct-cert-card--static" data-kind={kind}>
+                  {body}
+                </div>
+              )}
+            </li>
           );
         })}
       </ul>

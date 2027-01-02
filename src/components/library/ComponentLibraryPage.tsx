@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import { ArrowUpRight, BookOpen, Leaf, Search, X } from 'lucide-react';
 import { ForestTree } from './index';
 import QuickNotePreviewStack from './QuickNotePreviewStack';
@@ -24,7 +23,7 @@ export default function ComponentLibraryPage() {
 
   return (
     <main className="v2-component-library">
-      <header className="v2-component-intro v2-rise-in">
+      <header className="v2-component-intro">
         <RuleMarks position="bottom" />
         <div className="v2-component-intro-row">
           <div>
@@ -55,8 +54,7 @@ export default function ComponentLibraryPage() {
 
       {showForestTree && <Link
         href="/components/forest-tree"
-        className="v2-component-library-card v2-rise-in"
-        style={{ '--rise-delay': '140ms' } as CSSProperties}
+        className="v2-component-library-card"
       >
         <div className="v2-component-library-preview">
           <ForestTree seed={28} interactive={false} />
@@ -74,8 +72,7 @@ export default function ComponentLibraryPage() {
 
       {showQuickNote && <Link
         href="/components/quick-note"
-        className="v2-component-library-card v2-rise-in"
-        style={{ '--rise-delay': '220ms' } as CSSProperties}
+        className="v2-component-library-card"
       >
         <div className="v2-component-library-preview v2-quick-note-library-preview">
           <QuickNotePreviewStack />

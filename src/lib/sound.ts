@@ -3,6 +3,7 @@ let preference: boolean | undefined;
 let engine: { ctx: AudioContext; bus: GainNode } | undefined;
 let lastPlayed = -Infinity;
 let lastBackgroundCue = -Infinity;
+let lastEntrance: EntranceSound | 'arrival' | undefined;
 
 export function soundEnabled() {
   if (preference !== undefined) return preference;
@@ -50,7 +51,18 @@ export function setSoundEnabled(enabled: boolean) {
   if (enabled) playSound('chime');
 }
 
-type Effect = 'tap' | 'switch' | 'paper' | 'puff' | 'flutter' | 'chime' | 'arrival' | 'reveal' | 'hover';
+export type EntranceSound = 'reveal' | 'ink' | 'pixels' | 'window' | 'paperSlide' | 'settle';
+type Effect = 'tap' | 'switch' | 'paper' | 'puff' | 'flutter' | 'chime' | 'arrival' | 'hover' | EntranceSound;
+
+export function playEntrance(effect: EntranceSound) {
+  const now = performance.now();
+  const gap = lastEntrance === effect ? 380 : 145;
+  if (now - lastBackgroundCue < gap || document.documentElement.classList.contains('ct-intro-active')) return;
+  if (!soundPlaying() || document.hidden) return;
+  lastEntrance = effect;
+  lastBackgroundCue = now;
+  void playSound(effect);
+}
 
 export function soundEngine() {
   if (!soundEnabled() || !window.AudioContext || document.hidden) return;
@@ -74,7 +86,12 @@ export function unlockSound(event: Event) {
   if (event.target instanceof Element && event.target.closest('.ct-sound')) return;
   const audio = soundEngine()?.ctx;
   if (audio && audio.state !== 'running') {
-    void audio.resume().catch(() => {});
+    const firstTouch = lastPlayed === -Infinity &&
+      !document.documentElement.classList.contains('ct-intro-active') &&
+      !(event.target instanceof Element && event.target.closest('button, a, input, textarea, [role="button"]'));
+    void audio.resume().then(() => {
+      if (firstTouch && lastPlayed === -Infinity && audio.state === 'running') void playSound('arrival');
+    }).catch(() => {});
   }
 }
 
@@ -83,9 +100,7 @@ export async function playSound(effect: Effect) {
   if (!audio) return;
   const { ctx, bus } = audio;
   const now = performance.now();
-  const passive = effect === 'hover' || effect === 'reveal';
-  if (passive && (ctx.state !== 'running' || now - lastPlayed < 320)) return;
-  if (effect === 'reveal' && now - lastBackgroundCue < 1400) return;
+  if (effect === 'hover' && (ctx.state !== 'running' || now - lastPlayed < 260)) return;
   if (effect === 'tap' && now - lastPlayed < 65) return;
 
   try {
@@ -93,8 +108,12 @@ export async function playSound(effect: Effect) {
       await ctx.resume();
       if (performance.now() - now > 400 || !soundEnabled() || document.hidden) return;
     }
+    if (effect === 'arrival') {
+      if (lastEntrance === 'arrival' && performance.now() - lastBackgroundCue < 120) return;
+      lastEntrance = effect;
+      lastBackgroundCue = performance.now();
+    }
     lastPlayed = performance.now();
-    if (effect === 'reveal' || effect === 'arrival') lastBackgroundCue = lastPlayed;
     const start = ctx.currentTime;
 
     const tone = (from: number, to: number, length: number, volume: number, delay = 0, attack = .009) => {
@@ -136,8 +155,31 @@ export async function playSound(effect: Effect) {
         tone(1046, 1046, .65, .042, .17, .025);
         break;
       case 'reveal':
-        tone(570, 659, .45, .085, 0, .024);
-        tone(1318, 1318, .29, .022, .018);
+        tone(620, 659, .52, .128, 0, .019);
+        tone(1318, 1318, .29, .035, .018);
+        break;
+      case 'ink':
+        rustle(0, .18, 3200, .16);
+        rustle(.14, .28, 2700, .14);
+        tone(530, 385, .16, .061, .12);
+        break;
+      case 'pixels':
+        tone(770, 785, .26, .089);
+        tone(1046, 1046, .32, .066, .065);
+        tone(1568, 1568, .26, .032, .145);
+        break;
+      case 'window':
+        tone(355, 588, .28, .12, 0, .014);
+        tone(847, 880, .3, .071, .085);
+        break;
+      case 'paperSlide':
+        rustle(0, .26, 3100, .19);
+        rustle(.09, .32, 1900, .19);
+        tone(410, 238, .19, .086, .17);
+        break;
+      case 'settle':
+        tone(510, 394, .23, .104);
+        tone(788, 760, .19, .055, .048);
         break;
       case 'hover':
         tone(515, 410, .14, .078);

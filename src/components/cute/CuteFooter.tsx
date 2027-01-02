@@ -14,6 +14,7 @@ import {
   RESUME_URL,
   X_URL,
 } from '../../lib/socials';
+import { playEntrance } from '../../lib/sound';
 import VisitorCount from '../features/activity-footer/VisitorCount';
 import CoastScene from './CoastScene';
 import { RuleMarks } from './InkMark';
@@ -36,7 +37,10 @@ function Signature() {
       role="img"
       className="ct-footer-signature-img"
       viewport={{ once: true, margin: '0px 0px 12px' }}
-      onViewportEnter={(entry) => entry?.target.setAttribute('data-signed', '')}
+      onViewportEnter={(entry) => {
+        entry?.target.setAttribute('data-signed', '');
+        playEntrance('ink');
+      }}
     >
       <mask id={maskId} stroke="white" strokeWidth="29" strokeLinecap="round" fill="none">
         <path pathLength="1" d="M106 98 C98 126 45 157 50 122 S135 6 155 22 S131 112 89 174 S16 262 23 226 S86 149 115 144 Q151 134 134 159" />
