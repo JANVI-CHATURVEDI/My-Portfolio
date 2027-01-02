@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { InkMark } from './cute/InkMark';
 import { scrollToId } from '../lib/scroll';
+import { playSound } from '../lib/sound';
 import { usePathname } from 'next/navigation';
 import {
     AMBIENT_LINES, CONTROL_LINES, MOMENT_LINES, PROJECT_LINES, PUFF_LINES, ROUTE_LINES,
@@ -201,7 +202,7 @@ export default function FloatingPuff() {
         let secsAt = 0;
         let sectionChangedAt = 0;
         const tEls = [
-            ...document.querySelectorAll('main h1,main h2,main h3,main p,main button,main a,.ct-detail :is(dt,dd,summary,.ct-case-points li),.ct-window-image,.ct-case-screenshot,[data-puff-discovery],footer p,header nav'),
+            ...document.querySelectorAll('main h1,main h2,main h3,main p,main button,main a,.ct-detail :is(dt,dd,summary,.ct-case-points li),.ct-window-image,.ct-case-screenshot,[data-puff-discovery],footer p,header nav,header .ct-sound'),
         ].filter((el) => el !== W && el !== tb && !root.contains(el));
         let vw = innerWidth;
         let vh = innerHeight;
@@ -488,6 +489,7 @@ export default function FloatingPuff() {
             }
         }
         function touch() {
+            playSound('puff');
             const n = performance.now();
             sq = 1;
             if (tapAt && n - tapAt < 430) {

@@ -475,6 +475,44 @@ html[data-theme='light'] :is(.ct-header, .ct-projects, .ct-footer) > .ct-rule-ma
   overflow: hidden;
 }
 
+.ct-sound {
+  position: absolute;
+  top: clamp(9px, 2vw, 16px);
+  right: clamp(9px, 2vw, 16px);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: clamp(33px, 5vw, 37px);
+  aspect-ratio: 1;
+  padding: 0;
+  color: var(--ct-ink);
+  background: color-mix(in srgb, var(--ct-bg) 83%, transparent);
+  backdrop-filter: blur(9px);
+  border: 1px solid #ffffff66;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #07132926, 0 0 0 1px #07132912;
+}
+
+.ct-sound::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+}
+
+.ct-sound:is(:hover, :focus-visible) {
+  background: var(--ct-bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ct-sound {
+    transition: transform 180ms ease, background-color 180ms ease;
+  }
+
+  .ct-sound:hover { transform: scale(1.06); }
+  .ct-sound:active { transform: scale(.95); }
+}
+
 .ct-header-row {
   display: flex;
   align-items: center;

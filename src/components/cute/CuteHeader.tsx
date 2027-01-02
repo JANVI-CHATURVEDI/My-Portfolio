@@ -1,18 +1,25 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import { listenToCoast } from '../../lib/coast-sound';
 import { useTheme } from '../ThemeProvider';
 import { RuleMarks } from './InkMark';
 import CuteNavFolder from './CuteNavFolder';
 import CuteNavAbout from './CuteNavAbout';
 import CuteNavSayHi from './CuteNavSayHi';
 import CoastScene from './CoastScene';
+import SoundToggle from './SoundToggle';
 
 export default function CuteHeader() {
   const { theme, toggleTheme } = useTheme();
   const themeRef = useRef<HTMLButtonElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (sceneRef.current) return listenToCoast(sceneRef.current);
+  }, []);
 
   const handleTheme = () => {
     const rect = themeRef.current?.getBoundingClientRect();
@@ -25,9 +32,11 @@ export default function CuteHeader() {
 
   return (
     <header className="ct-header">
-      <div className="ct-header-scene" aria-hidden="true">
+      <div ref={sceneRef} className="ct-header-scene" aria-hidden="true">
         <CoastScene railway />
       </div>
+
+      <SoundToggle />
 
       <div className="ct-header-row">
         <Link href="/" className="ct-logo" aria-label="Janvi — home">

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { useTheme } from '../ThemeProvider';
+import { playSound } from '../../lib/sound';
 
 const CARD_WIDTH = 900;
 const CARD_HEIGHT = 600;
@@ -305,6 +306,7 @@ export default function QuickNoteComposer({ initialPaper = 'light' }: { initialP
       }
 
       setStatus('sent');
+      void playSound('chime');
     } catch (error) {
       setStatus('error');
       setErrorMessage(

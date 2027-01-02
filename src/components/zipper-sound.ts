@@ -1,7 +1,8 @@
 import { duration, pull } from './zipper';
+import { soundEnabled } from '../lib/sound';
 
 export function zipperSound() {
-  if (!window.AudioContext) return;
+  if (!soundEnabled() || !window.AudioContext) return;
   const audio = new AudioContext();
   const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
   const samples = buffer.getChannelData(0);
@@ -12,11 +13,11 @@ export function zipperSound() {
     const index = Math.floor(pull(t) * 92);
     if (index === tooth) continue;
     tooth = index;
-    const frequency = 1250 + Math.random() * 450;
+    const frequency = 950 + Math.random() * 300;
     for (let j = 0; j < .027 * audio.sampleRate; j++) {
       const dt = j / audio.sampleRate;
       const tick = Math.sin(2 * Math.PI * frequency * dt);
-      samples[i + j] += (.065 * tick + .15 * (Math.random() - .5)) * Math.exp(-dt * 185);
+      samples[i + j] += (.095 * tick + .21 * (Math.random() - .5)) * Math.exp(-dt * 145);
     }
   }
 
