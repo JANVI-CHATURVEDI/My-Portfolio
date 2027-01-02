@@ -4,7 +4,7 @@ import { InkMark, RuleMarks } from './InkMark';
 
 export default function CuteStack() {
   return (
-    <section className="ct-section ct-skills" data-puff-section="skills">
+    <section id="stack" className="ct-section ct-skills" data-puff-section="skills">
       <RuleMarks position="top" />
 
       <div className="ct-section-head">

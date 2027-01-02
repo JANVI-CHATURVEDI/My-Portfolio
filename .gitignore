@@ -35,3 +35,6 @@ shots/
 
 # IDE
 .idea/
+
+# Personal photos kept outside the site
+/.local-photos/

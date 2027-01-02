@@ -7,29 +7,17 @@ import '../components/sequential-preloader.css';
 import type { Metadata, Viewport } from 'next';
 import {
   Baloo_2,
-  Caveat,
   Inter,
 } from 'next/font/google';
-import MotionProvider from '../components/MotionProvider';
-import SmoothScroll from '../components/SmoothScroll';
-import CustomCursor from '../components/CustomCursor';
-import FloatingPuff from '../components/FloatingPuff';
-import ScrollIllumination from '../components/ScrollIllumination';
 import { ThemeProvider } from '../components/ThemeProvider';
-import CuteShell from '../components/cute/CuteShell';
+import { caveat } from './handwriting';
+import PortfolioFrame from '../components/PortfolioFrame';
 import { INTRO_SEEN_KEY } from '../lib/intro';
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
   display: 'swap',
-});
-
-const caveat = Caveat({
-  subsets: ['latin'],
-  variable: '--font-hand',
-  display: 'swap',
-  preload: false,
 });
 
 const baloo = Baloo_2({
@@ -52,28 +40,28 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#000000' },
-  ],
-  colorScheme: 'dark light',
+  themeColor: '#ffffff',
+  colorScheme: 'light',
 };
 
 const themeInitScript = `
 (function(){
   var root = document.documentElement;
   try {
-    var saved = localStorage.getItem('portfolio:theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var theme = (saved === 'light' || saved === 'dark')
-      ? saved
-      : (prefersDark ? 'dark' : 'light');
-    root.dataset.theme = theme;
-    if (theme === 'dark') root.classList.add('dark');
-    else root.classList.remove('dark');
-    root.style.colorScheme = theme;
+    if (localStorage.getItem('portfolio:theme') === 'dark') {
+      root.dataset.theme = 'dark';
+      root.classList.add('dark');
+      root.style.colorScheme = 'dark';
+    }
   } catch (e) {}
-  if (location.pathname !== '/' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (location.pathname === '/' && (
+    /^#(home|experience|projects|stack|quick-note|site-footer|v2-af-panel-activity)$/.test(location.hash)
+    || new URLSearchParams(location.search).get('intro') === 'zip'
+  )) {
+    location.replace('/classic' + location.search + location.hash);
+    return;
+  }
+  if (window.self !== window.top || location.pathname !== '/classic' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try {
     if (new URLSearchParams(location.search).get('intro') === 'zip' || localStorage.getItem('${INTRO_SEEN_KEY}') !== '1') root.classList.add('ct-intro-active');
   } catch (e) {}
@@ -113,13 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         <ThemeProvider>
-          <SmoothScroll />
-          <MotionProvider>
-            <CuteShell>{children}</CuteShell>
-            <ScrollIllumination />
-            <FloatingPuff />
-            <CustomCursor />
-          </MotionProvider>
+          <PortfolioFrame>{children}</PortfolioFrame>
         </ThemeProvider>
       </body>
     </html>

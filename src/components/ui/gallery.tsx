@@ -33,20 +33,8 @@ function buildSlots(
 
 const DEFAULT_PHOTOS: GalleryPhoto[] = [
   {
-    src: '/images/Music Mirror Selfie in a Modern Store.jpg',
-    alt: 'Mirror selfie in a music store',
-  },
-  {
-    src: '/images/Modern Paytm Hackathon Lobby.png',
-    alt: 'Paytm office lobby with marble floors and a large plant',
-  },
-  {
-    src: '/images/College Atrium Event with Music Overlay.jpg',
-    alt: 'College atrium event with music',
-  },
-  {
     src: '/images/photo_3_hackathon_room_enhanced.jpg',
-    alt: 'Paytm AI Hackathon venue and banner',
+    alt: 'Inside the Paytm AI Hackathon',
   },
   {
     src: '/images/photo_2_event_badges_enhanced.jpg',
@@ -54,11 +42,7 @@ const DEFAULT_PHOTOS: GalleryPhoto[] = [
   },
   {
     src: '/images/photo_4_certificates_enhanced.jpg',
-    alt: 'Spectrum 2026 hackathon certificates and coordinator badges',
-  },
-  {
-    src: '/images/Luxury Restroom Mirror Selfie.jpg',
-    alt: 'Mirror selfie',
+    alt: 'Spectrum 2026 certificates and passes',
   },
 ];
 

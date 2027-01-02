@@ -1014,7 +1014,7 @@ export default function PuffExperience() {
 
       <div className="page">
         <div className="topbar">
-          <a href="/" className="back">← back home</a>
+          <a href="/" target="_top" className="back">← back home</a>
           <span className="tag">meet the mascot ✦</span>
           <SoundToggle />
         </div>

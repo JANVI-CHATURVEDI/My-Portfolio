@@ -25,6 +25,10 @@ function applyThemeToDom(next: ThemeMode) {
   root.dataset.theme = next;
   root.classList.toggle('dark', next === 'dark');
   root.style.colorScheme = next;
+  if (location.pathname !== '/') {
+    const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (bar) bar.content = next === 'dark' ? '#000000' : '#ffffff';
+  }
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -32,19 +36,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    let initial: ThemeMode = window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === 'light' || saved === 'dark') {
-        initial = saved;
-      }
-    } catch {
-    }
-    applyThemeToDom(initial);
-    setTheme(initial);
+    const sync = (next: ThemeMode) => {
+      applyThemeToDom(next);
+      setTheme(next);
+    };
+    sync(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
     setMounted(true);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY || event.key === null) {
+        sync(event.newValue === 'dark' ? 'dark' : 'light');
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   const setThemeMode = useCallback((next: ThemeMode) => {

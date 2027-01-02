@@ -1578,7 +1578,7 @@ html.dark[data-design='cute'] .ct-btn--primary {
 .gallery-marquee-track {
   display: flex;
   width: max-content;
-  animation: gallery-marquee 46s linear infinite;
+  animation: gallery-marquee 24s linear infinite;
 }
 
 .gallery-marquee-track.is-paused,
@@ -1598,8 +1598,8 @@ html.dark[data-design='cute'] .ct-btn--primary {
 .gallery-marquee-item {
   position: relative;
   flex: none;
-  width: 168px;
-  height: 124px;
+  width: max(168px, 33.34vw);
+  aspect-ratio: 168 / 124;
   margin-right: 12px;
   padding: 0;
   overflow: hidden;

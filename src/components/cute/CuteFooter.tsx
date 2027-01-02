@@ -66,7 +66,7 @@ export default function CuteFooter() {
           <div className="ct-footer-signature">
             <Signature />
           </div>
-          <Link href="/#quick-note" className="ct-footer-note-link">
+          <Link href="/classic#quick-note" className="ct-footer-note-link">
             send her a quick msg in seconds
           </Link>
         </div>

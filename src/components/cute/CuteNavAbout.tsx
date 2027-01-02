@@ -14,7 +14,7 @@ export default function CuteNavAbout() {
         <span className="ct-photo ct-photo--back">
           <PreviewImage
             loading="eager"
-            src="/images/College Atrium Event with Music Overlay.jpg"
+            src="/images/photo_3_hackathon_room_enhanced.jpg"
             alt=""
             width={64}
             height={72}

@@ -38,7 +38,7 @@ export default function SequentialPreloader() {
       }
     };
 
-    if (motion.matches || !dialog || !canvas || !window.Path2D) {
+    if (window.self !== window.top || motion.matches || !dialog || !canvas || !window.Path2D) {
       dismiss();
       return;
     }

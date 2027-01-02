@@ -751,7 +751,7 @@ export default function FloatingPuff() {
             const project = element.closest('[data-puff-project]')?.dataset.puffProject;
             const aboutProject = projectLines(link) || projectLines(project);
             if (aboutProject) return aboutProject;
-            if (link === '/#quick-note') return CONTROL_LINES['note-link'];
+            if (link === '/classic#quick-note') return CONTROL_LINES['note-link'];
             if (/^(mailto:|https:\/\/mail\.google\.com\/)/.test(link)) return CONTROL_LINES.email;
             if (link?.startsWith('https://github.com/')) return CONTROL_LINES.github;
             if (/^https:\/\/(www\.)?linkedin\.com\//.test(link)) return CONTROL_LINES.linkedin;
@@ -1536,7 +1536,7 @@ export default function FloatingPuff() {
                 project: story, revisiting, lines: ROUTE_LINES[routeKey],
             });
             greetedThisPage = true;
-            if (routeKey === '/') spokenSections.add('home');
+            if (routeKey === '/classic') spokenSections.add('home');
             if (returning && memory.dragged) memory.dragged = false;
             if (slug) memory.projects.add(slug);
             memory.save(routeKey, Date.now());

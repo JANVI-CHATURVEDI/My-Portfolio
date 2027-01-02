@@ -1,0 +1,90 @@
+.archive dialog[open][data-book="phone"] {
+  --fold:rotate(12deg);
+  width:min(86vw,calc((100dvh - 86px) * .46),430px);
+  aspect-ratio:.46;
+  top:44px;
+  font-size:clamp(16px,2.2dvh,21px);
+  color:white;
+}
+.archive dialog[data-book="phone"] .put-away {
+  bottom:calc(100% + 6px);
+  width:38px;
+}
+.archive .phone-expand {
+  position:absolute;
+  left:0; bottom:calc(100% + 6px);
+  height:38px;
+  font:600 1.18em var(--hand);
+  white-space:nowrap;
+}
+.phone-expand svg.lucide { width:.9em; }
+.phone-body {
+  position:absolute; height:100%; aspect-ratio:2/3;
+  left:50%; translate:-55.15% 0;
+  filter:drop-shadow(0 1em 2em #0009);
+  pointer-events:none;
+}
+.phone-body .phone-glass {
+  background:var(--ct-bg);
+  pointer-events:auto;
+  isolation:isolate;
+  box-shadow:0 0 0 2px #161622;
+}
+.classic-preview {
+  position:absolute; inset:0;
+  container-type:inline-size;
+  background:var(--ct-bg); color:var(--ct-ink);
+}
+.classic-preview .coast { height:16%; }
+.classic-preview .coast-track { height:3%; border:0; }
+.classic-preview .coast-train { width:60%; }
+.preview-nav {
+  display:flex; align-items:center; justify-content:center; gap:4cqw;
+  height:6.8%; font-size:7cqw; border-bottom:1px dashed var(--ct-line);
+}
+.preview-nav .ct-logo-mark { width:1.55em; height:1.55em; margin-right:.6em; }
+.preview-name {
+  display:flex; align-items:center; justify-content:center; gap:2cqw;
+  margin-top:3cqw; text-align:left; letter-spacing:-.05em;
+  font:700 6.5cqw/1 var(--font-friendly),sans-serif;
+}
+.preview-name::before {
+  content:''; width:15cqw; height:15cqw; border-radius:25%;
+  background:white url('../../assets/previews/hero-portrait.webp') center/cover;
+}
+.phone-body iframe {
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  transform-origin:top left;
+  transition:opacity .25s;
+  border:0;
+}
+.phone-zip, .archive button.phone-pull {
+  position:absolute; inset:0;
+  width:100%; height:100%;
+}
+.archive button.phone-pull, .archive button.phone-pull:is(:hover,:active) {
+  padding:0; border:0; background:none;
+  transform:none; scale:1;
+  cursor:grab; touch-action:none; user-select:none;
+  container-type:inline-size;
+}
+.archive button.phone-pull:active { cursor:grabbing; }
+.archive button.phone-pull:focus-visible { outline-offset:-6px; border-radius:inherit; }
+.phone-pull span {
+  position:absolute; top:49%; left:5%; width:33%; white-space:nowrap; rotate:-8deg;
+  font:700 7.2cqw/1 var(--hand);
+  color:#342629;
+  opacity:var(--hint,1); transition:opacity .1s;
+  animation:phone-hint 2s infinite ease-in-out;
+}
+.phone-pull svg { display:block; width:70%; margin:.12em 0 0 54%; color:#bd534b; }
+@keyframes phone-hint { 50% { translate:0 8%; } }
+@media (max-aspect-ratio:7/10) {
+  .phone-body .phone-case { clip-path:inset(0 0 0 16.6%); }
+}
+@media (max-height:520px) {
+  .archive dialog[open][data-book="phone"] { width:min(70vw,44dvh); top:0; }
+  .archive dialog[data-book="phone"] .put-away { left:calc(100% + 14px); top:0; }
+  .archive .phone-expand { left:calc(100% + 16px); top:52px; white-space:normal; width:5em; }
+}

@@ -17,7 +17,7 @@ export default function AboutPage() {
             <div className="ct-portrait">
               <PreviewImage
                 src="/images/about-portrait.jpg"
-                alt="Portrait of Janvi Chaturvedi"
+                alt="Janvi working on her laptop"
                 width={200}
                 height={200}
                 priority
@@ -153,11 +153,11 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="ct-section ct-gallery-section" data-puff-section="gallery" aria-label="Photo gallery">
+      <section className="ct-section ct-gallery-section" data-puff-section="gallery" aria-label="Event photos">
         <RuleMarks position="top" />
         <div className="ct-section-head">
           <h2 className="ct-section-title">
-            gallery<span>.</span>
+            event snapshots<span>.</span>
             <InkMark
               className="ct-title-mark"
               variant="star"

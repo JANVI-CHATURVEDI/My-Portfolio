@@ -1,10 +1,29 @@
-import CuteHomePage from '../components/cute/CuteHomePage';
-import { fetchGithubActivity, fetchLeetcodeActivity } from '../lib/activity-fetch';
+import type { Metadata, Viewport } from 'next';
+import { Instrument_Serif } from 'next/font/google';
+import { caveat } from './handwriting';
+import Profile from './doodle/Profile';
+import './doodle/doodle.css';
+import './doodle/profile.css';
+import './doodle/play.css';
+import './doodle/panels.css';
+import './doodle/files.css';
+import './doodle/toolkit.css';
+import './doodle/phone.css';
 
-export default async function HomePage() {
-  const github = fetchGithubActivity();
-  const leetcode = fetchLeetcodeActivity();
-  const today = new Date().toISOString().slice(0, 10);
+const editorial = Instrument_Serif({
+  variable: '--archive-serif',
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+});
 
-  return <CuteHomePage github={github} leetcode={leetcode} today={today} />;
+export const metadata: Metadata = {
+  title: 'Janvi’s Archive — Janvi Chaturvedi',
+  description: 'A paper archive of Janvi Chaturvedi’s projects, experience and tools. Full-stack developer in Kanpur, India.',
+};
+
+export const viewport: Viewport = { themeColor: '#141413', colorScheme: 'dark' };
+
+export default function HomePage() {
+  return <Profile fonts={caveat.variable + ' ' + editorial.variable} />;
 }

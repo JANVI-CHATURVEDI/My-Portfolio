@@ -91,7 +91,7 @@ export default function NotesAdmin() {
         <button type="button" onClick={signOut}>Sign out</button>
       </header>
       <section className="v2-notes-admin-setting">
-        <div><strong>Notes I&apos;ve Kept</strong><span>Show approved notes on the home page</span></div>
+        <div><strong>Notes I&apos;ve Kept</strong><span>Show approved notes on the classic portfolio</span></div>
         <label className="v2-notes-toggle"><span>{publicEnabled ? 'On' : 'Off'}</span><input type="checkbox" checked={publicEnabled} disabled={busy} onChange={(event) => update({ publicEnabled: event.target.checked })} /><i aria-hidden="true" /></label>
       </section>
       {error && <p className="v2-notes-admin-error" role="alert">{error}</p>}

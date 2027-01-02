@@ -4,13 +4,9 @@ import Image, { type ImageProps, type StaticImageData } from 'next/image';
 import { forwardRef, useSyncExternalStore, type ComponentPropsWithoutRef } from 'react';
 import hero from '@/assets/previews/hero-portrait.webp';
 import about from '@/assets/previews/about-portrait.webp';
-import atrium from '@/assets/previews/atrium.webp';
 import badges from '@/assets/previews/badges.webp';
 import certificates from '@/assets/previews/certificates.webp';
 import hackathon from '@/assets/previews/hackathon.webp';
-import lobby from '@/assets/previews/lobby.webp';
-import mirror from '@/assets/previews/mirror.webp';
-import music from '@/assets/previews/music.webp';
 import civic from '@/assets/previews/project-civicconnect-hero.webp';
 import linktree from '@/assets/previews/project-devlinktree.webp';
 import kissa from '@/assets/previews/project-kissa.webp';
@@ -22,13 +18,9 @@ import tweet from '@/assets/previews/project-tweet-preview.webp';
 const previews: Record<string, StaticImageData> = {
   '/images/hero-portrait.jpg': hero,
   '/images/about-portrait.jpg': about,
-  '/images/College Atrium Event with Music Overlay.jpg': atrium,
-  '/images/Music Mirror Selfie in a Modern Store.jpg': music,
-  '/images/Modern Paytm Hackathon Lobby.png': lobby,
   '/images/photo_3_hackathon_room_enhanced.jpg': hackathon,
   '/images/photo_2_event_badges_enhanced.jpg': badges,
   '/images/photo_4_certificates_enhanced.jpg': certificates,
-  '/images/Luxury Restroom Mirror Selfie.jpg': mirror,
   '/images/project-civicconnect-hero.jpg': civic,
   '/images/project-devlinktree.jpg': linktree,
   '/images/project-kissa.jpg': kissa,

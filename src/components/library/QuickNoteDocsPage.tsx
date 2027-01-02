@@ -90,7 +90,7 @@ export default function QuickNoteDocsPage({ sources }: { sources: Sources }) {
                 <button type="button" role="tab" data-puff-control="code-preview" aria-selected={tab === 'preview'} onClick={() => setTab('preview')}>Preview</button>
                 <button type="button" role="tab" data-puff-control="code-tab" aria-selected={tab === 'code'} onClick={() => setTab('code')}>Full source</button>
               </div>
-              <Link className="v2-component-icon-button" href="/#quick-note"><ExternalLink size={13} /> Try it live</Link>
+              <Link className="v2-component-icon-button" href="/classic#quick-note"><ExternalLink size={13} /> Try it live</Link>
             </div>
 
             {tab === 'preview' ? (

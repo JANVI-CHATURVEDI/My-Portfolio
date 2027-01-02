@@ -34,7 +34,7 @@ export function charm(t, w, h) {
   };
 }
 
-export function createZipper(c, dark, hand, display) {
+export function createZipper(c, dark, hand, display, phone = false) {
   const paper = dark ? '#19191d' : '#faf9f6';
   const thread = dark ? '#eeeeeb' : '#1d1d20';
   const ink = '#151519';
@@ -164,7 +164,8 @@ export function createZipper(c, dark, hand, display) {
     for (const side of [-1, 1]) {
       const edge = (v) => {
         const open = max(0, (y - v) / h);
-        return x + side * (split + w * .94 * open ** 1.94) + 5 * size * sin((v - y) / 115);
+        const gap = phone ? w * 1.79 * open ** 1.45 : w * .94 * open ** 1.94;
+        return x + side * (split + gap) + 5 * size * sin((v - y) / 115);
       };
       const seam = new Path2D();
       const teeth = [];
@@ -204,7 +205,7 @@ export function createZipper(c, dark, hand, display) {
       paint(seam, null, dark ? '#26262a' : '#ecebe8', 56 * scale);
       paint(seam, null, ink, 29 * scale);
       const compact = w < 890 && w < h * 1.2;
-      const labelY = h * ((compact ? .25 : .49) + .14 * pull(t));
+      const labelY = h * ((phone ? .59 : compact ? .25 : .49) + .14 * pull(t));
       const patchSize = min(size, w / 805);
       const offset = min(w * .309, max(250, patchSize * 238));
       c.translate(edge(labelY) + side * offset, labelY);

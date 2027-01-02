@@ -77,7 +77,7 @@ export default function CuteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {pathname === '/' ? <SequentialPreloader /> : null}
+      {pathname === '/classic' ? <SequentialPreloader /> : null}
       <div className="ct-shell" onPointerOverCapture={playHover} onClickCapture={playInteraction}>
         <CuteHeader />
         <PageTransition>{children}</PageTransition>

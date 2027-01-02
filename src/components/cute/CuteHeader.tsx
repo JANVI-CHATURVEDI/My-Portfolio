@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { listenToCoast } from '../../lib/coast-sound';
@@ -13,6 +13,7 @@ import CoastScene from './CoastScene';
 import SoundToggle from './SoundToggle';
 
 export default function CuteHeader() {
+  const classic = usePathname() === '/classic';
   const { theme, toggleTheme } = useTheme();
   const themeRef = useRef<HTMLButtonElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -39,9 +40,11 @@ export default function CuteHeader() {
       <SoundToggle />
 
       <div className="ct-header-row">
-        <Link href="/" className="ct-logo" aria-label="Janvi — home">
+        <a href={classic ? '/' : '/classic'} target={classic ? '_top' : undefined}
+          className="ct-logo" aria-label={classic ? 'Janvi’s archive' : 'Classic portfolio'}
+          title={classic ? 'Back to archive' : 'Classic portfolio'}>
           <span className="ct-logo-mark" aria-hidden="true" />
-        </Link>
+        </a>
 
         <nav className="ct-nav" aria-label="Primary">
           <CuteNavFolder />
