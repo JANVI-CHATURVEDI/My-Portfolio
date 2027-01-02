@@ -1,5 +1,5 @@
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
-import { RuleFlowers } from './Flower';
+import { RuleMarks } from './InkMark';
 import type { ProjectDetailContent } from '../../data/projectDetails';
 
 type StudyProps = { detail: ProjectDetailContent; github?: string };
@@ -17,7 +17,7 @@ function SourceLink({ github, path, title }: { github?: string; path: string; ti
 function TestingSection({ testing, github }: { testing: NonNullable<ProjectDetailContent['testing']>; github?: string }) {
   return (
     <section className="ct-section ct-case-section" id="testing" aria-labelledby="ct-testing-title">
-      <RuleFlowers position="top" />
+      <RuleMarks position="top" />
       <h2 className="ct-case-title" id="ct-testing-title">How I tested the full site</h2>
       <p className="ct-case-prose">{testing.intro}</p>
       <ul className="ct-case-points">
@@ -59,14 +59,14 @@ export default function ProjectCaseStudy({ detail, github }: StudyProps) {
   return (
     <>
       <section className="ct-section ct-case-section ct-case-overview" id="overview" aria-labelledby="ct-overview-title">
-        <RuleFlowers position="top" />
+        <RuleMarks position="top" />
         <p className="ct-eyebrow">Why I built it</p>
         <h2 className="ct-case-title" id="ct-overview-title">{focus}</h2>
         <p className="ct-case-prose">{problem}</p>
       </section>
 
       <section className="ct-section ct-case-section" id="features" aria-labelledby="ct-features-title">
-        <RuleFlowers position="top" />
+        <RuleMarks position="top" />
         <h2 className="ct-case-title" id="ct-features-title">Features</h2>
         <ul className="ct-case-features" role="list">
           {features.map(({ title, body }) => (
@@ -76,7 +76,7 @@ export default function ProjectCaseStudy({ detail, github }: StudyProps) {
       </section>
 
       <section className="ct-section ct-case-section" id="workflow" aria-labelledby="ct-how-title">
-        <RuleFlowers position="top" />
+        <RuleMarks position="top" />
         <p className="ct-eyebrow">How it works</p>
         <h2 className="ct-case-title" id="ct-how-title">{journey}</h2>
         <ol className="ct-case-workflow" role="list">
@@ -93,7 +93,7 @@ export default function ProjectCaseStudy({ detail, github }: StudyProps) {
       {testing && <TestingSection testing={testing} github={github} />}
 
       <section className="ct-section ct-case-section" id="engineering" aria-labelledby="ct-engineering-title">
-        <RuleFlowers position="top" />
+        <RuleMarks position="top" />
         <h2 className="ct-case-title" id="ct-engineering-title">Engineering decisions</h2>
         <aside className="ct-case-evidence" aria-labelledby="ct-evidence-title">
           <h3 id="ct-evidence-title">{evidence.title}</h3>
@@ -111,7 +111,7 @@ export default function ProjectCaseStudy({ detail, github }: StudyProps) {
       </section>
 
       <section className="ct-section ct-case-section" id="stack" aria-labelledby="ct-stack-title">
-        <RuleFlowers position="top" />
+        <RuleMarks position="top" />
         <h2 className="ct-case-title" id="ct-stack-title">Tech stack</h2>
         <dl className="ct-case-table ct-case-stack">
           {stack.map(({ title, body }) => <div key={title}><dt>{title}</dt><dd>{body}</dd></div>)}

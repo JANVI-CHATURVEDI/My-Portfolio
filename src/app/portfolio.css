@@ -1,43 +1,7 @@
-
-
-@keyframes blackhole-turn {
-  from { transform: rotate(1080deg) scale(1.42); filter: blur(5px); }
-  to { transform: rotate(0deg) scale(1); filter: blur(0); }
-}
-
-@keyframes blackhole-orbit {
-  50% { transform: scaleY(.42) rotate(5deg); }
-}
-
-@keyframes blackhole-tile-reveal {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes blackhole-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 .v2-container {
   width: min(790px, calc(100% - 40px));
   margin-inline: auto;
 }
-@keyframes v2-orbit-draw { to { stroke-dashoffset: 0; } }
-@keyframes v2-avatar-twinkle {
-  0%, 100% { opacity: .68; transform: scale(.9) rotate(-4deg); }
-  50% { opacity: 1; transform: scale(1.08) rotate(4deg); }
-}
-
-@keyframes v2-sign-wipe {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-.v2-project-window-address { overflow: hidden; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--v2-bg) 68%, #e6e9ef); color: var(--v2-text-secondary); font-size: 12px; line-height: 1; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 
 .v2-tech-stack {
   position: relative;
@@ -816,7 +780,4 @@
     height: 240px;
   }
 }
-@keyframes project-card-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes v2-pixel-drift { from { transform: translate(0, 0); } to { transform: translate(-5px, 4px); } }
-
 

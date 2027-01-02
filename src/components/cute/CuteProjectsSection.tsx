@@ -1,22 +1,22 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { selectedProjects } from '../../data/portfolio';
-import { Flower, RuleFlowers } from './Flower';
+import { InkMark, RuleMarks } from './InkMark';
 import ProjectsList from './ProjectsList';
 import Reveal from './Reveal';
 
 export default function CuteProjectsSection() {
   return (
     <section id="projects" className="ct-section ct-projects">
-      <RuleFlowers position="top" />
+      <RuleMarks position="top" />
 
       <Reveal>
         <div className="ct-section-head">
           <h2 className="ct-section-title">
             projects<span>.</span>
-            <Flower
-              className="ct-title-flower"
-              variant="sunflower"
+            <InkMark
+              className="ct-title-mark"
+              variant="rays"
               size={16}
               rotate={14}
             />

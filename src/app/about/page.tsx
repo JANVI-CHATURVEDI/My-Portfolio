@@ -1,7 +1,8 @@
 import PreviewImage from '../../components/PreviewImage';
 import { GraduationCap, MapPin, Quote } from 'lucide-react';
 import { education, quote } from '../../data/content';
-import { Flower, PortraitScatterFlowers, RuleFlowers } from '../../components/cute/Flower';
+import CuteCertifications from '../../components/cute/CuteCertifications';
+import { InkMark, PortraitMarks, RuleMarks } from '../../components/cute/InkMark';
 import LocalTime from '../../components/cute/LocalTime';
 import Reveal from '../../components/cute/Reveal';
 import { PhotoGallery } from '../../components/ui/gallery';
@@ -24,7 +25,7 @@ export default function AboutPage() {
                 className="ct-portrait-img"
               />
             </div>
-            <PortraitScatterFlowers set="about" />
+            <PortraitMarks set="about" />
             <span className="ct-portrait-glow" aria-hidden="true" />
           </div>
 
@@ -66,15 +67,15 @@ export default function AboutPage() {
       </section>
 
       <section className="ct-section ct-education" data-puff-section="education">
-        <RuleFlowers position="top" />
+        <RuleMarks position="top" />
 
         <Reveal>
           <div className="ct-section-head">
             <h2 className="ct-section-title">
               education<span>.</span>
-              <Flower
-                className="ct-title-flower"
-                variant="lavender"
+              <InkMark
+                className="ct-title-mark"
+                variant="star"
                 size={15}
                 rotate={-8}
               />
@@ -103,16 +104,18 @@ export default function AboutPage() {
         </ul>
       </section>
 
+      <CuteCertifications />
+
       <section id="offclock" className="ct-section ct-offclock">
-        <RuleFlowers position="top" />
+        <RuleMarks position="top" />
 
         <Reveal>
           <div className="ct-section-head">
             <h2 className="ct-section-title">
               away from the keyboard<span>.</span>
-              <Flower
-                className="ct-title-flower"
-                variant="mint"
+              <InkMark
+                className="ct-title-mark"
+                variant="flash"
                 size={15}
                 rotate={-12}
               />
@@ -162,14 +165,14 @@ export default function AboutPage() {
       </section>
 
       <section className="ct-section ct-gallery-section" data-puff-section="gallery" aria-label="Photo gallery">
-        <RuleFlowers position="top" />
+        <RuleMarks position="top" />
         <Reveal>
           <div className="ct-section-head">
             <h2 className="ct-section-title">
               gallery<span>.</span>
-              <Flower
-                className="ct-title-flower"
-                variant="lavender"
+              <InkMark
+                className="ct-title-mark"
+                variant="star"
                 size={15}
                 rotate={-10}
               />
@@ -180,15 +183,15 @@ export default function AboutPage() {
       </section>
 
       <section className="ct-section ct-quote-section">
-        <RuleFlowers position="top" />
+        <RuleMarks position="top" />
 
         <Reveal>
           <div className="ct-section-head">
             <h2 className="ct-section-title">
               personal favourite quote<span>.</span>
-              <Flower
-                className="ct-title-flower"
-                variant="sakura"
+              <InkMark
+                className="ct-title-mark"
+                variant="glint"
                 size={15}
                 rotate={-10}
               />

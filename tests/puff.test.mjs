@@ -21,7 +21,7 @@ test('a first hello has three distinct expressions and takes priority over a ret
   assert.deepEqual(parsePuffThought(intro, 'happy', moods), [
     ['relieved', 'Phew! Made it.'],
     ['happy', "Hi, I'm Puff!"],
-    ['shy', 'Janvi lets me drive sometimes.'],
+    ['shy', 'That zip always sticks.'],
   ]);
 });
 

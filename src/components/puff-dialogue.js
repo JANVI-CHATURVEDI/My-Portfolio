@@ -92,7 +92,7 @@ export const CONTROL_LINES = {
   paper: ['shy|I’d pick pink.', 'love|Room for a tiny cloud?'],
   'note-link': ['happy|I can deliver a little hello.'],
   email: ['love|Tell her I sent you.'],
-  resume: ['thinking|I’m missing from the references.', 'shy|No mention of my driving?'],
+  resume: ['thinking|I’m missing from the references.', 'shy|Do zippers count as a skill?'],
   'project-preview': ['curious|Just a little peek?'],
   'project-live': ['excited|Ooh, field trip!'],
   'project-source': ['thinking|Let’s look under the hood.'],
@@ -129,7 +129,8 @@ export const AMBIENT_LINES = {
 };
 
 export const MOMENT_LINES = {
-  introduction: 'relieved|Phew! Made it.~@happy Hi, I\'m Puff!~@shy Janvi lets me drive sometimes.',
+  emergencyContact: 'surprised|Who gave you my number?',
+  introduction: 'relieved|Phew! Made it.~@happy Hi, I\'m Puff!~@shy That zip always sticks.',
   hello: {
     morning: ['happy|Morning! I’m Puff.'],
     afternoon: ['happy|Hi, I’m Puff!'],
@@ -143,8 +144,8 @@ export const MOMENT_LINES = {
     night: ['shy|Another night owl. Hi again.'],
   },
   theme: {
-    dark: ['sleepy|Ahh. Night shift.', 'happy|I glow in the dark!'],
-    light: ['joy|Ooh, bright!~@happy There you are.', 'happy|Hello, sunshine!'],
+    dark: ['sleepy|Last train home.~@shy Save me a window seat?', 'happy|I glow in the dark!'],
+    light: ['joy|See those clouds?~@happy Family reunion.', 'happy|Hello, sunshine!'],
   },
   resumed: {
     short: ['happy|There you are!'],

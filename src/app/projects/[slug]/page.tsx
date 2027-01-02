@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react';
 import { projects, type Project } from '../../../data/content';
 import { getProjectSlug } from '../../../data/portfolio';
 import { projectDetails } from '../../../data/projectDetails';
-import { RuleFlowers } from '../../../components/cute/Flower';
+import { RuleMarks } from '../../../components/cute/InkMark';
 import ProjectCaseStudy from '../../../components/cute/ProjectCaseStudy';
 import ProjectMedia from '../../../components/cute/ProjectMedia';
 import MoreProjects from '../../../components/cute/MoreProjects';
@@ -57,7 +57,7 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
   return (
     <main className="ct-main ct-detail">
       <section className="ct-section ct-case-hero" aria-labelledby="project-title">
-        <RuleFlowers position="top" />
+        <RuleMarks position="top" />
         <div className="ct-case-kicker">
           <Link href="/projects" className="ct-back-link">
             <ArrowLeft size={15} aria-hidden="true" /> All projects

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { allProjectCards, selectedProjects } from '../../data/portfolio';
-import { Flower, RuleFlowers } from './Flower';
+import { InkMark, RuleMarks } from './InkMark';
 import ProjectsList from './ProjectsList';
 import Reveal from './Reveal';
 
@@ -57,9 +57,9 @@ export default function CuteProjectsPage() {
               <p className="ct-eyebrow">the archive</p>
               <h1 className="ct-page-title">
                 all projects<span>.</span>
-                <Flower
-                  className="ct-title-flower"
-                  variant="lavender"
+                <InkMark
+                  className="ct-title-mark"
+                  variant="star"
                   size={17}
                   rotate={-12}
                 />
@@ -86,7 +86,7 @@ export default function CuteProjectsPage() {
       </section>
 
       <section className="ct-section ct-archive-list" aria-label="All projects">
-        <RuleFlowers position="top" />
+        <RuleMarks position="top" />
 
         {featured.length > 0 && <ProjectsList projects={featured} aboveFold />}
         {inDevelopment.length > 0 && (
@@ -106,8 +106,8 @@ export default function CuteProjectsPage() {
         )}
         {!visible.length && (
           <div className="ct-empty">
-            <Flower
-              variant="sunflower"
+            <InkMark
+              variant="rays"
               size={40}
               rotate={12}
             />

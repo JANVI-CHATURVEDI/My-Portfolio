@@ -74,9 +74,8 @@ const themeInitScript = `
     root.style.colorScheme = theme;
   } catch (e) {}
   if (location.pathname !== '/' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (window.self !== window.top && new URLSearchParams(location.search).has('puff-drive')) return;
   try {
-    if (localStorage.getItem('${INTRO_SEEN_KEY}') !== '1') root.classList.add('ct-intro-active');
+    if (new URLSearchParams(location.search).get('intro') === 'zip' || localStorage.getItem('${INTRO_SEEN_KEY}') !== '1') root.classList.add('ct-intro-active');
   } catch (e) {}
 })();
 `;

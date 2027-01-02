@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { certifications, type RecognitionKind } from '../../data/content';
 import BronzeMedalReveal from './BronzeMedalReveal';
-import { Flower, RuleFlowers } from './Flower';
+import { InkMark, RuleMarks } from './InkMark';
 import Reveal from './Reveal';
 
 const KIND_ICONS: Record<RecognitionKind, LucideIcon> = {
@@ -25,15 +25,15 @@ const KIND_ICONS: Record<RecognitionKind, LucideIcon> = {
 export default function CuteCertifications() {
   return (
     <section id="certifications" className="ct-section ct-certifications">
-      <RuleFlowers position="top" />
+      <RuleMarks position="top" />
 
       <Reveal>
         <div className="ct-section-head">
           <h2 className="ct-section-title">
             achievements &amp; recognition<span>.</span>
-            <Flower
-              className="ct-title-flower"
-              variant="lavender"
+            <InkMark
+              className="ct-title-mark"
+              variant="star"
               size={15}
               rotate={-10}
             />

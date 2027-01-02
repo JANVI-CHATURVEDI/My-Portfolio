@@ -1,5 +1,5 @@
 import { EMAIL_URL } from '../../lib/socials';
-import { Flower } from './Flower';
+import { InkMark } from './InkMark';
 
 export default function CuteNavSayHi() {
   return (
@@ -18,14 +18,14 @@ export default function CuteNavSayHi() {
             <i />
             <i />
           </span>
-          <span className="ct-letter-bloom">
-            <Flower variant="sakura" size={9} rotate={12} />
+          <span className="ct-letter-stamp">
+            <InkMark variant="glint" size={9} rotate={12} />
           </span>
         </span>
         <span className="ct-letter-body">
           <span className="ct-letter-flap" />
           <span className="ct-letter-seal">
-            <Flower variant="pink-layered" size={12} rotate={-8} />
+            <InkMark variant="heart" size={12} rotate={-8} />
           </span>
         </span>
       </span>

@@ -1,20 +1,20 @@
 import type { CSSProperties } from 'react';
 import { stackLayers } from '../../data/content';
-import { Flower, RuleFlowers } from './Flower';
+import { InkMark, RuleMarks } from './InkMark';
 import Reveal from './Reveal';
 
 export default function CuteStack() {
   return (
     <section className="ct-section ct-skills" data-puff-section="skills">
-      <RuleFlowers position="top" />
+      <RuleMarks position="top" />
 
       <Reveal>
         <div className="ct-section-head">
           <h2 className="ct-section-title">
             the stack<span>.</span>
-            <Flower
-              className="ct-title-flower"
-              variant="pink-layered"
+            <InkMark
+              className="ct-title-mark"
+              variant="heart"
               size={15}
               rotate={10}
             />

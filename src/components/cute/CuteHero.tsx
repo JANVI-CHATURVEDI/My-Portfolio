@@ -7,8 +7,9 @@ import { Mail } from 'lucide-react';
 import { EMAIL_URL, GITHUB_URL, LINKEDIN_URL, RESUME_URL, X_URL } from '../../lib/socials';
 import type { ActivitySource } from '../../lib/activity';
 import { Suspense } from 'react';
-import { Flower, PortraitScatterFlowers } from './Flower';
+import { InkMark, PortraitMarks } from './InkMark';
 import LocalTime from './LocalTime';
+import HeroRole from './HeroRole';
 import HeroActivityServer from './HeroActivityServer';
 import { HeroActivityFallback } from './HeroActivity';
 import Butterfly from './Butterfly';
@@ -43,7 +44,7 @@ export default function CuteHero({
               className="ct-portrait-img"
             />
           </div>
-          <PortraitScatterFlowers />
+          <PortraitMarks />
           <span className="ct-portrait-glow" aria-hidden="true" />
         </div>
 
@@ -62,13 +63,13 @@ export default function CuteHero({
             </h1>
             <Butterfly />
           </div>
-          <p className="ct-role">Full-Stack Developer</p>
+          <HeroRole />
         </div>
       </div>
 
       <div className="ct-bio">
         <p>
-          Hey, I&apos;m Janvi. <strong>Curious by nature, developer by choice.</strong> I enjoy exploring
+          Hey, I&apos;m Janvi. <strong><span className="ct-ink-underline">Curious by nature</span>, developer by choice.</strong> I enjoy exploring
           ideas, solving problems and turning them into useful software.
         </p>
         <p>
@@ -113,9 +114,9 @@ export default function CuteHero({
                 title={item.label}
               >
                 <Icon size={16} aria-hidden="true" />
-                <span className="ct-social-flower" aria-hidden="true">
-                  <Flower
-                    variant="sakura"
+                <span className="ct-social-mark" aria-hidden="true">
+                  <InkMark
+                    variant="glint"
                     size={14}
                     rotate={-8}
                   />

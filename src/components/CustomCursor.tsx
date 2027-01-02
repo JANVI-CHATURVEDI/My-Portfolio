@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
-import { Flower } from './cute/Flower';
+import { InkMark } from './cute/InkMark';
 
 type Mode = 'default' | 'link' | 'view';
 
@@ -95,12 +95,12 @@ export default function CustomCursor() {
         transition={{ type: 'spring', stiffness: 380, damping: 26, mass: 0.5 }}
       >
         <motion.span
-          className="ct-cursor-flower"
+          className="ct-cursor-mark"
           animate={{ opacity: mode === 'default' ? 0 : 1, scale: mode === 'default' ? 0.5 : 1 }}
           transition={{ duration: 0.18 }}
         >
-          <Flower
-            variant="sakura"
+          <InkMark
+            variant="glint"
             size={big ? 19 : 15}
             rotate={-8}
           />

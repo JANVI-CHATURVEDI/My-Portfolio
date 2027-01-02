@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { InkMark } from './cute/InkMark';
 import { scrollToId } from '../lib/scroll';
 import { usePathname } from 'next/navigation';
 import {
@@ -183,6 +184,7 @@ export default function FloatingPuff() {
         const hitEl = $('#ph');
         const tb = $('#tb');
         const guide = $('#puff-guide');
+        const puffStar = guide.querySelector('.puff-star');
         const dots = [$('#d1'), $('#d2'), $('#d3')];
         const bodyEl = $('#body');
         const eyes = [$('#e1'), $('#e2')];
@@ -211,7 +213,7 @@ export default function FloatingPuff() {
         const slug = projectLines(routeKey) ? routeKey.split('/')[2] : null;
         const story = slug ? PROJECT_STORIES[slug] : null;
         const projectColumn = document.querySelector('.ct-case-screenshot');
-        const projectBanner = projectColumn && document.querySelector('.ct-header-video');
+        const projectBanner = projectColumn && document.querySelector('.ct-header-scene');
         let bannerHeight = projectBanner?.offsetHeight;
         let storage;
         try { storage = window.localStorage; } catch {}
@@ -219,18 +221,18 @@ export default function FloatingPuff() {
         const previousVisit = memory.previous;
         const revisiting = slug ? memory.projects.has(slug) : previousVisit?.path === routeKey;
         let arrival = null;
-        const onArrival = (event) => { arrival = event.detail; };
-        let waitingForCar = document.documentElement.classList.contains('ct-intro-active') ||
-            (window.self !== window.top &&
-            new URLSearchParams(location.search).has('puff-drive') &&
-            !document.documentElement.hasAttribute('data-puff-arrived'));
+        const onArrival = ({ detail }) => {
+            if (detail.mood !== arrival?.mood) setMood(detail.mood, 1200);
+            arrival = detail;
+        };
+        let waitingForIntro = document.documentElement.classList.contains('ct-intro-active');
         let greetingAt = performance.now() + 950;
         let replayGreeting = false;
-        const afterDrive = (event) => {
+        const afterIntro = (event) => {
             replayGreeting = event.detail?.replayGreeting === true;
             arrival = null;
             root.removeAttribute('data-arriving');
-            waitingForCar = false;
+            waitingForIntro = false;
             greetingAt = performance.now() + 350;
             lastAct = performance.now();
             asleep = false;
@@ -394,7 +396,12 @@ export default function FloatingPuff() {
                 const s = document.createElement('span');
                 s.className = 'pt';
                 s.setAttribute('aria-hidden', 'true');
-                s.textContent = ch;
+                if (ch === '✦') {
+                    s.appendChild(puffStar.cloneNode(true));
+                    s.style.setProperty('--star-delay', i * 90 + 'ms');
+                } else {
+                    s.textContent = ch;
+                }
                 s.style.color = ch === '♥' ? '#d6453d' : 'var(--fg)';
                 s.style.setProperty('--x', P.x + rnd(E.a, E.b) * sc + 'px');
                 s.style.setProperty('--y', P.y + E.c * sc + rnd(0, 24) + 'px');
@@ -510,7 +517,7 @@ export default function FloatingPuff() {
             if (refocus) hitEl.focus({ preventScroll: true });
         }
         function openGuide(keyboard = false) {
-            if (waitingForCar || quietReading()) return;
+            if (waitingForIntro || quietReading()) return;
             clearThought();
             pendingMoment = null;
             sharedGuide = true;
@@ -551,7 +558,7 @@ export default function FloatingPuff() {
                 closeGuide();
                 return;
             }
-            if (drag || waitingForCar)
+            if (drag || waitingForIntro)
                 return;
             if (e.pointerType === 'mouse' && e.button !== 0)
                 return;
@@ -784,7 +791,7 @@ export default function FloatingPuff() {
             watchedLines = undefined;
         }
         function watchTarget(event) {
-            if (waitingForCar || drag || event.pointerType === 'touch' || root.contains(event.target)) return;
+            if (waitingForIntro || drag || event.pointerType === 'touch' || root.contains(event.target)) return;
             if (!(event.target instanceof Element)) return;
             if (event.type === 'focusin' && !event.target.matches(':focus-visible')) {
                 if (event.target.closest(writingSelector)) clearThought();
@@ -877,7 +884,7 @@ export default function FloatingPuff() {
             if (target && medal?.contains(target)) return;
             clearThought();
             nextT = performance.now() + 3200;
-            if (!target || waitingForCar || target.matches(':disabled,[aria-disabled="true"]') || quietReading()) return;
+            if (!target || waitingForIntro || target.matches(':disabled,[aria-disabled="true"]') || quietReading()) return;
             glanceTarget = target;
             glanceUntil = performance.now() + 450;
             if (!RM) sq = Math.max(sq, .22);
@@ -928,12 +935,12 @@ export default function FloatingPuff() {
             const distance = Math.hypot(dx, dy);
             const now = performance.now();
             const close = distance < sc * 150;
-            if (close && !nearPuff && !drag && !waitingForCar && !asleep && now >= tUntil && guide.hidden) {
+            if (close && !nearPuff && !drag && !waitingForIntro && !asleep && now >= tUntil && guide.hidden) {
                 setMood('curious', 600);
                 if (!RM) sq = .36;
             }
             nearPuff = close;
-            if (!RM && !waitingForCar && !drag && guide.hidden && now > nextSpin &&
+            if (!RM && !waitingForIntro && !drag && guide.hidden && now > nextSpin &&
                 distance > 35 && distance < 200 && now > tUntil && !Q.length) {
                 const angle = Math.atan2(dy, dx);
                 if (lastAngle !== null && now - lastPointerMove < 220) {
@@ -992,7 +999,7 @@ export default function FloatingPuff() {
             const theme = document.documentElement.dataset.theme;
             if (theme === previousTheme) return;
             previousTheme = theme;
-            if (waitingForCar || document.hidden || !MOMENT_LINES.theme[theme]) return;
+            if (waitingForIntro || document.hidden || !MOMENT_LINES.theme[theme]) return;
             if (!drag && !quietReading()) {
                 blinkT = performance.now();
                 setMood(theme === 'dark' ? 'sleepy' : 'joy', 700);
@@ -1018,7 +1025,7 @@ export default function FloatingPuff() {
             asleep = false;
             lastAct = performance.now();
             nextT = lastAct + 3500;
-            if (!waitingForCar && awayFor >= 15000) {
+            if (!waitingForIntro && awayFor >= 15000) {
                 if (!quietReading()) setMood('happy', 900);
                 queueMoment(awayFor >= 180000 ? MOMENT_LINES.resumed.long : MOMENT_LINES.resumed.short);
             }
@@ -1100,7 +1107,7 @@ export default function FloatingPuff() {
                         R.push({ l: r.left - 8, r: r.right + 8, t: r.top - 8, b: r.bottom + 8 });
                 }
             }
-            if (!waitingForCar && now - secsAt > 320) {
+            if (!waitingForIntro && now - secsAt > 320) {
                 secsAt = now;
                 updateMedal(now);
                 checkPreviews();
@@ -1118,7 +1125,7 @@ export default function FloatingPuff() {
                 }
                 if (quietReading() && tb.classList.contains('on')) clearThought();
             }
-            if (now - lastAct > 20000 && !asleep && !waitingForCar && guide.hidden && !drag && !Q.length) {
+            if (now - lastAct > 20000 && !asleep && !waitingForIntro && guide.hidden && !drag && !Q.length) {
                 asleep = true;
                 setMood('sleep');
                 nextT = NOW + 3000;
@@ -1126,7 +1133,7 @@ export default function FloatingPuff() {
             if (shape !== 'cloud' && now > backAt && !quietReading() && guide.hidden && !asleep && !Q.length && now > tUntil)
                 morph('cloud');
             if (now > tUntil && tb.classList.contains('on')) {
-                if (thoughtSource === 'introduction' && !Q.length && !document.hidden && !waitingForCar) {
+                if (thoughtSource === 'introduction' && !Q.length && !document.hidden && !waitingForIntro) {
                     introducedThisPage = true;
                     memory.finishIntroduction();
                 }
@@ -1139,7 +1146,7 @@ export default function FloatingPuff() {
                 dayPart = puffDayPart(new Date().getHours());
                 nextClockCheck = now + 30000;
             }
-            if (!waitingForCar && !drag && !document.hidden && guide.hidden && !asleep) {
+            if (!waitingForIntro && !drag && !document.hidden && guide.hidden && !asleep) {
                 greet(now);
                 if (Q.length) {
                     if (!readingMargin && now > nextT && now > tUntil && !quietReading()) line();
@@ -1176,12 +1183,12 @@ export default function FloatingPuff() {
             const marginScale = cl((readingMargin - 16) / (E.b - E.a), .16, base());
             sc = lp(sc, besideText ? marginScale : scT, besideText ? 1 - Math.pow(.85, dt) : .04 * dt);
             sq *= Math.pow(0.92, dt);
-            const psx = sc * (1 + sq * 0.18);
-            const psy = sc * (1 - sq * 0.08);
+            let psx = sc * (1 + sq * 0.18);
+            let psy = sc * (1 - sq * 0.08);
             const spd = asleep ? 0.4 : 1;
             const introducing = thoughtSource === 'introduction' && (Q.length || now < tUntil);
             const meetInBanner = guide.hidden && scrollY < 40 && vh >= 380 &&
-                (waitingForCar || introducing || (greetingAt && (replayGreeting || !memory.introduced)) ||
+                (waitingForIntro || introducing || (greetingAt && (replayGreeting || !memory.introduced)) ||
                     (projectBanner && vw < 1024 && now > restUntil));
             const makeRoomForMedal = medalVisibleAt && vw < 850 && guide.hidden &&
                 (medalOpenedAt || secretRequested || (thoughtSource === 'discovery' && now < tUntil));
@@ -1196,7 +1203,7 @@ export default function FloatingPuff() {
                 }
             }
             else if (meetInBanner || makeRoomForMedal) {
-                const ease = RM || waitingForCar ? 1 : 1 - Math.pow(.79, dt);
+                const ease = RM || waitingForIntro ? 1 : 1 - Math.pow(.79, dt);
                 const x = meetInBanner ? vw / 2 + tbW / 2 + 22 : vw - 74;
                 const y = meetInBanner ? (bannerHeight ? bannerHeight / 2 : vh * .1) : vh * .72;
                 P.x = T.x = lp(P.x, x, ease);
@@ -1210,14 +1217,14 @@ export default function FloatingPuff() {
                 P.y = T.y = lp(P.y, vh * .71, ease);
                 P.vx = P.vy = 0;
             }
-            else if (previewSpot && guide.hidden && !waitingForCar && now > restUntil) {
+            else if (previewSpot && guide.hidden && !waitingForIntro && now > restUntil) {
                 const ease = RM ? 1 : 1 - Math.pow(.86, dt);
                 P.x = T.x = lp(P.x, previewSpot.x, ease);
                 P.y = T.y = lp(P.y, previewSpot.y, ease);
                 P.vx = P.vy = 0;
                 nextPick = now + 800;
             }
-            else if (!guide.hidden || waitingForCar || asleep || (now < tUntil && thoughtSource !== 'direct')) {
+            else if (!guide.hidden || waitingForIntro || asleep || (now < tUntil && thoughtSource !== 'direct')) {
                 P.vx = P.vy = 0;
             }
             else if (now < restUntil) {
@@ -1284,9 +1291,13 @@ export default function FloatingPuff() {
             if (now < dizzyUntil) rotation += Math.sin((dizzyUntil - now) / 85) * 10;
             if (now < waveUntil) rotation += Math.sin((waveUntil - now) / 100) * 8;
             if (arrival) {
-                const { progress, entryY } = arrival;
-                drawX = lp(vw + 154 * sc, drawX, progress);
-                drawY = lp(entryY, drawY, progress) - Math.min(vh * .12, 95) * Math.sin(Math.PI * progress);
+                const { progress, x, y, angle, scale } = arrival;
+                const arc = Math.sin(Math.PI * progress);
+                drawX = lp(x, drawX, progress) + Math.min(vw * .12, 108) * arc;
+                drawY = lp(y, drawY, progress) - Math.min(vh * .15, 140) * arc;
+                rotation = lp(angle, rotation, progress) + 17 * Math.sin(progress * Math.PI * 2);
+                psx = lp(scale, psx, progress);
+                psy = lp(scale, psy, progress);
                 if (!root.hasAttribute('data-arriving')) root.setAttribute('data-arriving', '');
             }
             W.style.transform = `translate(${drawX - 140}px,${drawY - 102.5}px) rotate(${rotation}deg) scale(${psx},${psy})`;
@@ -1361,7 +1372,7 @@ export default function FloatingPuff() {
                 el.style.opacity = cl(cur.bl, 0, 1);
             });
             att(face, { transform: `translate(${S.f[0] + px * 3} ${S.f[1] + py * 2.5}) scale(${S.f[2]})` });
-            if (!waitingForCar && now > nextDot && !tb.classList.contains('on')) {
+            if (!waitingForIntro && now > nextDot && !tb.classList.contains('on')) {
                 nextDot = now + rnd(1400, 2600);
                 if (asleep && !quietReading()) spawn('z', 1);
             }
@@ -1499,8 +1510,14 @@ export default function FloatingPuff() {
             }
             raf = requestAnimationFrame(frame);
         }
+        const onEmergencyContact = () => {
+            if (waitingForIntro || drag || asleep || quietReading() || NOW < tUntil || Q.length) return;
+            say(MOMENT_LINES.emergencyContact, 'surprised', 'moment');
+            window.removeEventListener('puff:emergency-contact', onEmergencyContact);
+        };
+        window.addEventListener('puff:emergency-contact', onEmergencyContact);
         window.addEventListener('puff:arriving', onArrival);
-        window.addEventListener('puff:arrived', afterDrive);
+        window.addEventListener('puff:arrived', afterIntro);
         raf = requestAnimationFrame(frame);
         function greet(now) {
             if (!greetingAt || now < greetingAt || quietReading() || asleep || tb.classList.contains('on')) return;
@@ -1536,7 +1553,8 @@ export default function FloatingPuff() {
             closeGuide();
             guide.removeEventListener('click', onGuideClick);
             guide.removeEventListener('focusout', onGuideBlur);
-            window.removeEventListener('puff:arrived', afterDrive);
+            window.removeEventListener('puff:arrived', afterIntro);
+            window.removeEventListener('puff:emergency-contact', onEmergencyContact);
             window.removeEventListener('puff:arriving', onArrival);
             root.removeAttribute('data-arriving');
             cancelAnimationFrame(raf);
@@ -1616,7 +1634,7 @@ export default function FloatingPuff() {
         <strong>Where to?</strong>
         <Link href="/projects" prefetch={false}>Projects</Link>
         <Link href="/about" prefetch={false}>Meet Janvi</Link>
-        <Link href="/#certifications" prefetch={false}>A secret <span aria-hidden="true">✦</span></Link>
+        <Link href="/about#certifications" prefetch={false}>A secret <span aria-hidden="true"><InkMark className="puff-star" variant="glint" size={16} /></span></Link>
       </nav>
       <div id="tb" aria-live="polite" aria-atomic="true"/>
       <i className="dt" id="d1" aria-hidden="true"/>

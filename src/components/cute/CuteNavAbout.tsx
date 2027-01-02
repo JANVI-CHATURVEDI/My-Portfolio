@@ -1,6 +1,6 @@
 import PreviewImage from '../PreviewImage';
 import Link from 'next/link';
-import { Flower } from './Flower';
+import { InkMark } from './InkMark';
 
 export default function CuteNavAbout() {
   return (
@@ -27,7 +27,7 @@ export default function CuteNavAbout() {
           <PreviewImage src="/images/hero-portrait.jpg" alt="" width={64} height={72} loading="eager" />
         </span>
         <span className="ct-photo-pin">
-          <Flower variant="sakura" size={11} rotate={-14} />
+          <InkMark variant="glint" size={11} rotate={-14} />
         </span>
       </span>
     </Link>

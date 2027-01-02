@@ -18,7 +18,7 @@ Personal portfolio built with Next.js App Router, React, and TypeScript.
 src/
   app/                   App Router pages, API routes, and global styles
   components/
-    cute/                Current site design: shell, header/footer, flowers, sections
+    cute/                Site shell, coast scene, pixel stars and portfolio sections
     library/             Reusable components and their documentation pages
     features/             Quick Note and activity-footer internals
     ui/                  Gallery and glass-folder primitives
@@ -26,7 +26,8 @@ src/
   lib/                   Activity fetching, normalization, scroll, and shared helpers
 public/
   images/                Portfolio and project imagery
-  r/                     Generated shadcn registry items
+  registry/              Generated shadcn registry items
+  videos/project-demos/  Project previews for the cards and detail pages
 scripts/                 Build helpers and local route warmup
 ```
 
@@ -50,6 +51,7 @@ The registry JSON is generated from `src/components/library/ForestTree.tsx` befo
 | `npm run dev:warm` | Start development and precompile portfolio routes. |
 | `npm run warmup` | Precompile routes on an already running development server. |
 | `npm run typecheck` | Run strict TypeScript checking, including unused locals and parameters. |
+| `npm test` | Check project data, Puff interactions and the zipper intro. |
 | `npm run build` | Generate the component registry and create an optimized production build. |
 | `npm start` | Serve the production build. |
 

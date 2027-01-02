@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Plus, Award, ArrowUpRight } from 'lucide-react';
 import { experience } from '../../data/content';
-import { Flower, RuleFlowers } from './Flower';
+import { InkMark, RuleMarks } from './InkMark';
 import Reveal from './Reveal';
 
 export default function CuteExperience() {
@@ -12,15 +12,15 @@ export default function CuteExperience() {
 
   return (
     <section id="experience" className="ct-section ct-experience">
-      <RuleFlowers position="top" />
+      <RuleMarks position="top" />
 
       <Reveal>
         <div className="ct-section-head">
           <h2 className="ct-section-title">
             experience<span>.</span>
-            <Flower
-              className="ct-title-flower"
-              variant="sakura"
+            <InkMark
+              className="ct-title-mark"
+              variant="glint"
               size={15}
               rotate={10}
             />
@@ -39,8 +39,8 @@ export default function CuteExperience() {
           return (
             <li key={item.title} className="ct-timeline-item">
               <span className="ct-timeline-marker" aria-hidden="true">
-                <Flower
-                  variant={index % 2 === 0 ? 'mint' : 'lavender'}
+                <InkMark
+                  variant={index % 2 === 0 ? 'flash' : 'star'}
                   size={17}
                   rotate={index * 9}
                 />

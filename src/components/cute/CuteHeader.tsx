@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '../ThemeProvider';
-import { Flower, RuleFlowers } from './Flower';
+import { RuleMarks } from './InkMark';
 import CuteNavFolder from './CuteNavFolder';
 import CuteNavAbout from './CuteNavAbout';
 import CuteNavSayHi from './CuteNavSayHi';
-import BannerVideo from './BannerVideo';
+import CoastScene from './CoastScene';
 
 export default function CuteHeader() {
   const { theme, toggleTheme } = useTheme();
@@ -25,20 +25,13 @@ export default function CuteHeader() {
 
   return (
     <header className="ct-header">
-      <div className="ct-header-video" aria-hidden="true">
-        <BannerVideo />
+      <div className="ct-header-scene" aria-hidden="true">
+        <CoastScene railway />
       </div>
 
       <div className="ct-header-row">
         <Link href="/" className="ct-logo" aria-label="Janvi — home">
-          <span>janvi</span>
-          <span className="ct-logo-dot">.</span>
-          <Flower
-            className="ct-logo-flower"
-            variant="daisy"
-            size={19}
-            rotate={12}
-          />
+          <span className="ct-logo-mark" aria-hidden="true" />
         </Link>
 
         <nav className="ct-nav" aria-label="Primary">
@@ -61,7 +54,7 @@ export default function CuteHeader() {
         </nav>
       </div>
 
-      <RuleFlowers position="bottom" />
+      <RuleMarks position="bottom" />
     </header>
   );
 }

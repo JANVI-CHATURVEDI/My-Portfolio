@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { selectedProjects } from '../../data/portfolio';
-import { RuleFlowers } from './Flower';
+import { RuleMarks } from './InkMark';
 
 const RELATED_PROJECT_COUNT = 2;
 
@@ -19,7 +19,7 @@ export default function MoreProjects({ currentId, children }: { currentId: numbe
 
   return (
     <section className="ct-section ct-case-section" aria-labelledby="ct-more-title">
-      <RuleFlowers position="top" />
+      <RuleMarks position="top" />
       {children}
       <div className="ct-case-more-heading">
         <h2 className="ct-case-title" id="ct-more-title">More projects</h2>

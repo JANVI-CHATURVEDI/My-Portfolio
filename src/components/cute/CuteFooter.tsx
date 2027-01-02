@@ -15,8 +15,8 @@ import {
   X_URL,
 } from '../../lib/socials';
 import VisitorCount from '../features/activity-footer/VisitorCount';
-import BannerVideo from './BannerVideo';
-import { RuleFlowers } from './Flower';
+import CoastScene from './CoastScene';
+import { RuleMarks } from './InkMark';
 import LocalTime from './LocalTime';
 
 const SOCIALS = [
@@ -54,7 +54,7 @@ export default function CuteFooter() {
 
   return (
     <footer id="site-footer" className="ct-footer">
-      <RuleFlowers position="top" />
+      <RuleMarks position="top" />
 
       <div className="ct-footer-main">
         <div className="ct-footer-note">
@@ -106,8 +106,8 @@ export default function CuteFooter() {
         </span>
       </div>
 
-      <div className="ct-footer-video" aria-hidden="true">
-        <BannerVideo />
+      <div className="ct-footer-scene" aria-hidden="true">
+        <CoastScene />
       </div>
     </footer>
   );

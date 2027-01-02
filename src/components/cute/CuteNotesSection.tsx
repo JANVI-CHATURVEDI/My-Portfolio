@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
-import { RuleFlowers } from './Flower';
+import { RuleMarks } from './InkMark';
 
 const QuickNoteShelf = dynamic(() => import('../features/QuickNoteShelf'), {
   ssr: false,
@@ -37,7 +37,7 @@ export default function CuteNotesSection() {
 
   return (
     <section ref={sectionRef} id="quick-note" className="ct-section ct-notes-section" aria-label="Quick note">
-      <RuleFlowers position="top" />
+      <RuleMarks position="top" />
       {nearViewport ? (
         <>
           <QuickNoteShelf sectionId={null} />

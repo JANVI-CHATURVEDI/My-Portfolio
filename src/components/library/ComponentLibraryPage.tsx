@@ -6,7 +6,7 @@ import type { CSSProperties } from 'react';
 import { ArrowUpRight, BookOpen, Leaf, Search, X } from 'lucide-react';
 import { ForestTree } from './index';
 import QuickNotePreviewStack from './QuickNotePreviewStack';
-import { RuleFlowers } from '../cute/Flower';
+import { RuleMarks } from '../cute/InkMark';
 
 export default function ComponentLibraryPage() {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -25,7 +25,7 @@ export default function ComponentLibraryPage() {
   return (
     <main className="v2-component-library">
       <header className="v2-component-intro v2-rise-in">
-        <RuleFlowers position="bottom" />
+        <RuleMarks position="bottom" />
         <div className="v2-component-intro-row">
           <div>
             <p className="ct-lib-kicker">a growing collection</p>

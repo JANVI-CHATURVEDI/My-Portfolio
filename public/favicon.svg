@@ -1,4 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#0b0b0c"/>
-  <path d="M10 10h12v2H10zM10 14h12v2H10zM10 18h6v2h-6z" fill="#f1efe9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 63 240 240">
+  <style>
+    svg { color: #000 }
+    @media (prefers-color-scheme: dark) { svg { color: #fff } }
+  </style>
+  <g fill="currentColor">
+    <path fill-rule="evenodd" d="
+      M90 177 Q80 157 74 111 Q73 95 83 99 Q119 109 141 124
+      Q180 108 228 125 L276 97 Q290 91 288 110 Q283 159 274 177
+      Q278 191 280 205 C275 224 251 243 226 256
+      Q194 273 178 269 C155 266 98 234 85 209 Q86 196 90 177 Z
+      M144 171 L144 194 167 195 149 204 151 225 138 210 120 223 129 201 116 191 133 193 Z
+      M214 228 Q212 211 225 200 Q227 211 231 219 Q237 212 240 191
+      Q252 190 258 197 Q247 227 214 228 Z
+      M170 238 H187 Q186 241 180 245 Q173 243 170 238 Z"/>
+    <path d="
+      M103 226 Q84 227 71 239 L71 240 Q87 230 105 230 Z
+      M108 231 Q93 234 84 245 L84 246 Q98 236 111 234 Z
+      M256 229 Q279 219 298 232 L298 233 Q275 225 255 233 Z
+      M253 232 Q270 232 285 242 L285 243 Q266 235 248 236 Z"/>
+    <path d="M244 241 C268 241 273 259 260 260 C249 260 252 246 260 253" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  </g>
 </svg>

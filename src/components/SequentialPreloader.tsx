@@ -3,7 +3,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { INTRO_SEEN_KEY } from '../lib/intro';
 import { getLenis } from '../lib/scroll';
-import { createPuffDrive } from './puff-drive';
+import { createZipper, duration } from './zipper';
+import { zipperSound } from './zipper-sound';
 
 export default function SequentialPreloader() {
   const [finished, setFinished] = useState(false);
@@ -11,7 +12,6 @@ export default function SequentialPreloader() {
   const completedRef = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const hintRef = useRef<HTMLDivElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
 
   const skip = () => {
@@ -25,9 +25,8 @@ export default function SequentialPreloader() {
     const root = document.documentElement;
     const dialog = dialogRef.current;
     const canvas = canvasRef.current;
-    const hint = hintRef.current;
+    const replay = new URLSearchParams(location.search).get('intro') === 'zip';
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const embedded = window.self !== window.top && new URLSearchParams(location.search).has('puff-drive');
     const dismiss = () => {
       const wasActive = root.classList.contains('ct-intro-active');
       root.classList.remove('ct-intro-active');
@@ -39,18 +38,18 @@ export default function SequentialPreloader() {
       }
     };
 
-    if (motion.matches || embedded || !dialog || !canvas || !hint || !window.Path2D) {
+    if (motion.matches || !dialog || !canvas || !window.Path2D) {
       dismiss();
       return;
     }
 
     if (!startedRef.current) {
       try {
-        if (localStorage.getItem(INTRO_SEEN_KEY) === '1') {
+        if (!replay && localStorage.getItem(INTRO_SEEN_KEY) === '1') {
           dismiss();
           return;
         }
-        localStorage.setItem(INTRO_SEEN_KEY, '1');
+        if (!replay) localStorage.setItem(INTRO_SEEN_KEY, '1');
         startedRef.current = true;
       } catch {
         dismiss();
@@ -65,40 +64,35 @@ export default function SequentialPreloader() {
     }
 
     root.classList.add('ct-intro-active');
+    if (replay) window.scrollTo({ top: 0, behavior: 'instant' });
     getLenis()?.stop();
     const blocked = Array.from(document.querySelectorAll<HTMLElement>('.ct-shell, .floating-puff'))
       .filter((element) => !element.inert);
     blocked.forEach((element) => { element.inert = true; });
     dialog.focus({ preventScroll: true });
 
-    const palette = getComputedStyle(document.body);
-    const font = getComputedStyle(dialog).fontFamily;
-    const sound = new Audio('/puff-drive.mp3');
-    const drive = createPuffDrive(context, sound, palette.backgroundColor, palette.color, font);
-    document.fonts?.load('700 44px ' + font, 'oops!').catch(() => {});
+    const hand = getComputedStyle(dialog).fontFamily;
+    const display = getComputedStyle(root).getPropertyValue('--font-friendly').trim() || 'sans-serif';
+    const draw = createZipper(context, root.dataset.theme === 'dark', hand, display);
+    document.fonts?.load('700 36px ' + hand, 'stuck!').catch(() => {});
     let frame = 0;
     let elapsed = 0;
-    let disposed = false;
+    let sound: ReturnType<typeof zipperSound>;
     const start = performance.now();
 
-    const enableSound = async () => {
-      if (disposed || !sound.paused || elapsed >= drive.duration) return;
+    const enableSound = () => {
       try {
-        await drive.startSound(elapsed);
-        if (!disposed) hint.hidden = true;
-      } catch (error) {
-        if (!disposed && elapsed < drive.reverseTime && error instanceof DOMException && error.name === 'NotAllowedError') {
-          hint.hidden = false;
-        }
+        sound ??= zipperSound();
+        sound?.play(start).catch(() => {});
+      } catch {
+        sound = undefined;
       }
     };
 
     const render = () => {
       try {
-        const arrival = drive.draw(elapsed);
-        if (arrival.progress > 0) {
-          window.dispatchEvent(new CustomEvent('puff:arriving', { detail: arrival }));
-        }
+        const detail = draw(elapsed, canvas.clientWidth, canvas.clientHeight);
+        window.dispatchEvent(new CustomEvent('puff:arriving', { detail }));
       } catch {
         skip();
       }
@@ -108,14 +102,14 @@ export default function SequentialPreloader() {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(canvas.clientWidth * ratio));
       canvas.height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
       render();
     };
 
     const tick = (now: number) => {
-      elapsed = Math.min(drive.duration, Math.max(0, now - start) / 1000);
-      if (elapsed >= drive.reverseTime && !hint.hidden) hint.hidden = true;
+      elapsed = Math.min(duration, Math.max(0, now - start) / 1000);
       render();
-      if (elapsed >= drive.duration) skip();
+      if (elapsed >= duration) skip();
       else frame = requestAnimationFrame(tick);
     };
 
@@ -123,28 +117,27 @@ export default function SequentialPreloader() {
     dialog.setAttribute('data-ready', '');
     enableSound();
     frame = requestAnimationFrame(tick);
-    const watchdog = window.setTimeout(skip, drive.duration * 1000 + 1000);
+    const watchdog = window.setTimeout(skip, duration * 1000 + 1000);
     window.addEventListener('resize', resize);
     dialog.addEventListener('pointerdown', enableSound);
     dialog.addEventListener('click', enableSound);
     motion.addEventListener('change', skip);
 
     return () => {
-      disposed = true;
       cancelAnimationFrame(frame);
       window.clearTimeout(watchdog);
       window.removeEventListener('resize', resize);
       dialog.removeEventListener('pointerdown', enableSound);
       dialog.removeEventListener('click', enableSound);
       motion.removeEventListener('change', skip);
-      drive.stopSound();
+      sound?.stop();
       dialog.removeAttribute('data-ready');
       blocked.forEach((element) => { element.inert = false; });
       root.classList.remove('ct-intro-active');
       getLenis()?.start();
       if (completedRef.current) {
         document.querySelector<HTMLElement>('[data-intro-focus-target]')?.focus({ preventScroll: true });
-        window.dispatchEvent(new Event('puff:arrived'));
+        window.dispatchEvent(new CustomEvent('puff:arrived', { detail: { replayGreeting: replay } }));
         window.dispatchEvent(new Event('intro:done'));
       }
     };
@@ -158,7 +151,7 @@ export default function SequentialPreloader() {
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Puff drives into Janvi’s portfolio"
+      aria-label="Puff unzips Janvi’s portfolio"
       tabIndex={-1}
       onKeyDown={(event) => {
         if (event.key === 'Escape' || (event.key === 'Enter' && event.target === event.currentTarget)) skip();
@@ -169,7 +162,6 @@ export default function SequentialPreloader() {
       }}
     >
       <canvas ref={canvasRef} aria-hidden="true" />
-      <div ref={hintRef} className="ct-intro-sound" role="status" hidden>Tap anywhere for sound</div>
       <button ref={skipRef} type="button" className="ct-intro-skip" onClick={skip}>Skip intro</button>
     </div>
   );

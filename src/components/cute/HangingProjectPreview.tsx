@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion, type Transition } from 'framer-motion';
 import type { ProjectCardData } from '../../data/portfolio';
-import { CornerFlowers } from './Flower';
+import { CornerMarks } from './InkMark';
 import ProjectMedia from './ProjectMedia';
 
 const spring: Transition = {
@@ -58,7 +58,7 @@ export default function HangingProjectPreview({
               <span className="ct-hang-pin" />
               <span className="ct-hang-string" />
               <div className="ct-hang-card">
-                <CornerFlowers />
+                <CornerMarks />
                 <div className="ct-hang-media">
                   <ProjectMedia
                     image={project.image}

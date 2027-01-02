@@ -1,5 +1,10 @@
-.ct-shell:has(.ct-detail) .ct-header-video {
-  height: clamp(98px, 10vh, 110px);
+.ct-shell:has(.ct-detail) .ct-header-scene {
+  min-height: 0;
+  height: clamp(110px, 12vh, 124px);
+}
+
+html[data-theme="dark"] .ct-shell:has(.ct-detail) .ct-header-scene .coast {
+  background-position: center 25%;
 }
 
 .ct-detail .ct-case-hero {
@@ -413,7 +418,7 @@
 }
 
 @media (max-width: 640px) {
-  .ct-shell:has(.ct-detail) .ct-header-video {
+  .ct-shell:has(.ct-detail) .ct-header-scene {
     height: 84px;
   }
 
@@ -520,14 +525,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ct-shell:has(.ct-detail) .ct-header-video {
-    background: url('/videos/portfolio-bg.webp') center / cover;
-  }
-
-  .ct-shell:has(.ct-detail) .ct-header-video video {
-    display: none;
-  }
-
   .ct-detail .ct-back-link,
   .ct-detail .ct-btn {
     transition: none;
