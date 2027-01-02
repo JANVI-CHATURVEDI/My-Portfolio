@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { ArrowUpRight, RotateCcw, Volume2, VolumeX } from 'lucide-react';
-import { ClassicPreview, PhoneZipper } from './Phone';
+import { PhoneScreen } from './Phone';
 import phone from './phone.png';
 import { GITHUB_URL, RESUME_URL } from '../../lib/socials';
 import { playSound, setSoundEnabled, soundEnabled, subscribeToSound } from '../../lib/sound';
@@ -23,18 +23,18 @@ function StringBows() {
 
 function PortfolioPhone({ open }: { open: (source: HTMLElement) => void }) {
   return (
-    <button className="scrap portfolio-phone" aria-label="Classic portfolio" aria-haspopup="dialog" onClick={e => open(e.currentTarget)}>
+    <div className="scrap portfolio-phone">
+      <button className="phone-shell" aria-label="Classic portfolio" aria-haspopup="dialog"
+        onClick={e => open(e.currentTarget)}>
+        <span className="phone-caption" aria-hidden="true">Classic<br/>portfolio
+          <svg viewBox="0 0 80 34" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path pathLength="1" d="M74 4Q62 31 35 25C12 20 28 3 36 14S20 41 5 13M4 27 5 12 20 15"/>
+          </svg>
+        </span>
+      </button>
+      <PhoneScreen inline/>
       <Image className="phone-case" src={phone} sizes="(max-width: 700px) 22vw, 12vw" alt="" priority draggable={false}/>
-      <span className="phone-glass" aria-hidden="true">
-        <ClassicPreview/>
-        <PhoneZipper/>
-      </span>
-      <span className="phone-caption" aria-hidden="true">Classic<br/>portfolio
-        <svg viewBox="0 0 80 34" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path pathLength="1" d="M74 4Q62 31 35 25C12 20 28 3 36 14S20 41 5 13M4 27 5 12 20 15"/>
-        </svg>
-      </span>
-    </button>
+    </div>
   );
 }
 
@@ -66,7 +66,7 @@ function ArchiveClock() {
   );
 }
 
-const navigation = ['about','projects','experience','toolkit','photos','contact'] as const;
+const navigation = ['about','projects','experience','toolkit','gallery','contact'] as const;
 
 export default function Profile({ fonts }: { fonts: string }) {
   const [panel, setPanel] = useState<Opening | null>(null);
@@ -121,7 +121,7 @@ export default function Profile({ fonts }: { fonts: string }) {
           <span className="folder-print" aria-hidden="true"/>
           <span className="folder-front grain" aria-hidden="true"><b>Projects</b><i>★</i><span className="clip"/></span>
         </button>
-        <button className="scrap camera" onClick={e => open('photos',e.currentTarget)} aria-label="Event photos" data-tip="Event photos">
+        <button className="scrap camera" onClick={e => open('gallery',e.currentTarget)} aria-label="Open gallery" aria-haspopup="dialog" data-tip="Gallery">
           <span className="piece"/>
         </button>
         <button className="scrap mail" onClick={e => open('contact',e.currentTarget)} aria-label="Write to Janvi" data-tip="Get in touch">

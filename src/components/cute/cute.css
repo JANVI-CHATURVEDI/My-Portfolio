@@ -4609,6 +4609,25 @@ html[data-design='cute'][data-theme='dark'] .ct-footer-signature-img {
 
 }
 
+html[data-phone] {
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+html[data-phone] .ct-header-scene { min-height:0; }
+html[data-phone] .ct-role { margin-top:18px; }
+html[data-phone="mini"] .ct-section { padding: 20px 13px; }
+html[data-phone="mini"] .ct-header-row { padding: 8px 12px; }
+html[data-phone="mini"] .ct-hero-top { gap: 0 10px; }
+html[data-phone="mini"] .ct-name { font-size: 2.28rem; }
+html[data-phone="mini"] .ct-role { margin-top: 16px; font-size: 1.22rem; line-height:1.25; }
+html[data-phone="mini"] :is(.ct-bio,.ct-points li,.ct-project-desc,.ct-lede) {
+  font-size: 1.45rem;
+  line-height: 1.32;
+  color: var(--ct-ink);
+}
+html[data-phone="mini"] .ct-timeline-detail-inner { padding-inline: 10px; }
+
 @media (prefers-reduced-motion: reduce) {
   .ct-hero-activity .v2-af-tab-indicator {
     transition: none;

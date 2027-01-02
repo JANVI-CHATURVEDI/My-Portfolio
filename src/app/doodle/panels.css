@@ -20,7 +20,7 @@
 .archive dialog::backdrop { background:#0a0809b8; backdrop-filter:blur(8px); animation:shade .36s both; }
 .archive dialog[data-leaving]::backdrop { animation:unshade .27s both; }
 .archive dialog[data-book="scrapbook"] { --fold:rotateY(-34deg) rotate(-14deg); }
-.archive dialog[data-book="film"] { --fold:rotate(7deg); width:min(88vw,42em); }
+.archive dialog[data-book="film"] { --fold:rotate(7deg); width:min(88vw,31em); }
 .archive dialog[data-book="rail"] { --fold:rotate(-11deg) scaleY(.42); }
 .archive dialog[data-book="letter"] { --fold:rotate(8deg) rotateX(66deg); width:35em; }
 @keyframes unpack {
@@ -181,23 +181,25 @@
 .year-page em { color:#a33349; font-style:normal; text-decoration:underline wavy #d9797d 1px; text-underline-offset:.14em; }
 .year-page img { width:4.25em; margin:.24em 4% 0 auto; rotate:-4deg; mix-blend-mode:multiply; }
 
-.print-stage { display:grid; place-items:center; perspective:1300px; touch-action:pan-y pinch-zoom; }
-.film-desk .instant { width:14.75em; --side:1; }
-.film-desk .instant[data-wide] { width:min(98%,40em); rotate:-2deg; }
-.photo-window { position:relative; aspect-ratio:9/16; }
-.instant[data-wide] .photo-window { aspect-ratio:16/9; }
-.photo-window img { display:block; width:100%; height:100%; object-fit:contain; }
-.photo-window[data-sideways] img {
-  position:absolute; left:50%; top:50%; width:56.25%; height:177.7778%;
-  max-width:none; translate:-50% -50%; rotate:-90deg;
+.print-stage { display:grid; place-items:center; touch-action:pan-y pinch-zoom; }
+.photo-window { position:relative; aspect-ratio:1; overflow:hidden; background:#201c19; }
+.photo-window img {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  animation:develop .38s ease-out;
 }
+.photo-window[data-full=true] img { object-fit:contain; }
+.photo-window[data-sideways] img,.negatives [data-sideways] img { rotate:-90deg; }
+.archive .photo-window button {
+  position:absolute; inset:auto .5em .5em auto; width:clamp(36px,2.3em,44px); aspect-ratio:1;
+  color:white; background:#191514a8; border:1px solid #fff8; border-radius:50%;
+}
+.archive .photo-window button:hover { background:#191514; }
 .instant {
-  z-index:2; rotate:-4deg;
+  z-index:2; rotate:-2deg; width:min(100%,58dvh);
   background:#fdf9ef; box-shadow:var(--shadow); padding:.92em .92em 0;
-  animation:develop .56s var(--ease);
 }
 @keyframes develop {
-  from { transform:translateX(calc(var(--side) * -23%)) rotateY(48deg) rotate(-12deg); filter:brightness(2); opacity:.2; }
+  from { filter:brightness(1.75) saturate(.35); opacity:.3; }
 }
 .instant figcaption {
   display:flex; align-items:center; justify-content:space-between;
@@ -217,7 +219,7 @@
   animation:feed .6s .3s var(--ease) backwards;
 }
 @keyframes feed { from { opacity:0; clip-path:inset(0 100% 0 0); } to { clip-path:inset(-30%); } }
-.archive .contact-sheet>button { width:2.6em; aspect-ratio:1; border:1px solid #fff8; border-radius:50%; }
+.archive .contact-sheet>button { width:max(40px,2.6em); flex:none; aspect-ratio:1; border:1px solid #fff8; border-radius:50%; }
 .archive .contact-sheet>button:hover { background:#fff; color:#161311; }
 .negatives {
   position:relative; display:grid; grid-template-columns:repeat(4,1fr); gap:.44em; width:19em; padding:1.05em .7em;
@@ -228,12 +230,17 @@
   background:repeating-linear-gradient(90deg,#dccfb8 0 .68em,transparent .68em 1.1em);
 }
 .negatives::after { top:auto; bottom:.25em; }
-.archive .negatives button { position:relative; aspect-ratio:1.25; overflow:hidden; }
-.negatives button[data-wide] img { position:absolute; width:80%; height:125%; rotate:-90deg; }
-.negatives img { width:100%; height:100%; object-fit:cover; opacity:.62; filter:sepia(.4); transition:opacity .22s; }
+.archive .negatives button { position:relative; aspect-ratio:1; overflow:hidden; }
+.negatives img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.62; filter:sepia(.4); transition:opacity .22s; }
 .negatives span { position:absolute; bottom:0; left:0; font:600 .65em/1.15 var(--mono); color:#ffc06e; background:#1e100ad9; padding:.1em .25em; }
 .negatives :is([aria-pressed=true],button:hover) img { opacity:1; filter:none; }
 .negatives [aria-pressed=true] { box-shadow:0 0 0 2px #ffb960; }
+@media (orientation:landscape) and (max-height:540px) {
+  .archive dialog[data-book="film"] { font-size:clamp(12px,3.75dvh,16px); }
+  .archive dialog[data-book="film"] .put-away { top:0; bottom:auto; width:38px; }
+  .film-desk .contact-sheet { margin-top:3.5dvh; gap:.65em; }
+  .film-desk .negatives { width:min(58vw,18em); }
+}
 
 .rail-wallet { --highlight:#fff6c875; rotate:-2deg; filter:drop-shadow(0 1em 1em #0005); }
 .route-tabs { display:flex; padding-left:1.7em; }
@@ -341,7 +348,7 @@
   .school { margin-top:.8em; padding-top:.7em; }
   .instant figcaption { font-size:1.16em; }
   .contact-sheet { margin-top:1.9em; gap:.42em; }
-  .archive .contact-sheet>button { width:2.28em; }
+  .archive .contact-sheet>button { width:max(40px,2.28em); }
   .negatives { width:14.2em; gap:.16em; padding:.58em .35em; }
   .negatives span { font-size:.54em; }
   .negatives::before,.negatives::after { height:.22em; inset:.16em .32em auto; background-size:.61em; background-image:linear-gradient(90deg,#dac7ac 50%,transparent 50%); }

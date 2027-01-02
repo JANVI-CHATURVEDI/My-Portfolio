@@ -34,7 +34,14 @@ export function charm(t, w, h) {
   };
 }
 
-export function createZipper(c, dark, hand, display, phone = false) {
+export function phonePose(progress) {
+  const tuck = step(.77, 1, progress);
+  const center = .06 + .89 * progress;
+  const depth = .17 - .13 * tuck;
+  return { center, depth, tuck };
+}
+
+export function createZipper(c, dark, hand, display, phone = '') {
   const paper = dark ? '#19191d' : '#faf9f6';
   const thread = dark ? '#eeeeeb' : '#1d1d20';
   const ink = '#151519';
@@ -154,9 +161,13 @@ export function createZipper(c, dark, hand, display, phone = false) {
 
   return function draw(t, w, h) {
     time = t;
-    const { x, y, angle, size, snag } = pose(t, w, h);
-    const split = (w / 2 + 70) * step(2.36, 3.12, t);
-    const scale = max(.64, size);
+    const position = phone ? phonePose(t) : null;
+    const { x, y, angle, size, snag } = position
+      ? { x:w / 2, y:h * position.center, angle:-.2 - 1.37 * position.tuck, size:w / 650, snag:0 }
+      : pose(t, w, h);
+    const split = phone ? 0 : (w / 2 + 70) * step(2.36, 3.12, t);
+    const mini = phone === 'mini';
+    const scale = mini ? .96 : max(.64, size);
     const toothSpacing = 10 * scale;
     c.clearRect(0, 0, w, h);
     c.lineJoin = c.lineCap = 'round';
@@ -164,7 +175,7 @@ export function createZipper(c, dark, hand, display, phone = false) {
     for (const side of [-1, 1]) {
       const edge = (v) => {
         const open = max(0, (y - v) / h);
-        const gap = phone ? w * 1.79 * open ** 1.45 : w * .94 * open ** 1.94;
+        const gap = position ? w * .5 * min(2, open / position.depth) ** 1.45 : w * .94 * open ** 1.94;
         return x + side * (split + gap) + 5 * size * sin((v - y) / 115);
       };
       const seam = new Path2D();
@@ -205,7 +216,7 @@ export function createZipper(c, dark, hand, display, phone = false) {
       paint(seam, null, dark ? '#26262a' : '#ecebe8', 56 * scale);
       paint(seam, null, ink, 29 * scale);
       const compact = w < 890 && w < h * 1.2;
-      const labelY = h * ((phone ? .59 : compact ? .25 : .49) + .14 * pull(t));
+      const labelY = position ? h * (.6 + .19 * t) : h * ((compact ? .25 : .49) + .14 * pull(t));
       const patchSize = min(size, w / 805);
       const offset = min(w * .309, max(250, patchSize * 238));
       c.translate(edge(labelY) + side * offset, labelY);
@@ -225,10 +236,12 @@ export function createZipper(c, dark, hand, display, phone = false) {
     if (y < h + 55) {
       c.save();
       c.translate(x, y);
-      c.scale(size, size);
+      const sliderScale = position ? (mini ? 1.3 : size * 1.65) * (1 - .36 * position.tuck) : size;
+      c.scale(sliderScale, sliderScale);
       slider(angle, t);
       c.restore();
     }
+    if (phone) return;
     const puff = charm(t, w, h);
     if (snag > 0) {
       c.save();

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { X } from 'lucide-react';
 import { playSound } from '../../lib/sound';
-import { About, Contact, Journey, Photos, YearPage } from './Panels';
+import { About, Contact, Journey, Gallery, YearPage } from './Panels';
 import Work from './Work';
 import Toolkit from './Toolkit';
 import Phone from './Phone';
@@ -15,7 +15,7 @@ export const panels = {
   projects: {label:'Projects', target:'folder', book:'folder', delay:190},
   experience: {label:'Experience', target:'ticket', book:'rail', delay:190},
   toolkit: {label:'Toolkit', target:'palette', book:'toolkit', delay:190},
-  photos: {label:'Photos', target:'camera', book:'film', delay:150},
+  gallery: {label:'Gallery', target:'camera', book:'film', delay:150},
   contact: {label:'Contact', target:'mail', book:'letter', delay:295},
 } as const;
 
@@ -81,7 +81,7 @@ export default function Notebook({ page, source, trigger, close }: Opening & { c
       {current === 'phone' && <Phone/>}
       {current === 'about' && <About turn={turn}/>}
       {current === 'projects' && <Work/>}
-      {current === 'photos' && <Photos/>}
+      {current === 'gallery' && <Gallery/>}
       {current === 'experience' && <Journey/>}
       {current === 'contact' && <Contact/>}
       {current === 'toolkit' && <Toolkit turn={turn}/>}

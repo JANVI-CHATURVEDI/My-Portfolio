@@ -24,8 +24,10 @@ export function useKeepsakes() {
     const area = board.current!.getBoundingClientRect();
     const margin = piece.offsetWidth * .54;
     const verticalMargin = Math.max(margin, piece.offsetHeight * .54);
-    const top = board.current!.parentElement!.querySelector('nav')!.getBoundingClientRect().bottom;
-    const bottom = board.current!.parentElement!.querySelector('footer')!.getBoundingClientRect().top;
+    const archive = board.current!.parentElement!;
+    const top = archive.querySelector('nav button:first-child')!.getBoundingClientRect().bottom;
+    const lastRow = archive.querySelector('nav button:last-child')!.getBoundingClientRect().top;
+    const bottom = lastRow > top ? lastRow : archive.querySelector('footer')!.getBoundingClientRect().top;
     const cx = area.left + piece.offsetLeft;
     const cy = area.top + piece.offsetTop;
     return {
@@ -53,9 +55,11 @@ export function useKeepsakes() {
   function start(e: PointerEvent<HTMLDivElement>) {
     if (!e.isPrimary || e.button !== 0 || grab.current) return;
     cancelClick.current = false;
-    const piece = (e.target as Element).closest<HTMLElement>('.scrap');
+    const target = e.target as Element;
+    if (target.closest('.phone-glass')) return;
+    const piece = target.closest<HTMLElement>('.scrap');
     if (!piece) return;
-    piece.setPointerCapture(e.pointerId);
+    (target.closest('.phone-shell') ?? piece).setPointerCapture(e.pointerId);
     grab.current = {
       piece, limits:limits(piece), pointer: e.pointerId, moved: false,
       origin: positions.current.get(piece) ?? { x:0, y:0 },
@@ -107,6 +111,7 @@ export function useKeepsakes() {
   }
 
   function nudge(e: KeyboardEvent<HTMLDivElement>) {
+    if ((e.target as Element).closest('.phone-glass')) return;
     const piece = (e.target as Element).closest<HTMLElement>('.scrap');
     if (!piece || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
     e.preventDefault();

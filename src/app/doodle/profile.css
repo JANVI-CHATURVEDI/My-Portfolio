@@ -203,11 +203,11 @@
   color:white; display:flex; flex-direction:column; align-items:center;
 }
 .portfolio-phone .phone-glass::before {
-  content:''; position:absolute; inset:0;
+  content:''; position:absolute; inset:0; pointer-events:none;
   background:linear-gradient(120deg,transparent 30%,#fff6 48%,#fff2 53%,transparent 66%);
   z-index:1; transform:translateX(-110%);
 }
-.portfolio-phone:is(:hover,:focus-visible) .phone-glass::before { transform:translateX(110%); transition:transform .76s; }
+.portfolio-phone:is(:hover,:focus-within) .phone-glass::before { transform:translateX(110%); transition:transform .76s; }
 .archive .spread .portfolio-phone .phone-caption {
   position:absolute; top:10%; left:110%; text-align:center;
   font:600 1em/.9 var(--hand); color:#ffead6; rotate:-19deg;
@@ -218,11 +218,11 @@
 .archive .spread .portfolio-phone:is([data-shifted],[data-held]) .phone-caption { opacity:0; pointer-events:none; }
 @media(min-aspect-ratio:6/5) {
   .archive .scrap.memo { z-index:4; }
-  .archive .spread .portfolio-phone:not(:hover,:focus-visible) .phone-caption { opacity:0; pointer-events:none; }
+  .archive .spread .portfolio-phone:not(:hover,:focus-within) .phone-caption { opacity:0; pointer-events:none; }
 }
 @media(max-aspect-ratio:6/5) {
   .spread { width:min(100vw,71dvh); height:min(94dvh,146vw); }
-  .archive nav button { font-size:clamp(10px,2.95vw,20px); letter-spacing:-.055em; }
+  .archive nav button { font-size:clamp(10px,2.95vw,20px); }
   .archive .scrap.portfolio-phone { --x:84%; --y:20%; --size:20%; font-size:3.45cqw; }
   .archive .spread .portfolio-phone .phone-caption {
     top:6%; left:auto; right:110%; rotate:-17deg; font-size:1.22em;

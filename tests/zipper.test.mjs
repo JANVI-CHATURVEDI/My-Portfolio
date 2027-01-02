@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { charm, duration, pose, pull } from '../src/components/zipper.js';
+import { charm, duration, phonePose, pose, pull } from '../src/components/zipper.js';
+
+test('phone zipper keeps its pull on screen and reveals more content as it moves down', () => {
+  let previous = 0;
+  for (let i = 0; i <= 100; i++) {
+    const { center, depth } = phonePose(i / 100);
+    assert.ok(center >= .05 && center <= .95);
+    const visible = Math.max(0, center - depth);
+    assert.ok(visible >= previous);
+    previous = visible;
+  }
+  assert.ok(previous >= .9);
+  assert.equal(phonePose(1).tuck, 1);
+  assert.equal(phonePose(0).tuck, 0);
+});
 
 test('zipper catches briefly before the final pull clears the viewport', () => {
   assert.ok(pull(.85) > pull(1.14));

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Mail, TrainFront } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Crop, Mail, Maximize, TrainFront } from 'lucide-react';
 import portrait from '@/assets/previews/about-portrait.webp';
 import lobby from '@/assets/previews/lobby.webp';
 import hackathon from '@/assets/previews/hackathon.webp';
@@ -88,8 +88,9 @@ const prints = [
   },
 ];
 
-export function Photos() {
+export function Gallery() {
   const [index,setIndex] = useState(0);
+  const [full,setFull] = useState(false);
   const start = useRef<{x: number; y: number} | null>(null);
   const item = prints[index];
   function flip(next: number) {
@@ -123,11 +124,15 @@ export function Photos() {
         start.current = null;
         if (Math.abs(dx) > Math.max(36, Math.abs(dy))) flip(index - Math.sign(dx));
       }}>
-        <figure className="instant grain" key={index} data-wide={item.image.width > item.image.height || item.sideways}>
-          <div className="photo-window" data-sideways={item.sideways}>
-            <Image src={item.original} alt={item.alt} width={item.image.width} height={item.image.height}
-              sizes={item.image.width > item.image.height ? 'min(90vw, 800px)' : item.sideways ? 'min(50vw, 410px)' : 'min(64vw, 280px)'}
+        <figure className="instant grain">
+          <div className="photo-window" data-sideways={item.sideways} data-full={full}>
+            <Image key={index} src={item.original} alt={item.alt} width={item.image.width} height={item.image.height}
+              sizes="min(88vw, 58dvh, 550px)"
               placeholder="blur" blurDataURL={item.image.blurDataURL} loading="eager" draggable={false}/>
+            <button aria-label={full ? 'Fill square' : 'Show full photo'} title={full ? 'Fill square' : 'Show full photo'}
+              onClick={() => setFull(!full)}>
+              {full ? <Crop/> : <Maximize/>}
+            </button>
           </div>
           <figcaption>{item.title} <span>{number(index)} / {number(prints.length-1)}</span></figcaption>
         </figure>
@@ -136,7 +141,7 @@ export function Photos() {
         <button aria-label="Previous photo" onClick={() => flip(index-1)}><ArrowLeft/></button>
         <div className="negatives">
           {prints.map((frame,i) => (
-            <button key={frame.title} data-wide={frame.sideways} aria-pressed={i === index}
+            <button key={frame.title} data-sideways={frame.sideways} aria-pressed={i === index}
               aria-label={'Show '+frame.title} onClick={() => flip(i)}>
               <Image src={frame.image} alt="" unoptimized/>
               <span>{number(i)}</span>

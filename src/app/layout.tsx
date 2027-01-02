@@ -47,6 +47,8 @@ export const viewport: Viewport = {
 const themeInitScript = `
 (function(){
   var root = document.documentElement;
+  var phone = window.frameElement && window.frameElement.getAttribute('data-phone');
+  if (phone) root.dataset.phone = phone;
   try {
     if (localStorage.getItem('portfolio:theme') === 'dark') {
       root.dataset.theme = 'dark';
