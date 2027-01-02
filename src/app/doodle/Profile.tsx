@@ -1,10 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import Image from 'next/image';
 import { ArrowUpRight, RotateCcw, Volume2, VolumeX } from 'lucide-react';
-import { PhoneScreen } from './Phone';
-import phone from './phone.png';
+import Phone from './Phone';
 import { GITHUB_URL, RESUME_URL } from '../../lib/socials';
 import { playSound, setSoundEnabled, soundEnabled, subscribeToSound } from '../../lib/sound';
 import Notebook, { panels, type Opening } from './Notebook';
@@ -18,23 +16,6 @@ function StringBows() {
       <path className="long-thread" pathLength={1} d="M386 148q28-31 49-50C375 36 395 97 435 98C464 51 491 117 435 98Q459 102 474 99M435 98C527 181 589 122 612 88C642 42 700 85 748 66C725 104 786 156 748 66C812 26 800 110 748 66Q733 73 718 99M748 66C799 38 811 -6 832 6Q866 66 894 -2T942-96"/>
       <path className="short-thread" pathLength={1} d="M356 142l58-19C345 95 381 85 414 123C433 80 471 97 414 123l42-1M414 123Q438 80 404 65C371 47 433 44 404 65Q489 44 450-80"/>
     </svg>
-  );
-}
-
-function PortfolioPhone({ open }: { open: (source: HTMLElement) => void }) {
-  return (
-    <div className="scrap portfolio-phone">
-      <button className="phone-shell" aria-label="Classic portfolio" aria-haspopup="dialog"
-        onClick={e => open(e.currentTarget)}>
-        <span className="phone-caption" aria-hidden="true">Classic<br/>portfolio
-          <svg viewBox="0 0 80 34" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <path pathLength="1" d="M74 4Q62 31 35 25C12 20 28 3 36 14S20 41 5 13M4 27 5 12 20 15"/>
-          </svg>
-        </span>
-      </button>
-      <PhoneScreen inline/>
-      <Image className="phone-case" src={phone} sizes="(max-width: 700px) 22vw, 12vw" alt="" priority draggable={false}/>
-    </div>
   );
 }
 
@@ -80,7 +61,7 @@ export default function Profile({ fonts }: { fonts: string }) {
 
   function open(page: Opening['page'], source: HTMLElement, trigger = source) {
     if (opening.current !== undefined || panel) return;
-    void playSound(page === 'projects' || page === 'phone' ? 'switch' : 'paperSlide');
+    void playSound(page === 'projects' ? 'switch' : 'paperSlide');
     const animated = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!animated || !panels[page].delay) {
       setPanel({page,source,trigger});
@@ -107,7 +88,7 @@ export default function Profile({ fonts }: { fonts: string }) {
       <div className="spread" ref={board} {...events}
         role="group" aria-label="Keepsakes" aria-describedby="archive-help">
         <StringBows/>
-        <PortfolioPhone open={source => open('phone',source)}/>
+        <Phone/>
         <h1>Janvi’s<br/>Archive<span className="sr-only"> — Janvi Chaturvedi, full-stack developer</span></h1>
         <TuckedNote id="book" open={open}/>
         <button className="scrap memo" onClick={e => open('about',e.currentTarget)} aria-label="About Janvi">

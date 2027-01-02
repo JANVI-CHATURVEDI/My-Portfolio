@@ -234,7 +234,6 @@ export function Contact() {
           <a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub ↗</a>
           <a href={LEETCODE_URL} target="_blank" rel="noreferrer">LeetCode ↗</a>
           <a href={RESUME_URL} target="_blank" rel="noreferrer">Résumé ↗</a>
-          <a href="/classic">Classic ↗</a>
         </div>
         <Image src="/images/signature.png" width={112} height={77} alt="Janvi"/>
       </article>

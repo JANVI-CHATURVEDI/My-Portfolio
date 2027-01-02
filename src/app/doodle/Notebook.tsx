@@ -4,12 +4,10 @@ import { playSound } from '../../lib/sound';
 import { About, Contact, Journey, Gallery, YearPage } from './Panels';
 import Work from './Work';
 import Toolkit from './Toolkit';
-import Phone from './Phone';
 import { notes, OpenNote } from './Marginalia';
 
 export const panels = {
   ...notes,
-  phone: {label:'Classic portfolio', book:'phone', delay:0},
   year: {label:'2026 wrap-up', book:'year', delay:0},
   about: {label:'About me', target:'memo', book:'scrapbook', delay:200},
   projects: {label:'Projects', target:'folder', book:'folder', delay:190},
@@ -78,7 +76,6 @@ export default function Notebook({ page, source, trigger, close }: Opening & { c
       <button className="put-away" aria-label="Back to archive" onClick={dismiss}><X/></button>
       {active.book === 'note' && <OpenNote note={active}/>}
       {current === 'year' && <YearPage/>}
-      {current === 'phone' && <Phone/>}
       {current === 'about' && <About turn={turn}/>}
       {current === 'projects' && <Work/>}
       {current === 'gallery' && <Gallery/>}
