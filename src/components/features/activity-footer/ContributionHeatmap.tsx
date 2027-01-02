@@ -73,48 +73,32 @@ export default function ContributionHeatmap({
         <FallbackGrid />
       ) : (
         <div key={tabKey} className="v2-af-layer">
-          <div className="v2-af-heatwrap">
-            <div className="v2-af-weekdays" aria-hidden="true">
-              <span className="v2-af-wd" />
-              <span className="v2-af-wd">Mon</span>
-              <span className="v2-af-wd" />
-              <span className="v2-af-wd">Wed</span>
-              <span className="v2-af-wd" />
-              <span className="v2-af-wd">Fri</span>
-              <span className="v2-af-wd" />
-            </div>
+          <div className="v2-af-months" aria-hidden="true">
+            {labels.map((label, i) => (
+              <span key={i} className="v2-af-month">
+                {label}
+              </span>
+            ))}
+          </div>
 
-            <div className="v2-af-heat-grid">
-              <div className="v2-af-heat-inner">
-                <div className="v2-af-months" aria-hidden="true">
-                  {labels.map((label, i) => (
-                    <span key={i} className="v2-af-month">
-                      {label}
-                    </span>
-                  ))}
-                </div>
-
-                <div
-                  className="v2-af-cells"
-                  role="img"
-                  aria-label={`${formatCount(total)} ${noun} in the last year`}
-                >
-                  {cells.map((cell) => (
-                    <span
-                      key={cell.key}
-                      className="v2-af-cell"
-                      data-level={cell.level}
-                      data-future={cell.future ? 'true' : 'false'}
-                      data-puff-control={cell.future ? undefined : 'activity-day'}
-                      onMouseEnter={(e) => showTip(cell, e)}
-                      onMouseLeave={hideTip}
-                      title={cell.future ? undefined : cellTooltipText(cell.count, cell.label, tooltipNoun)}
-                      aria-hidden={cell.future ? 'true' : undefined}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
+          <div
+            className="v2-af-cells"
+            role="img"
+            aria-label={`${formatCount(total)} ${noun} in the last year`}
+          >
+            {cells.map((cell) => (
+              <span
+                key={cell.key}
+                className="v2-af-cell"
+                data-level={cell.level}
+                data-future={cell.future ? 'true' : 'false'}
+                data-puff-control={cell.future ? undefined : 'activity-day'}
+                onMouseEnter={(e) => showTip(cell, e)}
+                onMouseLeave={hideTip}
+                title={cell.future ? undefined : cellTooltipText(cell.count, cell.label, tooltipNoun)}
+                aria-hidden={cell.future ? 'true' : undefined}
+              />
+            ))}
           </div>
         </div>
       )}
@@ -153,26 +137,11 @@ function FallbackGrid() {
   const cells = Array.from({ length: WEEKS * DAYS_PER_WEEK });
   return (
     <div className="v2-af-layer">
-      <div className="v2-af-heatwrap">
-        <div className="v2-af-weekdays" aria-hidden="true">
-          <span className="v2-af-wd" />
-          <span className="v2-af-wd">Mon</span>
-          <span className="v2-af-wd" />
-          <span className="v2-af-wd">Wed</span>
-          <span className="v2-af-wd" />
-          <span className="v2-af-wd">Fri</span>
-          <span className="v2-af-wd" />
-        </div>
-        <div className="v2-af-heat-grid">
-          <div className="v2-af-heat-inner">
-            <div className="v2-af-months" aria-hidden="true" />
-            <div className="v2-af-cells" aria-hidden="true">
-              {cells.map((_, i) => (
-                <span key={i} className="v2-af-cell" data-level={0} data-future="false" />
-              ))}
-            </div>
-          </div>
-        </div>
+      <div className="v2-af-months" aria-hidden="true" />
+      <div className="v2-af-cells" aria-hidden="true">
+        {cells.map((_, i) => (
+          <span key={i} className="v2-af-cell" data-level={0} data-future="false" />
+        ))}
       </div>
       <p className="v2-af-fallback" role="status">
         activity unavailable right now
