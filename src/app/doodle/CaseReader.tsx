@@ -17,7 +17,7 @@ export default function CaseReader({project,close}: { project: ArchiveFile; clos
 
   function dismiss() {
     dialog.current?.close();
-    void playSound('paper');
+    void playSound('closePanel');
     close();
   }
 

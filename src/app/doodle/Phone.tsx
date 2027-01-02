@@ -44,7 +44,7 @@ function PhoneZipper({ onLift, opening, onChange, onDrag }: {
 
   function toggle() {
     cancelAnimationFrame(frame.current);
-    void playSound('paperSlide');
+    void playSound('zip');
     const target = opening === 1 ? 0 : 1;
     if (target === 1) onLift?.();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return onChange(target);
@@ -70,6 +70,7 @@ function PhoneZipper({ onLift, opening, onChange, onDrag }: {
         e.preventDefault();
         cancelAnimationFrame(frame.current);
         const next = clamp(keys[e.key]);
+        if (next !== opening && !e.repeat) void playSound('zip');
         if (next > opening) onLift?.();
         onChange(next);
       }}
@@ -88,7 +89,7 @@ function PhoneZipper({ onLift, opening, onChange, onDrag }: {
         if (!prev || prev.id !== e.pointerId) return;
         const delta = e.clientY - prev.y;
         if (!moved.current && Math.abs(delta) < 2) return;
-        if (!moved.current) void playSound('paperSlide');
+        if (!moved.current) void playSound('zip');
         moved.current = true;
         prev.value = clamp(prev.value + delta / prev.travel);
         prev.y = e.clientY;
@@ -174,13 +175,12 @@ export default function Phone() {
     node.showModal();
     node.style.setProperty('--from-size', String(box.height / node.offsetHeight));
     setRaised(true);
-    void playSound('switch');
   }
 
   function dismiss() {
     const node = dialog.current!;
     if (node.hasAttribute('data-leaving')) return;
-    void playSound('paper');
+    void playSound('closePanel');
     const finish = () => {
       node.close();
       node.removeAttribute('data-leaving');
@@ -198,7 +198,10 @@ export default function Phone() {
 
   return (
     <div className="scrap portfolio-phone">
-      <button ref={shell} className="phone-shell" aria-label="Classic portfolio" aria-haspopup="dialog" onClick={lift}>
+      <button ref={shell} className="phone-shell" aria-label="Classic portfolio" aria-haspopup="dialog" onClick={() => {
+        void playSound('phone');
+        lift();
+      }}>
         <span className="phone-caption" aria-hidden="true">Classic<br/>portfolio
           <svg viewBox="0 0 80 34" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path pathLength="1" d="M74 4Q62 31 35 25C12 20 28 3 36 14S20 41 5 13M4 27 5 12 20 15"/>

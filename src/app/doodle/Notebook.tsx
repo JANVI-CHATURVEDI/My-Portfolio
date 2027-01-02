@@ -53,7 +53,7 @@ export default function Notebook({ page, source, trigger, close }: Opening & { c
   function dismiss() {
     if (leaving) return;
     setLeaving(true);
-    void playSound('paper');
+    void playSound('closePanel');
     const node = dialog.current!;
     const done = () => {
       node.close();

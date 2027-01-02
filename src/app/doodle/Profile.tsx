@@ -9,6 +9,7 @@ import Notebook, { panels, type Opening } from './Notebook';
 import LocalTime from '../../components/cute/LocalTime';
 import { useKeepsakes } from './useKeepsakes';
 import { TuckedNote } from './Marginalia';
+import type { ArchiveSound } from '../../lib/sound-palette';
 
 function StringBows() {
   return (
@@ -48,6 +49,22 @@ function ArchiveClock() {
 }
 
 const navigation = ['about','projects','experience','toolkit','gallery','contact'] as const;
+const panelSounds = {
+  about: 'memo',
+  projects: 'folder',
+  experience: 'ticket',
+  toolkit: 'palette',
+  gallery: 'camera',
+  contact: 'envelope',
+  book: 'bookNote',
+  anime: 'animeNote',
+  year: 'diary',
+} satisfies Record<Opening['page'], ArchiveSound>;
+const flowers = [
+  { sound: 'buttercup', label: 'Scatter yellow petals' },
+  { sound: 'violets', label: 'Scatter violets' },
+  { sound: 'bud', label: 'Scatter blossoms' },
+] as const;
 
 export default function Profile({ fonts }: { fonts: string }) {
   const [panel, setPanel] = useState<Opening | null>(null);
@@ -61,7 +78,7 @@ export default function Profile({ fonts }: { fonts: string }) {
 
   function open(page: Opening['page'], source: HTMLElement, trigger = source) {
     if (opening.current !== undefined || panel) return;
-    void playSound(page === 'projects' ? 'switch' : 'paperSlide');
+    void playSound(panelSounds[page]);
     const animated = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!animated || !panels[page].delay) {
       setPanel({page,source,trigger});
@@ -115,22 +132,24 @@ export default function Profile({ fonts }: { fonts: string }) {
         <button className="scrap palette" onClick={e => open('toolkit',e.currentTarget)} aria-label="My toolkit" data-tip="My toolkit">
           <span className="piece"/>
         </button>
-        <a className="scrap crossword" href={GITHUB_URL} aria-label="GitHub" data-tip="GitHub ↗" target="_blank" rel="noreferrer">
+        <a className="scrap crossword" href={GITHUB_URL} aria-label="GitHub" data-tip="GitHub ↗" target="_blank" rel="noreferrer"
+          onClick={() => {void playSound('crossword');}}>
           <span className="piece"/>
         </a>
         <TuckedNote id="anime" open={open}/>
-        <a className="scrap album" href={RESUME_URL} aria-label="Résumé" data-tip="Résumé ↗" target="_blank" rel="noreferrer">
+        <a className="scrap album" href={RESUME_URL} aria-label="Résumé" data-tip="Résumé ↗" target="_blank" rel="noreferrer"
+          onClick={() => {void playSound('record');}}>
           <span className="record"/><span className="piece"/>
         </a>
-        <button className="scrap cherries" onClick={() => {setBurst(burst+1); void playSound('chime');}} aria-label="Send up hearts">
+        <button className="scrap cherries" onClick={() => {setBurst(burst+1); void playSound('cherries');}} aria-label="Send up hearts">
           <span className="piece"/>
           {burst > 0 && <span className="hearts" aria-hidden="true" key={burst}>
             <i>♥</i><i>♥</i><i>♥</i><i>♥</i><i>♥</i>
           </span>}
         </button>
-        {['buttercup','violets','bud'].map((flower,i) => (
-          <button key={flower} className={'scrap '+flower} aria-label={'Scatter '+['yellow petals','violets','blossoms'][i]}
-            onClick={() => {setBloom(flower+performance.now()); void playSound('flutter');}}>
+        {flowers.map(({sound: flower, label}) => (
+          <button key={flower} className={'scrap '+flower} aria-label={label}
+            onClick={() => {setBloom(flower+performance.now()); void playSound(flower);}}>
             <span className="piece"/>
             {bloom.startsWith(flower) && <span key={bloom} className="petals" aria-hidden="true"><i/><i/><i/><i/><i/><i/></span>}
           </button>

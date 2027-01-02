@@ -1,29 +1,13 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, type MouseEvent } from 'react';
 import { playSound, unlockSound } from '../../lib/sound';
 import { observeReveals } from './page-motion';
 import PageTransition from '../PageTransition';
 import CuteHeader from './CuteHeader';
 import CuteFooter from './CuteFooter';
 import SequentialPreloader from '../SequentialPreloader';
-
-const hoverTargets = [
-  '.ct-header-row a', '.ct-portrait', '.ct-footer-socials a', '.ct-all-projects', '.v2-af-tab',
-  '.ct-theme-toggle', '.ct-btn', '.ct-social', '.ct-role',
-  '.ct-case-more a', '.ct-case-index a', '.ct-case-source', '.ct-education-card', '.gallery-marquee-item',
-  '.v2-component-library-card', '.v2-component-icon-button', '.v2-component-doc-tabs button',
-  '.ct-timeline-button', '[data-puff-project]', '.v2-note-paper', '.ct-stack-card',
-  '[data-puff-discovery="medal"]', '.ct-view-toggle button', '.ct-cert-card',
-].join(',');
-
-function playHover(event: PointerEvent<HTMLDivElement>) {
-  if (event.pointerType !== 'mouse' || !(event.target instanceof Element) || event.buttons) return;
-  const target = event.target.closest(hoverTargets);
-  if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return;
-  void playSound('hover');
-}
 
 function playInteraction(event: MouseEvent<HTMLDivElement>) {
   if (!(event.target instanceof Element)) return;
@@ -78,7 +62,7 @@ export default function CuteShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       {pathname === '/classic' ? <SequentialPreloader /> : null}
-      <div className="ct-shell" onPointerOverCapture={playHover} onClickCapture={playInteraction}>
+      <div className="ct-shell" onClickCapture={playInteraction}>
         <CuteHeader />
         <PageTransition>{children}</PageTransition>
         <CuteFooter />

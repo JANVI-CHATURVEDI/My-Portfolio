@@ -2,10 +2,10 @@
 
 import { Volume2, VolumeX } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
-import { setSoundEnabled, soundPlaying, subscribeToSound } from '../../lib/sound';
+import { setSoundEnabled, soundEnabled, subscribeToSound } from '../../lib/sound';
 
 export default function SoundToggle() {
-  const enabled = useSyncExternalStore<boolean | undefined>(subscribeToSound, soundPlaying, () => undefined);
+  const enabled = useSyncExternalStore<boolean | undefined>(subscribeToSound, soundEnabled, () => undefined);
 
   const Icon = enabled === false ? VolumeX : Volume2;
 
@@ -16,7 +16,7 @@ export default function SoundToggle() {
       aria-label="Sound effects"
       aria-pressed={enabled}
       title={enabled ? 'Mute sound effects' : 'Enable sound effects'}
-      onClick={() => setSoundEnabled(!soundPlaying())}
+      onClick={() => setSoundEnabled(!soundEnabled())}
     >
       <Icon aria-hidden="true" size={17} strokeWidth={2} />
     </button>

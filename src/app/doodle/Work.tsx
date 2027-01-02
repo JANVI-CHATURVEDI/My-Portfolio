@@ -15,8 +15,10 @@ export default function Work() {
   const count = files.length;
 
   function flip(to: number) {
-    setIndex((to + count) % count);
-    void playSound('paper');
+    const next = (to + count) % count;
+    if (next === index) return;
+    setIndex(next);
+    void playSound(to < index ? 'previousPage' : 'nextPage');
   }
 
   return (
@@ -50,7 +52,7 @@ export default function Work() {
               <div className="project-tools">{project.tools}</div>
               <p>{project.summary}</p>
               <div className="file-links">
-                <button onClick={() => {demo.current?.pause(); setReading(true); void playSound('paperSlide');}} aria-haspopup="dialog"><BookOpen/> Details</button>
+                <button onClick={() => {demo.current?.pause(); setReading(true); void playSound('openPanel');}} aria-haspopup="dialog"><BookOpen/> Details</button>
                 <a href={project.live} target="_blank" rel="noreferrer">Live ↗</a>
                 <a href={project.github} target="_blank" rel="noreferrer">GitHub ↗</a>
                 {project.extra && <a href={project.extra.href} target="_blank" rel="noreferrer">{project.extra.label} ↗</a>}

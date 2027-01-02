@@ -29,7 +29,7 @@ function startSurf(ctx: AudioContext, bus: GainNode) {
   waves.loop = true;
   const gain = ctx.createGain();
   gain.gain.value = 0;
-  gain.gain.setTargetAtTime(1, ctx.currentTime, .24);
+  gain.gain.setTargetAtTime(.6, ctx.currentTime, .35);
   waves.connect(gain).connect(bus);
   waves.start();
   return () => {
@@ -52,9 +52,9 @@ function trainBuffer(ctx: AudioContext) {
     const beat = t % 1;
     const second = beat >= .185;
     const strike = second ? beat - .185 : beat;
-    const envelope = (1 - Math.exp(-strike * 100)) * Math.exp(-strike * 18);
-    const knock = Math.sin(2 * Math.PI * strike * (second ? 159 : 144));
-    samples[i] = rumble * .064 + air * .008 + envelope * (.056 * knock + .06 * air) * (second ? .72 : 1);
+    const envelope = (1 - Math.exp(-strike * 62)) * Math.exp(-strike * 16);
+    const knock = Math.sin(2 * Math.PI * strike * (second ? 129 : 116));
+    samples[i] = rumble * .062 + air * .005 + envelope * (.044 * knock + .035 * air) * (second ? .72 : 1);
   }
   return buffer;
 }
@@ -76,8 +76,8 @@ function startTrain(ctx: AudioContext, bus: GainNode, scene: Element, train: Ele
     const progress = (car.right - frame.left) / (frame.width + car.width || 1);
     const position = Math.max(0, Math.min(1, progress));
     const moving = train.getAnimations().some(animation => animation.playState === 'running');
-    const level = moving ? Math.sin(position * Math.PI) ** 2 : 0;
-    volume.gain.setTargetAtTime(level, ctx.currentTime, .1);
+    const level = moving ? .65 * Math.sin(position * Math.PI) ** 2 : 0;
+    volume.gain.setTargetAtTime(level, ctx.currentTime, .18);
     pan.pan.setTargetAtTime((position - .5) * 1.25, ctx.currentTime, .12);
   };
   update();
@@ -90,6 +90,7 @@ function startTrain(ctx: AudioContext, bus: GainNode, scene: Element, train: Ele
 }
 
 export function listenToCoast(scene: HTMLElement) {
+  if (window.self !== window.top) return;
   const train = scene.querySelector('.coast-train');
   if (!train) return;
   const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('janvi:coast') : null;
